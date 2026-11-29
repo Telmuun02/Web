@@ -1,6 +1,7 @@
 /**
  * Оршин суугчийн нүүр — /
  * Таны орцны шөнийн зураг (энэ сард төлсөн айл гэрэлтэй), энэ сарын төлбөр, сүүлийн зарлал, миний хүсэлтийн явц, камер.
+ * Байшингийн зураг дээр дарвал /room (3D өрөө) руу орно.
  * GET /api/resident/home. Камерууд түр жишээ өгөгдөл (samples/resident/home.js)
  */
 
@@ -81,10 +82,10 @@ export default function Home() {
             </span>
           </div>
 
-          <div
+          <Link
+            to="/room"
             className="home-building"
-            role="img"
-            aria-label={`${entranceName}ны зураг: ${units} айлын ${paidCount} нь төлбөрөө төлж гэрэлтэй, таны цонх ${myDark ? 'харанхуй' : 'гэрэлтэй'}`}
+            aria-label={`${entranceName}ны зураг: ${units} айлын ${paidCount} нь төлбөрөө төлж гэрэлтэй, таны цонх ${myDark ? 'харанхуй' : 'гэрэлтэй'}. Миний өрөө рүү орох`}
           >
             <div className="home-roof" />
             <div className="home-windows" style={{ gridTemplateColumns: `repeat(${perFloor}, minmax(0, 1fr))` }}>
@@ -94,7 +95,7 @@ export default function Home() {
                 </span>
               ))}
             </div>
-          </div>
+          </Link>
           <div className="home-ground" aria-hidden="true" />
         </section>
 

@@ -3,7 +3,8 @@
  *
  * base: all, find, where, create, update, remove
  * forInvoice(invoiceId) - нэг нэхэмжлэлийн төлбөрүүд
- * record(invoiceId, data) - төлбөр бүртгээд нэхэмжлэлийн төлөвийг шинэчилнэ (db.batch — нэг transaction)
+ * record(invoiceId, data) - төлбөр бүртгээд нэхэмжлэлийн төлөвийг шинэчилнэ (db.batch — нэг transaction).
+ *   Нэхэмжлэл энэ төлбөрөөр анх бүрэн төлөгдвөл тоотод STARS_PER_MONTH од нэмнэ (нэг нэхэмжлэл = нэг сар → сард нэг л удаа)
  * todayTotal(buildingId) - өнөөдөр орсон нийт дүн, төлбөрийн тоо
  * hourly(hours, buildingId) - сүүлийн n цагийн орлого, цаг тутам
  * recent(limit, buildingId) - сүүлийн төлбөрүүд, тоот, оршин суугчийн нэртэй
@@ -17,6 +18,8 @@ var createModel = require('./base');
 var Units = require('./units');
 
 var base = createModel('payments');
+
+var STARS_PER_MONTH = 5;
 
 async function forInvoice(invoiceId) {
   return db('payments').where({ invoice_id: invoiceId }).orderBy('paid_at');
@@ -32,10 +35,20 @@ async function record(invoiceId, data) {
     [paid, paid]
   );
 
-  var [inserted] = await db.batch([
+  var queries = [
     db('payments').insert({ ...data, invoice_id: invoiceId }).returning('*'),
     db('invoices').where({ id: invoiceId }).update({ status: status, updated_at: now() }),
-  ]);
+  ];
+  if (invoice.status !== 'paid') {
+    queries.push(
+      db('units')
+        .where('id', invoice.unit_id)
+        .whereExists(db('invoices').where({ id: invoiceId, status: 'paid' }))
+        .update({ stars: db.raw('stars + ?', [STARS_PER_MONTH]) })
+    );
+  }
+
+  var [inserted] = await db.batch(queries);
   return inserted.rows[0];
 }
 

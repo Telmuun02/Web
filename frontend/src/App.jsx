@@ -36,6 +36,7 @@ import ResidentNews from './pages/resident/News'
 import ResidentCameras from './pages/resident/Cameras'
 import ResidentProfile from './pages/resident/Profile'
 import ResidentChat from './pages/resident/Chat'
+import ResidentRoom from './pages/resident/Room'
 
 import Login from './pages/Login'
 import ForgotPassword from './pages/ForgotPassword'
@@ -108,6 +109,7 @@ function App() {
           <Route path="cameras" element={<ResidentCameras />} />
           <Route path="profile" element={<ResidentProfile />} />
           <Route path="chat" element={<ResidentChat />} />
+          <Route path="room" element={<ResidentRoom />} />
         </Route>
       </Route>
 

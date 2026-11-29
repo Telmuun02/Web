@@ -70,7 +70,8 @@ async function seed(knex) {
   await knex('entrances').del();
   await knex('buildings').del();
 
-  var FLOORS = Math.ceil(UNITS_PER_ENTRANCE / 4);
+  var PER_FLOOR = 4;
+  var FLOORS = Math.ceil(UNITS_PER_ENTRANCE / PER_FLOOR);
   var [buildingId] = await knex('buildings').insert({
     name: '12-р байр',
     address: 'Сүхбаатар дүүрэг, 1-р хороо, 12-р байр',
@@ -84,7 +85,7 @@ async function seed(knex) {
 
   var entrances = [];
   for (var en = 1; en <= ENTRANCES; en++) {
-    entrances.push({ building_id: buildingId, number: en, floors: FLOORS, door_code: en + '0' + en + '#' });
+    entrances.push({ building_id: buildingId, number: en, floors: FLOORS, units_per_floor: PER_FLOOR, door_code: en + '0' + en + '#' });
   }
   await knex('entrances').insert(entrances);
   var entranceIds = {};
@@ -97,7 +98,7 @@ async function seed(knex) {
       units.push({
         entrance_id: entranceIds[e],
         code: e + '-' + String(n).padStart(2, '0'),
-        floor: Math.ceil(i / 4),
+        floor: Math.ceil(i / PER_FLOOR),
         area_m2: 45 + Math.round(random(n) * 45),
       });
     }

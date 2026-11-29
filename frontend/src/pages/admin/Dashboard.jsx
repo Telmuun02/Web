@@ -141,7 +141,7 @@ export default function Dashboard() {
           <div className="dash-entrances">
             {building.map((e) => (
               <div key={e.number} className="dash-entrance">
-                <div className="dash-windows">
+                <div className="dash-windows" style={{ gridTemplateColumns: `repeat(${e.perFloor}, minmax(0, 1fr))` }}>
                   {e.units.map((u) => (
                     <span key={u.code} className={u.paid ? 'lit' : ''} title={`${u.code} — ${u.paid ? 'төлсөн' : 'төлөөгүй'}`} />
                   ))}

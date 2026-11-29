@@ -10,7 +10,7 @@
  * Дотоод туслах (show дуудна):
  *   (огноо: lib/time.js — Монголын цагаар)
  *   month - энэ сарын төлөлт: төлсөн тоот, нэхэмжилсэн, цугласан
- *   building - байрны "гэрэл": орц бүрийн тоот бүр энэ сард төлсөн эсэх (дээд давхраас доош)
+ *   building - байрны "гэрэл": орц бүрийн тоот бүр энэ сард төлсөн эсэх (дээд давхраас доош), perFloor — нэг давхрын айл
  *   payments - сүүлийн 6 төлбөр
  *   requests - шийдээгүй хүсэлтүүд: хариугүй (хариуцагчгүй) нь эхэндээ, хүлээж авсан ажилтны нэртэй
  *   poll - идэвхтэй санал хураалт: ирц, босго, дуусах огноо
@@ -33,6 +33,7 @@ async function building() {
     var units = await Invoices.entranceMonth(e.id);
     return {
       number: e.number,
+      perFloor: e.units_per_floor || 4,
       units: units.map(function (u) { return { code: u.code, paid: u.paid }; }),
     };
   }));

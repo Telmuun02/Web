@@ -106,7 +106,7 @@ export default function ChatThread({ chat, me, canWrite = true, placeholder, ban
             <span className="visually-hidden">Мессеж бичих</span>
             <input name="text" placeholder={placeholder} autoComplete="off" maxLength={1000} />
           </label>
-          <button type="submit" className="chat-send">
+          <button type="submit" className="chat-send" aria-label="Илгээх">
             <SendRounded sx={{ fontSize: 18 }} />
             <span>Илгээх</span>
           </button>

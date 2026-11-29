@@ -1,7 +1,7 @@
 /**
  * CallRoom — онлайн хурал (ажилтан, оршин суугч хоёулаа)
  * host: HostStart (гарчиг, бүх байр / орц) → урьдчилан харах (камер, 🎤 📷, доор нь "Эхлүүлэх") → CallScreen. Дуусгахад маягт руу буцна.
- * Оршин суугч: явагдаж буй хурлын карт → дарахад урьдчилан харах (камер, 🎤 📷, "Нэгдэх", "Буцах") → CallScreen. Хурал алга бол мэдэгдэл.
+ * Оршин суугч: явагдаж буй хурлын карт → дарахад урьдчилан бэлдэх (зөвхөн 🎤 — оршин суугч камер ашиглахгүй, "Нэгдэх", "Буцах") → CallScreen. Хурал алга бол мэдэгдэл.
  * useLocalMedia (камер, микрофон) + useCall (WebRTC холболт, live хурал)
  */
 
@@ -37,7 +37,7 @@ export default function CallRoom({ host }) {
   }
 
   if (call.joined) {
-    return <CallScreen title={call.title} media={media} remotes={call.remotes} host={host} onLeave={leave} />
+    return <CallScreen title={call.title} media={media} call={call} host={host} onLeave={leave} />
   }
 
   if (host && !setup) {
@@ -81,10 +81,12 @@ export default function CallRoom({ host }) {
         <p className="meeting-none">Одоогоор явагдаж буй хурал алга. Ажилтан хурал эхлүүлэхэд энд харагдана.</p>
       )}
       <div className="meeting-room">
-        <div className="meeting-grid">
-          <LocalVideo stream={media.stream} on={!!media.video} />
-        </div>
-        <MeetingControls media={media} />
+        {host && (
+          <div className="meeting-grid">
+            <LocalVideo stream={media.stream} on={!!media.video} />
+          </div>
+        )}
+        <MeetingControls media={media} camera={!!host} />
       </div>
       <div className="meeting-actions">
         <Button variant="primary" disabled={!meeting} onClick={() => call.join(setup)}>{host ? 'Эхлүүлэх' : 'Нэгдэх'}</Button>

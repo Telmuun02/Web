@@ -8,6 +8,7 @@ var messagesController = require('../controllers/messagesController');
 var commentsController = require('../controllers/commentsController');
 var adminRoutes = require('./admin');
 var residentRoutes = require('./resident');
+var sfuController = require('../controllers/sfuController');
 
 var router = express.Router();
 
@@ -34,6 +35,8 @@ router.post('/messages/:room/read', auth, messagesController.read);
 
 router.get('/announcements/:id(\\d+)/comments', auth, commentsController.index);
 router.post('/announcements/:id(\\d+)/comments', auth, commentsController.store);
+
+router.all('/sfu/sessions/*', auth, sfuController.proxy);
 
 router.use('/admin', auth, requireRole('admin'), adminRoutes);
 

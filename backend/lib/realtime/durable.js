@@ -36,7 +36,7 @@ export class RealtimeHub extends DurableObject {
   }
 
   async fetch(request) {
-    var client = Object.assign({ id: crypto.randomUUID() }, JSON.parse(request.headers.get('x-realtime-client')));
+    var client = Object.assign({ id: crypto.randomUUID() }, JSON.parse(decodeURIComponent(request.headers.get('x-realtime-client'))));
     if (!this.ctx.getWebSockets().length) {
       await this.ctx.storage.put('lastId', await changes.latestId());
     }

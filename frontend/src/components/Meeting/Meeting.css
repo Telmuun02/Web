@@ -176,22 +176,125 @@
   color: var(--muted);
 }
 
-.call-grid {
+.call-body {
   flex: 1;
   min-height: 0;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 8px 16px;
+  display: flex;
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.call-people {
+  width: 240px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
   overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  align-content: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.call-person {
+  display: flex;
+  align-items: center;
   gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--call-button);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.call-person > span:not(.call-avatar) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.call-person small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.call-person svg {
+  font-size: 18px;
+}
+
+.call-person .call-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+}
+
+.call-stage {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .call-tile {
   position: relative;
+  width: min(100%, 900px);
+}
+
+.call-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--call-text);
+  background: var(--call-button);
+}
+
+.call-people,
+.call-chat {
+  border-radius: 12px;
+  background: var(--call-tile);
+}
+
+.call-chat {
+  --surface: var(--call-tile);
+  --page-bg: var(--call-button);
+  --text: var(--call-text);
+  --accent: var(--yellow);
+  --on-accent: var(--navy);
+  --tint-navy: var(--call-button);
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.call-chat-title {
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--call-button);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.call-chat .chat-av.admin {
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.call-chat .chat-send {
+  width: 46px;
+  padding: 0;
+  justify-content: center;
+}
+
+.call-chat .chat-send span {
+  display: none;
 }
 
 .call-tile .meeting-stage {
@@ -199,13 +302,36 @@
   background: var(--call-tile);
 }
 
-.call-name {
+@media (max-width: 800px) {
+  .call-body {
+    flex-direction: column;
+  }
+
+  .call-people {
+    width: auto;
+    max-height: 25%;
+  }
+
+  .call-stage {
+    order: -1;
+    flex: none;
+  }
+
+  .call-chat {
+    width: auto;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.call-quality {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
-  padding: 3px 8px;
+  right: 10px;
+  top: 10px;
+  padding: 2px 6px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   background: var(--call-bg);
 }
 

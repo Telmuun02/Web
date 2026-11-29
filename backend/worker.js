@@ -41,7 +41,7 @@ async function connectRealtime(request) {
   }
 
   var headers = new Headers(request.headers);
-  headers.set('x-realtime-client', JSON.stringify(client));
+  headers.set('x-realtime-client', encodeURIComponent(JSON.stringify(client)));
   return hub().fetch(new Request(request.url, { headers: headers }));
 }
 

@@ -8,9 +8,24 @@
   background: var(--surface);
 }
 
-.feed-post.important {
-  border-color: var(--tint-red);
-  box-shadow: inset 3px 0 0 var(--on-red);
+.feed-head .ui-badge.red {
+  animation: feed-blink 1.2s ease-in-out infinite;
+}
+
+.feed-head .ui-badge.red svg {
+  font-size: 14px;
+}
+
+@keyframes feed-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-head .ui-badge.red {
+    animation: none;
+  }
 }
 
 .feed-head {

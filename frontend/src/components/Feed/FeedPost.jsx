@@ -12,6 +12,7 @@
 import { useState } from 'react'
 import ChatBubbleOutlineRounded from '@mui/icons-material/ChatBubbleOutlineRounded'
 import EditOutlined from '@mui/icons-material/EditOutlined'
+import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded'
 import Badge from '../UI/Badge'
 import Comments from '../Comments/Comments'
 import { relativeDay } from '../../utils/format'
@@ -43,7 +44,7 @@ export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, c
           <strong>{author}</strong>
           <small>{relativeDay(post.created_at)} · {time}{meta && ` · ${meta}`}</small>
         </span>
-        {Boolean(post.important) && <Badge tone="red" small>Чухал</Badge>}
+        {Boolean(post.important) && <Badge tone="red" small><WarningAmberRounded />Чухал</Badge>}
         {tag && <Badge tone="yellow" small>{tag}</Badge>}
         {onSave && !edit && (
           <button type="button" className="feed-edit" aria-label="Засах" title="Засах" onClick={() => setEdit({ title: post.title, body: post.body ?? '', saving: false, error: '' })}>

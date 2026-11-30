@@ -14,6 +14,7 @@ import http from 'node:http';
 import { httpServerHandler } from 'cloudflare:node';
 import { env } from 'cloudflare:workers';
 import Client_D1 from './db/clients/d1.js';
+import storage from './lib/storage.js';
 import { tokenFrom, identify } from './lib/realtime/identify.js';
 import app from './app.js';
 
@@ -22,6 +23,7 @@ export { RealtimeHub } from './lib/realtime/durable.js';
 var PORT = 3000;
 
 Client_D1.use(env.DB);
+storage.use(env.FILES);
 
 function hub() {
   return env.REALTIME.get(env.REALTIME.idFromName('hub'));

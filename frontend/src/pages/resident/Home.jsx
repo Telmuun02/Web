@@ -1,12 +1,13 @@
 /**
  * Оршин суугчийн нүүр — /
  * Таны орцны шөнийн зураг (энэ сард төлсөн айл гэрэлтэй), энэ сарын төлбөр, сүүлийн зарлал, миний хүсэлтийн явц, камер.
- * Байшингийн зураг дээр дарвал /room (3D өрөө) руу орно.
+ * Байшингийн зураг эсвэл мэндчилгээний доорх од (тоотын од) дээр дарвал /room (3D өрөө) руу орно.
  * GET /api/resident/home. Камерууд түр жишээ өгөгдөл (samples/resident/home.js)
  */
 
 import { Link, useOutletContext } from 'react-router-dom'
 import LightbulbOutlined from '@mui/icons-material/LightbulbOutlined'
+import StarRounded from '@mui/icons-material/StarRounded'
 import CameraThumb from '../../components/resident/CameraThumb'
 import ProgressBar from '../../components/UI/ProgressBar'
 import useApi from '../../hooks/useApi'
@@ -80,6 +81,9 @@ export default function Home() {
               {entranceName}ны {units} айлын {paidCount} нь төлбөрөө төлж гэрлээ асаасан.
               {myDark ? ' Таны цонх л харанхуй байна.' : ' Таны цонх ч гэрэлтэй байна!'}
             </span>
+            <Link to="/room" className="home-stars">
+              <StarRounded aria-hidden="true" /> {unit.stars} од · Миний өрөө
+            </Link>
           </div>
 
           <Link

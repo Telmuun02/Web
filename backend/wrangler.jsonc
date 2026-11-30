@@ -25,6 +25,10 @@
 			"migrations_dir": "migrations"
 		}
 	],
+	// R2 файлын сан — хурлын бичлэг гэх мэт том файлууд (lib/storage.js). Bucket: `npx wrangler r2 bucket create sukh-hub-recordings`
+	"r2_buckets": [
+		{ "binding": "FILES", "bucket_name": "sukh-hub-recordings" }
+	],
 	// Realtime (WebSocket) — бүх холболтыг барих Durable Object (lib/realtime/durable.js)
 	"durable_objects": {
 		"bindings": [{ "name": "REALTIME", "class_name": "RealtimeHub" }]

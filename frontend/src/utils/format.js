@@ -1,6 +1,6 @@
 /**
  * Backend-ээс ирсэн тоо, огноог дэлгэцэнд харуулах жижиг функцүүд (оршин суугчийн хуудсууд)
- * 85000 → '85,000₮'
+ * 85000 → '85,000₮'; duration(725) → '12 мин 05 сек' (хурлын бичлэг)
  */
 
 export function money(n) {
@@ -23,4 +23,10 @@ export function relativeDay(value) {
   if (days === 0) return 'Өнөөдөр'
   if (days === 1) return 'Өчигдөр'
   return monthDay(d)
+}
+
+export function duration(s) {
+  if (!s) return '—'
+  const m = Math.floor(s / 60)
+  return m ? `${m} мин ${String(s % 60).padStart(2, '0')} сек` : `${s} сек`
 }

@@ -11,6 +11,7 @@ var liveController = require('../controllers/admin/liveController');
 var activityController = require('../controllers/admin/activityController');
 var chatController = require('../controllers/admin/chatController');
 var voiceController = require('../controllers/user/voiceController');
+var recordingsController = require('../controllers/admin/recordingsController');
 
 /**
  * admin хуудастай холбоотой api ууд ба доор байдлаар харагдана.
@@ -57,6 +58,13 @@ router.get('/activity', activityController.show);
 
 router.post('/chat', chatController.send);
 router.post('/transcribe', voiceController.transcribe);
+
+router.get('/recordings', recordingsController.index);
+router.post('/recordings', recordingsController.start);
+router.put('/recordings/:id(\\d+)/parts/:n(\\d+)', recordingsController.part);
+router.post('/recordings/:id(\\d+)/finish', recordingsController.finish);
+router.get('/recordings/:id(\\d+)', recordingsController.show);
+router.get('/recordings/:id(\\d+)/file', recordingsController.file);
 
 
 module.exports = router;

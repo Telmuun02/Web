@@ -6,10 +6,10 @@
  * show - энэ сарын нэхэмжлэл, өр, орцны гэрэл, сүүлийн 12 төлбөр
  *   GET /api/resident/pay
  * pay - энэ сарын үлдэгдлийг QPay-ээр төлсөн мэт бүртгэнэ (демо, жинхэнэ QPay холбогдох хүртэл)
- *   POST /api/resident/pay
+ *   POST /api/resident/pay → summary + { stars (одоо байгаа), starsAdded (энэ төлбөрөөр нэмэгдсэн, ихэвчлэн 5 эсвэл 0) }
  */
 
-var { Invoices, Payments } = require('../../db/models');
+var { Invoices, Payments, Units } = require('../../db/models');
 var { currentResident, noUnit } = require('./helpers');
 var log = require('../../lib/logger').child({ module: 'user/pay' });
 
@@ -72,7 +72,9 @@ async function pay(req, res, next) {
     });
 
     log.info({ by: me.user.id, unit: me.unit.code, invoiceId: invoice.id, amount: left }, 'Демо QPay төлбөр');
-    res.status(201).json(await summary(me));
+    var after = await Units.find(me.unit.id);
+    var data = await summary(me);
+    res.status(201).json({ ...data, stars: after.stars, starsAdded: after.stars - me.unit.stars });
   } catch (err) {
     next(err);
   }

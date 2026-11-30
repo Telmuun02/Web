@@ -2,12 +2,13 @@
  * Төлбөр — /pay
  * Энэ сарын нэхэмжлэл, задаргаа, төлбөрийн түүх, баримт хэвлэх (шинэ цонхонд, PDF болгож болно).
  * QR код, банкны товчнууд нь жишээ — QPay холбогдох хүртэл ажиллахгүй.
- * GET /api/resident/pay, POST /api/resident/pay — жишээ төлбөр (QPay-ийн оронд түр)
+ * GET /api/resident/pay, POST /api/resident/pay — жишээ төлбөр (QPay-ийн оронд түр). Төлсний дараа starsAdded > 0 бол "+5 од" (од хөөрөх хөдөлгөөн), Миний өрөө холбоос.
  */
 
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import LightbulbOutlined from '@mui/icons-material/LightbulbOutlined'
+import StarRounded from '@mui/icons-material/StarRounded'
 import Button from '../../components/UI/Button'
 import PageHeader from '../../components/UI/PageHeader'
 import Table from '../../components/UI/Table'
@@ -170,7 +171,15 @@ export default function Pay() {
                 </span>
                 <span className="pay-done-light">Орц {litPercent}% гэрэлтэй · {light.units} айлын {light.paid} нь төлсөн</span>
               </div>
+              {data.starsAdded > 0 && (
+                <div className="pay-stars">
+                  <span className="pay-stars-fly" aria-hidden="true"><StarRounded /></span>
+                  <strong>+{data.starsAdded} од авлаа!</strong>
+                  <span>Одоо {data.stars} одтой — өрөөндөө тавилга аваарай</span>
+                </div>
+              )}
               <div className="pay-done-actions">
+                {data.starsAdded > 0 && <Button as={Link} to="/room">Миний өрөө</Button>}
                 <Button as={Link} to="/" variant="primary">Нүүр рүү буцах</Button>
               </div>
             </div>

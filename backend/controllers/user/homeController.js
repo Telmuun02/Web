@@ -2,7 +2,7 @@
  * Нүүр - /api/resident/home
  * Хуудас: resident Home (/)
  *
- * show - нүүр хуудасны бүх өгөгдөл нэг дор (төлбөр, орц, зарлал, хүсэлт, удахгүй болох хурал)
+ * show - нүүр хуудасны бүх өгөгдөл нэг дор (төлбөр, орц, тоотын од, зарлал, хүсэлт, удахгүй болох хурал)
  *   GET /api/resident/home
  */
 
@@ -29,7 +29,7 @@ async function show(req, res, next) {
     log.debug({ id: me.user.id, unit: me.unit.code }, 'Нүүр хуудас');
 
     res.json({
-      unit: { id: me.unit.id, code: me.unit.code, entrance: me.unit.entrance, floor: me.unit.floor },
+      unit: { id: me.unit.id, code: me.unit.code, entrance: me.unit.entrance, floor: me.unit.floor, stars: me.unit.stars },
       entrance: { units: windows },
       bill: bill ? { period: bill.period, amount: bill.amount, paid: bill.paid, due_date: bill.due_date, status: bill.status } : null,
       news: news,

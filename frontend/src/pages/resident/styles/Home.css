@@ -436,3 +436,23 @@
     animation: none;
   }
 }
+
+.home-stars {
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--on-yellow);
+  background: var(--tint-yellow);
+  text-decoration: none;
+}
+
+.home-stars svg {
+  font-size: 16px;
+  color: var(--yellow);
+}

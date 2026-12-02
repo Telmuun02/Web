@@ -7,7 +7,7 @@
  *
  * hub() - (дотоод) бүх хүнд ганц RealtimeHub ('hub' нэртэй)
  * connectRealtime(request) - (дотоод) token шалгаад холболтыг hub руу өгнө, буруу бол 4001-ээр хаана
- * downloadApk() - (дотоод) /api/app.apk → R2-аас Android апп (app/sukh-hub.apk)-ыг шууд урсгана
+ * downloadApk() - (дотоод) /api/app.apk → R2-аас Android апп (sukh-hub.apk)-ыг шууд урсгана
  * fetch(request, env, ctx) - Cloudflare-ийн хүсэлт бүр эндээс эхэлнэ
  * scheduled(event, env, ctx) - cron (wrangler.jsonc → triggers): жилийн сүүлд бүх айлын өрөөг альбомд хадгална
  */
@@ -51,7 +51,7 @@ async function connectRealtime(request) {
 }
 
 async function downloadApk() {
-  var apk = await env.FILES.get('app/sukh-hub.apk');
+  var apk = await env.FILES.get('sukh-hub.apk');
   if (!apk) return new Response('APK олдсонгүй', { status: 404 });
   return new Response(apk.body, {
     headers: {

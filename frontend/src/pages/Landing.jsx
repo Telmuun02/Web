@@ -4,6 +4,7 @@
  */
 
 import { Link } from 'react-router-dom'
+import AndroidOutlined from '@mui/icons-material/AndroidOutlined'
 import BuildOutlined from '@mui/icons-material/BuildOutlined'
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
 import HowToVoteOutlined from '@mui/icons-material/HowToVoteOutlined'
@@ -63,6 +64,16 @@ export default function Landing() {
           </div>
           <Button as={Link} to="/login" variant="primary" className="landing-cta">
             Эхлэх
+          </Button>
+        </section>
+
+        <section className="landing-start" aria-labelledby="app-title">
+          <div className="landing-start-text">
+            <h2 id="app-title">Гар утасны апп</h2>
+            <p>Android утсандаа татаж суулгаад ашиглана</p>
+          </div>
+          <Button as="a" href="/api/app.apk" download variant="dark" className="landing-cta">
+            <AndroidOutlined sx={{ fontSize: 20 }} /> Android апп татах
           </Button>
         </section>
       </main>

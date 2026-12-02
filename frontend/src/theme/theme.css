@@ -19,6 +19,9 @@
   --call-tile: #1a1547;
   --call-button: #2c2560;
   --call-text: #fff;
+  --call-hangup: #d93a2e;
+  --call-glass: rgba(255, 255, 255, 0.1);
+  --call-backdrop: rgba(10, 8, 28, 0.65);
 
   /* Хуудас, карт, бичиг — theme солигдоход эдгээр өөрчлөгдөнө */
   --page-bg: #f5f4fa;

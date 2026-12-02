@@ -8,6 +8,7 @@
  * hub() - (дотоод) бүх хүнд ганц RealtimeHub ('hub' нэртэй)
  * connectRealtime(request) - (дотоод) token шалгаад холболтыг hub руу өгнө, буруу бол 4001-ээр хаана
  * fetch(request, env, ctx) - Cloudflare-ийн хүсэлт бүр эндээс эхэлнэ
+ * scheduled(event, env, ctx) - cron (wrangler.jsonc → triggers): жилийн сүүлд бүх айлын өрөөг альбомд хадгална
  */
 
 import http from 'node:http';
@@ -16,6 +17,7 @@ import { env } from 'cloudflare:workers';
 import Client_D1 from './db/clients/d1.js';
 import storage from './lib/storage.js';
 import { tokenFrom, identify } from './lib/realtime/identify.js';
+import RoomItems from './db/models/roomItems.js';
 import app from './app.js';
 
 export { RealtimeHub } from './lib/realtime/durable.js';
@@ -56,5 +58,8 @@ export default {
     var response = await express.fetch(request, env, ctx);
     if (request.method !== 'GET' && request.method !== 'HEAD') ctx.waitUntil(hub().kick());
     return response;
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(RoomItems.snapshot(new Date(event.scheduledTime).getUTCFullYear()));
   },
 };

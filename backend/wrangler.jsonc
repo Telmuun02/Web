@@ -58,6 +58,8 @@
 		"pino-pretty": "./lib/empty.js",
 		"iconv-lite": "./lib/iconv-lite.js"
 	},
+	// 12/31 15:59 UTC (УБ 23:59) — өрөөний альбом (worker.js → scheduled)
+	"triggers": { "crons": ["59 15 31 12 *"] },
 	// Cloudflare dashboard → Workers → sukh-hub → Logs
 	"observability": {
 		"enabled": true

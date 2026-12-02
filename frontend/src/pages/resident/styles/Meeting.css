@@ -5,6 +5,10 @@
   align-items: flex-start;
 }
 
+.mt-recordings {
+  flex-basis: 100%;
+}
+
 .res-meeting h2 {
   margin: 0;
   font-size: 19px;

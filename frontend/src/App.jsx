@@ -5,7 +5,6 @@
  * Ажилтан: /admin/... (Layout + RequireRole role="admin").
  * Оршин суугч: /... (ResidentLayout + RequireRole).
  * admin болон resident хуудсууд тус тусдаа өөр хуудас, layout-тай.
- * /hand — гарын туршилт (нэвтэрсэн хэн ч, цэсэнд холбоосгүй).
  * logout() - POST /api/auth/logout, хэрэглэгчийг цэвэрлэнэ
  */
 
@@ -44,7 +43,6 @@ import Login from './pages/Login'
 import ForgotPassword from './pages/ForgotPassword'
 import NotFound from './pages/NotFound'
 import Landing from './pages/Landing'
-import HandLab from './pages/HandLab'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -84,7 +82,6 @@ function App() {
 
       <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={setUser} />} />
       <Route path="/login" element={<Navigate to={homePath(user)} replace />} />
-      <Route path="/hand" element={<HandLab />} />
 
       <Route path="admin" element={<RequireRole user={user} role="admin" />}>
         <Route element={<Layout user={user} onLogout={logout} onUserChange={setUser} />}>
@@ -110,6 +107,7 @@ function App() {
           <Route path="pay" element={<ResidentPay />} />
           <Route path="requests" element={<ResidentRequests />} />
           <Route path="meeting" element={<ResidentMeeting />} />
+          <Route path="meeting/recordings/:id" element={<AdminRecording side="resident" />} />
           <Route path="news" element={<ResidentNews />} />
           <Route path="cameras" element={<ResidentCameras />} />
           <Route path="profile" element={<ResidentProfile />} />

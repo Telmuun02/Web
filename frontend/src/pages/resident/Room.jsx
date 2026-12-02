@@ -10,6 +10,7 @@
  * POST /api/resident/room/items { item, color, x, z, rotation } → { stars, item }
  * PATCH /api/resident/room/items/:id { x, z, rotation, color } → { item }
  * DELETE /api/resident/room/items/:id → { stars }
+ * GET /api/resident/room/album → [{ year, items }] — "Альбом": жилийн сүүлд хадгалагдсан өрөөнүүд, оноор сонгож харна, PNG татна
  *
  * Swatches({ colors, value, onChange, label }) - өнгө сонгох жижиг дугуйнууд (radio)
  * startBuy(f) - од шалгаад шинэ тавилгыг байрлуулж эхэлнэ
@@ -17,6 +18,8 @@
  * rotate(step) - байрлуулж буй тавилгыг 90°-аар эргүүлнэ
  * place(x, z) - тавилгыг тэр нүдэнд байрлуулж хадгална (шинэ бол авна)
  * sell(id) - тавилгыг зарна, одыг шинэчилнэ
+ * toggleAlbum() - альбомыг нээж/хаана (анх нээхэд татна)
+ * download() - харагдаж буй өрөөг PNG болгож татна
  */
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -25,6 +28,8 @@ import StarRounded from '@mui/icons-material/StarRounded'
 import ShoppingCartOutlined from '@mui/icons-material/ShoppingCartOutlined'
 import RotateRightRounded from '@mui/icons-material/RotateRightRounded'
 import SellOutlined from '@mui/icons-material/SellOutlined'
+import PhotoLibraryOutlined from '@mui/icons-material/PhotoLibraryOutlined'
+import DownloadRounded from '@mui/icons-material/DownloadRounded'
 import api from '../../api/client'
 import Button from '../../components/UI/Button'
 import PageHeader from '../../components/UI/PageHeader'
@@ -64,6 +69,9 @@ export default function Room() {
   const [hover, setHover] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [album, setAlbum] = useState(null)
+  const [showAlbum, setShowAlbum] = useState(false)
+  const [year, setYear] = useState(null)
   const stage = useRef(null)
 
   useEffect(() => {
@@ -148,6 +156,27 @@ export default function Room() {
     }
   }
 
+  async function toggleAlbum() {
+    setPlacing(null)
+    setSelling(false)
+    setShowAlbum(!showAlbum)
+    if (album) return
+    try {
+      const list = await api.get('/resident/room/album')
+      setAlbum(list)
+      setYear(list[0]?.year ?? null)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  function download() {
+    const a = document.createElement('a')
+    a.href = stage.current.querySelector('canvas').toDataURL('image/png')
+    a.download = `oroo-${year}.png`
+    a.click()
+  }
+
   async function sell(id) {
     setBusy(true)
     setError('')
@@ -163,6 +192,7 @@ export default function Room() {
 
   const categories = [...new Set(data?.catalog.map((f) => f.category ?? 'Бусад'))]
   const current = categories.includes(category) ? category : categories[0]
+  const shown = showAlbum ? album?.find((a) => a.year === year) : null
 
   return (
     <div className="res-room">
@@ -175,10 +205,13 @@ export default function Room() {
         <Button variant="primary" aria-pressed={shop} onClick={() => setShop(!shop)} disabled={!data}>
           <ShoppingCartOutlined /> Дэлгүүр
         </Button>
+        <Button variant="outline" aria-pressed={showAlbum} onClick={toggleAlbum} disabled={!data}>
+          <PhotoLibraryOutlined /> Альбом
+        </Button>
         <Button
           variant={selling ? 'danger' : 'outline'}
           aria-pressed={selling}
-          disabled={!data?.items.length}
+          disabled={!data?.items.length || showAlbum}
           onClick={() => { setPlacing(null); setSelling(!selling) }}
         >
           <SellOutlined /> Зарах
@@ -201,17 +234,32 @@ export default function Room() {
           >
             <Suspense fallback={<span>Ачааллаж байна…</span>}>
               <RoomScene
-                items={data?.items}
+                items={showAlbum ? shown?.items : data?.items}
                 catalog={data?.catalog}
                 ghost={ghost}
-                onPick={busy ? undefined : pick}
+                onPick={busy || showAlbum ? undefined : pick}
                 onHover={(x, z) => setHover([x, z])}
                 onPlace={busy ? undefined : place}
               />
             </Suspense>
           </div>
 
-          {placing ? (
+          {showAlbum ? (
+            <div className="room-tools">
+              <strong>Альбом</strong>
+              {album?.length ? (
+                <>
+                  <Segmented label="Он" variant="pills" options={album.map((a) => ({ value: a.year, label: `${a.year}` }))} value={year} onChange={setYear} />
+                  <Button size="small" onClick={download}>
+                    <DownloadRounded /> Зураг татах
+                  </Button>
+                </>
+              ) : (
+                <span className="dim">{album ? 'Жилийн сүүлд таны өрөө энд хадгалагдана' : 'Ачааллаж байна…'}</span>
+              )}
+              <Button size="small" onClick={toggleAlbum}>Хаах</Button>
+            </div>
+          ) : placing ? (
             <div className="room-tools">
               <strong>{info?.name}</strong>
               <span className="dim">Дугуйгаар эргүүлж, шалан дээр дарж байрлуулна{!placing.id && ` · ${info?.price} од`}</span>

@@ -5,6 +5,8 @@
  * forUnit(unitId) - тоотын тавилгууд
  * sell(unitId, id, refund) - тавилгыг устгаад одыг буцаана (db.batch — нэг transaction)
  * buy(unitId, furniture, spot, color) - одыг хасаад (хүрэлцэхгүй бол false) тавилгыг spot ({ x, z, rotation }) -д нэмнэ → шинэ мөр
+ * snapshot(year) - бүх айлын өрөөг room_album-д тэр оных болгож хадгална (байвал шинэчилнэ)
+ * album(unitId) - тоотын альбом [{ year, items }], шинэ он эхэндээ
  */
 
 var db = require('..');
@@ -32,4 +34,16 @@ async function sell(unitId, id, refund) {
   ]);
 }
 
-module.exports = { ...base, forUnit, buy, sell };
+async function snapshot(year) {
+  await db.raw(
+    "INSERT INTO room_album (unit_id, year, items) SELECT unit_id, ?, json_group_array(json_object('id', id, 'item', item, 'x', x, 'z', z, 'rotation', rotation, 'color', color)) FROM room_items WHERE true GROUP BY unit_id ON CONFLICT (unit_id, year) DO UPDATE SET items = excluded.items",
+    [year]
+  );
+}
+
+async function album(unitId) {
+  var rows = await db('room_album').where({ unit_id: unitId }).orderBy('year', 'desc');
+  return rows.map(function (r) { return { year: r.year, items: JSON.parse(r.items) }; });
+}
+
+module.exports = { ...base, forUnit, buy, sell, snapshot, album };

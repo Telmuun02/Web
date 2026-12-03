@@ -12,6 +12,7 @@
     "db:import-mysql": "node db/import-mysql.js",
     "user:create": "node db/create-user.js",
     "logs": "node scripts/logs.js",
+    "logs:production": "wrangler tail --format pretty",
     "logs:clear": "node scripts/clear-logs.js",
     "cf:dev": "wrangler dev --remote",
     "d1:create": "wrangler d1 create sukh-hub-asia --location apac",

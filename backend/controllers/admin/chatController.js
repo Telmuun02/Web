@@ -12,7 +12,7 @@
 var { Admins } = require('../../db/models');
 var adminChatService = require('../../services/adminChatService');
 var time = require('../../lib/time');
-var log = require('../../lib/logger').fileOnly.child({ module: 'admin/chat' });
+var log = require('../../lib/logger').child({ module: 'admin/chat' });
 
 var MAX_LEN = 1000;
 var positionLabel = { chairman: 'Дарга', accountant: 'Нягтлан', technician: 'Засварчин', staff: 'Ажилтан' };

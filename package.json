@@ -11,7 +11,7 @@
     "lint": "npm --prefix frontend run lint",
     "migrate": "npm --prefix backend run migrate",
     "seed": "npm --prefix backend run seed",
-    "logs": "npm --prefix backend run logs",
+    "logs": "npm --prefix backend run logs:production",
     "d1:migrate": "npm --prefix backend run d1:migrate",
     "deploy": "npm --prefix backend run deploy"
   },

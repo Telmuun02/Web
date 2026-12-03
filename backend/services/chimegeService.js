@@ -6,7 +6,7 @@
  * transcribe(wav) - WAV (16kHz, mono, 16-bit) Buffer-ийг текст болгоно → string
  */
 
-var log = require('../lib/logger').fileOnly.child({ module: 'chimege' });
+var log = require('../lib/logger').child({ module: 'chimege' });
 
 var URL = 'https://api.chimege.com/v1.2/transcribe';
 

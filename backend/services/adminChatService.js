@@ -21,7 +21,7 @@
 
 var Anthropic = require('@anthropic-ai/sdk').default;
 var adminChatTools = require('./adminChatTools');
-var log = require('../lib/logger').fileOnly.child({ module: 'adminChat' });
+var log = require('../lib/logger').child({ module: 'adminChat' });
 
 var client = new Anthropic();
 

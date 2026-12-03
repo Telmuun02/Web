@@ -1,6 +1,6 @@
 /**
  * Realtime — Cloudflare дээр. Durable Object: бүх WebSocket холболтыг нэг газар барьдаг жижиг "сервер".
- * Компьютер дээр үүний оронд lib/realtime/node.js ажиллана. Логик нь нэг (changes.js).
+ * Компьютер дээр ч (npm run dev → wrangler dev) яг энэ ажиллана.
  *
  * Урсгал: worker.js хүнийг таньж (identify) → fetch() холболтыг хүлээн авна.
  *   API өгөгдөл өөрчилсний дараа worker.js → kick() → alarm шууд ажиллана → run() change_log-ийн

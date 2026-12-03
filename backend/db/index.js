@@ -1,7 +1,7 @@
 /**
  * Өгөгдлийн сангийн холболт — route, model-ууд require('../db') гэж ашиглана
- *   Cloudflare Workers дээр → D1 (clients/d1.js)
- *   Компьютер дээр (npm run dev) → .data/dev.sqlite (clients/local.js)
+ *   Сервер (worker.js — production ба npm run dev хоёуланд) → D1 (clients/d1.js)
+ *   Node скрипт (seed, user:create, db:check) → локал D1 файлыг шууд (clients/local.js)
  * Хоёулаа SQLite тул model-уудын SQL нэг л байна.
  *
  * batch(queries) - knex query-уудыг нэг transaction-д дарааллаар нь ажиллуулна.

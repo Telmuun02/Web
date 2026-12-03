@@ -36,6 +36,7 @@ router.post('/messages/:room/read', auth, messagesController.read);
 router.get('/announcements/:id(\\d+)/comments', auth, commentsController.index);
 router.post('/announcements/:id(\\d+)/comments', auth, commentsController.store);
 
+router.get('/sfu/ice', auth, sfuController.ice);
 router.all('/sfu/sessions/*', auth, sfuController.proxy);
 
 router.use('/admin', auth, requireRole('admin'), adminRoutes);

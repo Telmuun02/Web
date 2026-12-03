@@ -10,10 +10,16 @@
  *   PUT  /api/sfu/sessions/:id/tracks/close   — гарахдаа track-аа хаана
  * Түлхүүр: SFU_APP_ID, SFU_TOKEN (.env / Cloudflare Secrets).
  *
+ * TURN: UDP хаалттай сүлжээнд (Wi-Fi, оператор, firewall) SFU руу шууд холбогдож чадахгүй тул дуу, дүрсийг
+ * Cloudflare TURN-ээр TCP/TLS 443-аар дамжуулна. Түлхүүр: TURN_KEY_ID, TURN_KEY_TOKEN. Байхгүй бол зөвхөн STUN.
+ *
  * proxy(req, res, next) - express handler
+ * ice(req, res, next) - RTCPeerConnection-ий iceServers (24 цагийн TURN эрхтэй)
+ *   GET /api/sfu/ice → { iceServers: [...] }
  */
 
 var API = 'https://rtc.live.cloudflare.com/v1/apps/';
+var STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 
 async function proxy(req, res, next) {
   try {
@@ -29,4 +35,18 @@ async function proxy(req, res, next) {
   }
 }
 
-module.exports = { proxy };
+async function ice(req, res, next) {
+  if (!process.env.TURN_KEY_ID) return res.json({ iceServers: STUN });
+  try {
+    var r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + process.env.TURN_KEY_ID + '/credentials/generate-ice-servers', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + process.env.TURN_KEY_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ttl: 86400 }),
+    });
+    res.status(r.status).json(await r.json());
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { proxy, ice };

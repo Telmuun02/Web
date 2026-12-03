@@ -18,6 +18,7 @@
  *
  * kindsOf(host) - тухайн хүний илгээх track-ууд: дарга ['audio', 'video'], бусад ['audio']
  * sfu(path, data, method) - backend proxy-гоор Cloudflare SFU API дуудна
+ * iceServers() - STUN + TURN (UDP хаалттай сүлжээнд TCP/TLS 443-аар дамжуулна), :53 порттойг хасна (browser удаан гацдаг)
  * connected(pc) - SFU-тэй холбогдож дуустал хүлээнэ (эрт мэдэгдвэл бусад нь track-ыг олохгүй)
  * blank() - хар дүрс, чимээгүй дуу { audio, video, stop }
  * sync(c, tracks) - өөрийн track-уудыг илгээгч transceiver-т тавина (унтраалттай бол blank)
@@ -74,7 +75,13 @@ function announce(c, tracks) {
   send({ type: 'publish', session: c.session, tracks: Object.keys(c.senders).filter((kind) => tracks[kind]) })
 }
 
+async function iceServers() {
+  const { iceServers } = await api.get('/sfu/ice')
+  return iceServers.map((s) => ({ ...s, urls: [].concat(s.urls).filter((u) => !/:53\b/.test(u)) }))
+}
+
 async function publish(c, local) {
+  c.pc.setConfiguration({ ...c.pc.getConfiguration(), iceServers: await iceServers() })
   const { sessionId } = await sfu('new')
   c.session = sessionId
   c.senders = Object.fromEntries(c.kinds.map((kind) => [kind, c.pc.addTransceiver(kind, { direction: 'sendonly' })]))

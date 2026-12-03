@@ -1,16 +1,13 @@
 /**
  * Төвлөрсөн logger — log.info({ id: 1 }, 'Нэвтэрлээ') гэж хэрэглэнэ
- *   Компьютер дээр (Node)  — pino: терминалд өнгөтэй + logs/app.log (JSON), npm run logs-оор харна
- *   Cloudflare Workers     — console руу JSON мөр бичнэ, Cloudflare dashboard → Workers → Logs-д харагдана
- *                             (Workers дээр файл бичих боломжгүй)
+ * console руу JSON мөр бичнэ: компьютер дээр (wrangler dev) терминалд,
+ * Cloudflare дээр dashboard → Workers → Logs-д (npm run logs:production)
  * Хөгжүүлэлтэд debug хүртэл, production-д info-оос дээш бичнэ (LOG_LEVEL-ээр солино)
- * Нууц үг, token логт хэзээ ч бичигдэхгүй (redact)
+ * Нууц үг, token логт хэзээ ч бичигдэхгүй
  *
- * workerLogger(bindings) - (дотоод) pino-тэй ижил API-тай (info, warn, error, child...) console logger
- * nodeLogger() - (дотоод) pino logger, logger.fileOnly нь зөвхөн файлд бичнэ
+ * create(bindings) - (дотоод) info, warn, error, child... бүхий logger; bindings мөр бүрт нэмэгдэнэ
+ * clean(obj) - (дотоод) нууц талбарыг нууж, Error-ийг { message, stack } болгоно
  */
-
-var { isWorker } = require('./runtime');
 
 var LEVELS = { trace: 10, debug: 20, info: 30, warn: 40, error: 50, fatal: 60 };
 var SECRET_KEYS = ['password', 'token'];
@@ -30,7 +27,7 @@ function clean(obj) {
   return out;
 }
 
-function workerLogger(bindings) {
+function create(bindings) {
   var logger = {};
 
   Object.keys(LEVELS).forEach(function (name) {
@@ -47,37 +44,9 @@ function workerLogger(bindings) {
   });
 
   logger.child = function (extra) {
-    return workerLogger(Object.assign({}, bindings, extra));
+    return create(Object.assign({}, bindings, extra));
   };
-  logger.fileOnly = logger;
   return logger;
 }
 
-function nodeLogger() {
-  var fs = require('fs');
-  var path = require('path');
-  var pino = require('pino');
-  var pretty = require('pino-pretty');
-
-  var logDir = path.join(__dirname, '..', 'logs');
-  fs.mkdirSync(logDir, { recursive: true });
-
-  var options = {
-    level: level(),
-    timestamp: pino.stdTimeFunctions.isoTime,
-    redact: ['password', '*.password', 'token', '*.token'],
-  };
-
-  var file = pino.destination({ dest: path.join(logDir, 'app.log'), sync: true });
-
-  var logger = pino(options, pino.multistream([
-    { level: 'debug', stream: pretty({ colorize: true, translateTime: 'SYS:yyyy-mm-dd HH:MM:ss' }) },
-    { level: 'debug', stream: file },
-  ]));
-
-  // Зөвхөн logs/app.log-д — чатбот гэх мэт олон давтагддаг лог терминалыг дүүргэхгүйн тулд
-  logger.fileOnly = pino(options, file);
-  return logger;
-}
-
-module.exports = isWorker ? workerLogger({}) : nodeLogger();
+module.exports = create({});

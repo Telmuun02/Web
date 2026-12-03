@@ -15,7 +15,7 @@
 
 var Anthropic = require('@anthropic-ai/sdk').default;
 var chatTools = require('./chatTools');
-var log = require('../lib/logger').fileOnly.child({ module: 'chat' });
+var log = require('../lib/logger').child({ module: 'chat' });
 
 var client = new Anthropic();
 

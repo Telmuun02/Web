@@ -11,7 +11,7 @@
 var { currentResident, noUnit } = require('./helpers');
 var chatService = require('../../services/chatService');
 var time = require('../../lib/time');
-var log = require('../../lib/logger').fileOnly.child({ module: 'user/chat' });
+var log = require('../../lib/logger').child({ module: 'user/chat' });
 
 var MAX_LEN = 1000;
 

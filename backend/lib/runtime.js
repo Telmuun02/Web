@@ -1,7 +1,7 @@
 /**
  * Код хаана ажиллаж байгааг тодорхойлно
- *   Cloudflare Workers — production (D1)
- *   Node.js            — компьютер дээрх хөгжүүлэлт (npm run dev, локал SQLite файл)
+ *   Cloudflare Workers — сервер (production болон npm run dev / wrangler dev)
+ *   Node.js            — зөвхөн скриптүүд (seed, user:create, db:check)
  *
  * isWorker - Cloudflare Workers дээр ажиллаж байвал true
  */

@@ -9,7 +9,7 @@
  */
 
 var chimegeService = require('../../services/chimegeService');
-var log = require('../../lib/logger').fileOnly.child({ module: 'user/voice' });
+var log = require('../../lib/logger').child({ module: 'user/voice' });
 
 var MAX_BYTES = 5 * 1024 * 1024;
 

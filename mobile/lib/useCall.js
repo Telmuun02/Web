@@ -12,6 +12,7 @@
  *       messages, me, live, joined, title, error }
  *
  * kindsOf(host) - илгээх track-ууд; sfu(path, data, method) - SFU proxy; connected(pc) - холбогдтол хүлээнэ
+ * iceServers() - STUN + TURN (UDP хаалттай сүлжээнд TCP/TLS 443-аар), :53 порттойг хасна
  * announce(c, on) - асаалттай track-уудаа { type: 'publish' }-ээр зарлана; publish(c, media, on) - session үүсгэж track-уудаа нийтэлнэ
  * pull(c) - бусдын хараахан аваагүй track-уудыг SFU-ээс авна, дахин оролдох track байвал true
  */
@@ -45,7 +46,13 @@ function announce(c, on) {
   send({ type: 'publish', session: c.session, tracks: c.kinds.filter((kind) => on[kind]) })
 }
 
+async function iceServers() {
+  const { iceServers } = await api.get('/sfu/ice')
+  return iceServers.map((s) => ({ ...s, urls: [].concat(s.urls).filter((u) => !/:53\b/.test(u)) }))
+}
+
 async function publish(c, media, on) {
+  c.pc.setConfiguration({ ...c.pc.getConfiguration(), iceServers: await iceServers() })
   const { sessionId } = await sfu('new')
   c.session = sessionId
   const senders = c.kinds.map((kind) => [kind, c.pc.addTransceiver(media[kind], { direction: 'sendonly', streams: [media.stream] })])

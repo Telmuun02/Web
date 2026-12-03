@@ -1,9 +1,6 @@
 var express = require('express');
-var path = require('path');
 var cookieParser = require('cookie-parser');
-var morgan = require('morgan');
 var log = require('./lib/logger');
-var { isWorker } = require('./lib/runtime');
 
 var apiRouter = require('./routes/api');
 
@@ -12,26 +9,14 @@ var app = express();
 // Cloudflare-аар дамжих тул req.ip-г X-Forwarded-For-оос авна.
 app.set('trust proxy', true);
 
-// Хүсэлт бүр терминалд товч харагдана (файлд бичихгүй).
-// Чатботын хүсэлтүүдийг алгасна — тэдгээрийн лог зөвхөн npm run logs-
-var quietPaths = ['/api/resident/chat', '/api/resident/transcribe'];
-
-/** 
+/**
  * Доорх нь middleware уудыг хийсэн ба эдгээрээр дамжиж хүсэлт ирэх болно.
+ * Хүсэлт бүр wrangler-ийн терминал болон Cloudflare Logs-д өөрөө бүртгэгдэнэ.
  */
 
-// Cloudflare дээр morgan ашиглахгүй: res.writeHead-ийг солидог нь Workers-ийн node:http дээр
-// хариуны body-г хоосон болгодог. Тэнд хүсэлт бүр Cloudflare-ийн Logs-д өөрөө бүртгэгдэнэ.
-if (!isWorker) {
-  app.use(morgan('dev', {
-    skip: function (req) { return quietPaths.indexOf(req.originalUrl.split('?')[0]) !== -1; },
-  }));
-}
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-// Cloudflare дээр static файлыг assets (frontend/dist) өгнө, __dirname ч байхгүй
-if (!isWorker) app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', apiRouter);
 

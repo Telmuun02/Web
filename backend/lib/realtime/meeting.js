@@ -1,7 +1,7 @@
 /**
  * Онлайн хурлын зохицуулалт. Дуу, дүрс Cloudflare SFU-ээр дамжина (controllers/sfuController.js proxy). Энд зөвхөн хэн хуралд байгаа,
  * хэн SFU-д ямар track нийтэлснийг хадгалж, хуралд байгаа бүх хүнд түгээнэ. Хурлын чатыг chat_messages-д ('meeting:<хугацаа>' өрөө) хадгална.
- * node.js ба durable.js хоёулаа ашиглана. hub: { sockets(), info(ws), set(ws, patch) } — холболтууд ба тэдгээрийн
+ * durable.js ашиглана. hub: { sockets(), info(ws), set(ws, patch) } — холболтууд ба тэдгээрийн
  * { id, role, userId, name, unit, entrance, host, joined, session, tracks } (host-д мөн title, room).
  * Хурал бүх байрных (entrance = null) эсвэл нэг орцных. Орцны хурлыг зөвхөн тэр орцны оршин суугчид харж, нэгдэнэ.
  *

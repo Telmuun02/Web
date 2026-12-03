@@ -6,43 +6,52 @@
  * Оршин суугч: /... (ResidentLayout + RequireRole).
  * admin болон resident хуудсууд тус тусдаа өөр хуудас, layout-тай.
  * logout() - POST /api/auth/logout, хэрэглэгчийг цэвэрлэнэ
+ * Хуудсууд lazy() — хэрэглэгч тухайн хуудсыг нээх үед л JS нь татагдана (3D өрөө, хурал, чат зэрэг том хуудас
+ * эхний ачаалалд орохгүй). page() — Suspense-д ороож, layout (цэс) хэвээр, зөвхөн контент хэсэг ачаалж харагдана.
  */
 
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import api from './api/client'
 import { homePath } from './utils/home'
 import RequireRole from './components/RequireRole'
 
 import Layout from './components/admin/Layout'
-import Dashboard from './pages/admin/Dashboard'
-import Invoices from './pages/admin/Invoices'
-import Profile from './pages/admin/Profile'
-import Requests from './pages/admin/Requests'
-import Announcements from './pages/admin/Announcements'
-import Polls from './pages/admin/Polls'
-import Units from './pages/admin/Units'
-import Reports from './pages/admin/Reports'
-import Settings from './pages/admin/Settings'
-import AdminChat from './pages/admin/Chat'
-import AdminMeeting from './pages/admin/Meeting'
-import AdminRecording from './pages/admin/Recording'
-
 import ResidentLayout from './components/resident/ResidentLayout'
-import Home from './pages/resident/Home'
-import ResidentPay from './pages/resident/Pay'
-import ResidentRequests from './pages/resident/Requests'
-import ResidentMeeting from './pages/resident/Meeting'
-import ResidentNews from './pages/resident/News'
-import ResidentCameras from './pages/resident/Cameras'
-import ResidentProfile from './pages/resident/Profile'
-import ResidentChat from './pages/resident/Chat'
-import ResidentRoom from './pages/resident/Room'
 
-import Login from './pages/Login'
-import ForgotPassword from './pages/ForgotPassword'
-import NotFound from './pages/NotFound'
-import Landing from './pages/Landing'
+const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
+const Invoices = lazy(() => import('./pages/admin/Invoices'))
+const Profile = lazy(() => import('./pages/admin/Profile'))
+const Requests = lazy(() => import('./pages/admin/Requests'))
+const Announcements = lazy(() => import('./pages/admin/Announcements'))
+const Polls = lazy(() => import('./pages/admin/Polls'))
+const Units = lazy(() => import('./pages/admin/Units'))
+const Reports = lazy(() => import('./pages/admin/Reports'))
+const Settings = lazy(() => import('./pages/admin/Settings'))
+const AdminChat = lazy(() => import('./pages/admin/Chat'))
+const AdminMeeting = lazy(() => import('./pages/admin/Meeting'))
+const AdminRecording = lazy(() => import('./pages/admin/Recording'))
+
+const Home = lazy(() => import('./pages/resident/Home'))
+const ResidentPay = lazy(() => import('./pages/resident/Pay'))
+const ResidentRequests = lazy(() => import('./pages/resident/Requests'))
+const ResidentMeeting = lazy(() => import('./pages/resident/Meeting'))
+const ResidentNews = lazy(() => import('./pages/resident/News'))
+const ResidentCameras = lazy(() => import('./pages/resident/Cameras'))
+const ResidentProfile = lazy(() => import('./pages/resident/Profile'))
+const ResidentChat = lazy(() => import('./pages/resident/Chat'))
+const ResidentRoom = lazy(() => import('./pages/resident/Room'))
+
+const Login = lazy(() => import('./pages/Login'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const Landing = lazy(() => import('./pages/Landing'))
+
+function PageLoading() {
+  return <div className="page-loading" role="status" aria-label="Ачаалж байна" />
+}
+
+const page = (element) => <Suspense fallback={<PageLoading />}>{element}</Suspense>
 
 function App() {
   const [user, setUser] = useState(null)
@@ -60,10 +69,10 @@ function App() {
   if (!user) {
     return (
       <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login onLogin={setUser} />} />
-        <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={setUser} />} />
-        <Route path="/register" element={<ForgotPassword mode="register" onLogin={setUser} />} />
+        <Route path="/" element={page(<Landing />)} />
+        <Route path="/login" element={page(<Login onLogin={setUser} />)} />
+        <Route path="/forgot-password" element={page(<ForgotPassword mode="reset" onLogin={setUser} />)} />
+        <Route path="/register" element={page(<ForgotPassword mode="register" onLogin={setUser} />)} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     )
@@ -80,43 +89,43 @@ function App() {
   return (
     <Routes>
 
-      <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={setUser} />} />
+      <Route path="/forgot-password" element={page(<ForgotPassword mode="reset" onLogin={setUser} />)} />
       <Route path="/login" element={<Navigate to={homePath(user)} replace />} />
 
       <Route path="admin" element={<RequireRole user={user} role="admin" />}>
         <Route element={<Layout user={user} onLogout={logout} onUserChange={setUser} />}>
-          <Route index element={<Dashboard />} />
-          <Route path="invoices" element={<Invoices />} />
-          <Route path="invoices/settings" element={<Settings />} />
-          <Route path="requests" element={<Requests />} />
-          <Route path="announcements" element={<Announcements />} />
-          <Route path="polls" element={<Polls />} />
-          <Route path="meeting" element={<AdminMeeting />} />
-          <Route path="meeting/recordings/:id" element={<AdminRecording />} />
-          <Route path="units" element={<Units />} />
-          <Route path="reports" element={<Reports />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="chat" element={<AdminChat />} />
+          <Route index element={page(<Dashboard />)} />
+          <Route path="invoices" element={page(<Invoices />)} />
+          <Route path="invoices/settings" element={page(<Settings />)} />
+          <Route path="requests" element={page(<Requests />)} />
+          <Route path="announcements" element={page(<Announcements />)} />
+          <Route path="polls" element={page(<Polls />)} />
+          <Route path="meeting" element={page(<AdminMeeting />)} />
+          <Route path="meeting/recordings/:id" element={page(<AdminRecording />)} />
+          <Route path="units" element={page(<Units />)} />
+          <Route path="reports" element={page(<Reports />)} />
+          <Route path="settings" element={page(<Settings />)} />
+          <Route path="profile" element={page(<Profile />)} />
+          <Route path="chat" element={page(<AdminChat />)} />
         </Route>
       </Route>
 
       <Route element={<RequireRole user={user} role="user" />}>
         <Route element={<ResidentLayout user={user} onLogout={logout} onUserChange={setUser} />}>
-          <Route index element={<Home />} />
-          <Route path="pay" element={<ResidentPay />} />
-          <Route path="requests" element={<ResidentRequests />} />
-          <Route path="meeting" element={<ResidentMeeting />} />
-          <Route path="meeting/recordings/:id" element={<AdminRecording side="resident" />} />
-          <Route path="news" element={<ResidentNews />} />
-          <Route path="cameras" element={<ResidentCameras />} />
-          <Route path="profile" element={<ResidentProfile />} />
-          <Route path="chat" element={<ResidentChat />} />
-          <Route path="room" element={<ResidentRoom />} />
+          <Route index element={page(<Home />)} />
+          <Route path="pay" element={page(<ResidentPay />)} />
+          <Route path="requests" element={page(<ResidentRequests />)} />
+          <Route path="meeting" element={page(<ResidentMeeting />)} />
+          <Route path="meeting/recordings/:id" element={page(<AdminRecording side="resident" />)} />
+          <Route path="news" element={page(<ResidentNews />)} />
+          <Route path="cameras" element={page(<ResidentCameras />)} />
+          <Route path="profile" element={page(<ResidentProfile />)} />
+          <Route path="chat" element={page(<ResidentChat />)} />
+          <Route path="room" element={page(<ResidentRoom />)} />
         </Route>
       </Route>
 
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={page(<NotFound />)} />
     </Routes>
   )
 }

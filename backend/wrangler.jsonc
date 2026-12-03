@@ -29,6 +29,10 @@
 	"r2_buckets": [
 		{ "binding": "FILES", "bucket_name": "sukh-hub-recordings" }
 	],
+	// KV — олон уншдаг, ховор өөрчлөгддөг тохиргоо (lib/kv.js). id-г `npm run kv:create` командын хариунаас хуулна.
+	"kv_namespaces": [
+		{ "binding": "SETTINGS", "id": "KV_ID_ЭНД" }
+	],
 	// Realtime (WebSocket) — бүх холболтыг барих Durable Object (lib/realtime/durable.js)
 	"durable_objects": {
 		"bindings": [{ "name": "REALTIME", "class_name": "RealtimeHub" }]

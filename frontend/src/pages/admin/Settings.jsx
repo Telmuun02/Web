@@ -2,7 +2,7 @@
  * Тохиргоо — /admin/settings (ба /admin/invoices/settings)
  * Хураамж (тогтмол эсвэл м²-ээр), төлбөр хүлээн авах арга, ажилтан ба эрх, автомат үйлдэл.
  * Зөвхөн СӨХ-ийн дарга ба нягтлан өөрчилнө.
- * GET /api/admin/staff, useLive('settings')
+ * GET /api/admin/staff, GET/PUT /api/admin/settings (Cloudflare KV-д хадгалагдана), useLive('settings')
  */
 
 import { useState } from 'react'
@@ -21,6 +21,7 @@ import Toast from '../../components/UI/Toast'
 import LiveBar from '../../components/admin/LiveBar'
 import useLive from '../../hooks/useLive'
 import useApi from '../../hooks/useApi'
+import api from '../../api/client'
 import './styles/Settings.css'
 
 const feeModes = [
@@ -46,6 +47,13 @@ function toNumber(text) {
   return Number(text.replace(/\D/g, '')) || 0
 }
 
+const money = (n) => Number(n).toLocaleString('en-US')
+
+// API-ийн тоо → талбарт харагдах текст
+function toForm(s) {
+  return { mode: s.mode, fixedRate: money(s.fixedRate), areaRate: money(s.areaRate), due: s.due, penalty: `${s.penalty}%` }
+}
+
 function example(area, rate) {
   return (Math.round((area * rate) / 1000) * 1000).toLocaleString('en-US')
 }
@@ -54,15 +62,18 @@ export default function Settings() {
   const live = useLive('settings')
 
   const { data: staff, error: staffError } = useApi('/admin/staff', null, { fallback: [], live: ['admins'] })
-  const [form, setForm] = useState({
-    mode: 'fixed',
-    fixedRate: '85,000',
-    areaRate: '1,370',
-    due: '25',
-    penalty: '0.5%',
-  })
+  const { data: stored, error: loadError } = useApi('/admin/settings', null, { fallback: null })
+  const [form, setForm] = useState({ mode: 'fixed', fixedRate: '', areaRate: '', due: '25', penalty: '' })
   const [auto, setAuto] = useState({ autoInvoice: true, remind: true, smsDebt: true, record: false })
-  const [saved, setSaved] = useState(false)
+  const [status, setStatus] = useState({ saving: false, saved: false, error: '' })
+
+  // KV-ээс ирсэн утгыг формд нэг удаа хийнэ (render үед — effect хэрэггүй)
+  const [loaded, setLoaded] = useState(null)
+  if (stored && stored !== loaded) {
+    setLoaded(stored)
+    setForm(toForm(stored))
+    setAuto(stored.auto)
+  }
 
   const fixed = form.mode === 'fixed'
   const rateField = fixed ? 'fixedRate' : 'areaRate'
@@ -73,16 +84,30 @@ export default function Settings() {
 
   function change(field, value) {
     setForm({ ...form, [field]: value })
-    setSaved(false)
+    setStatus({ saving: false, saved: false, error: '' })
   }
 
   function toggle(key, value) {
     setAuto({ ...auto, [key]: value })
-    setSaved(false)
+    setStatus({ saving: false, saved: false, error: '' })
   }
 
-  function save() {
-    setSaved(true)
+  async function save() {
+    setStatus({ saving: true, saved: false, error: '' })
+    try {
+      const next = await api.put('/admin/settings', {
+        mode: form.mode,
+        fixedRate: toNumber(form.fixedRate),
+        areaRate: toNumber(form.areaRate),
+        due: form.due,
+        penalty: Number(String(form.penalty).replace(/[^\d.]/g, '')),
+        auto,
+      })
+      setForm(toForm(next))
+      setStatus({ saving: false, saved: true, error: '' })
+    } catch (err) {
+      setStatus({ saving: false, saved: false, error: err.message })
+    }
   }
 
   return (
@@ -91,12 +116,15 @@ export default function Settings() {
       <LiveBar stats={live.stats} events={live.events} />
 
       <PageHeader sub="Зөвхөн СӨХ-ийн дарга ба нягтлан өөрчилнө" title="Тохиргоо">
-        <Button variant="primary" onClick={save}>Хадгалах</Button>
+        <Button variant="primary" onClick={save} disabled={!stored || status.saving}>
+          {status.saving ? 'Хадгалж байна…' : 'Хадгалах'}
+        </Button>
       </PageHeader>
 
       <Toast>
-        {saved && 'Тохиргоо хадгалагдлаа. Хураамжийн өөрчлөлт дараагийн сарын нэхэмжлэлээс үйлчилнэ.'}
+        {status.saved && 'Тохиргоо хадгалагдлаа. Хураамжийн өөрчлөлт дараагийн сарын нэхэмжлэлээс үйлчилнэ.'}
       </Toast>
+      {(status.error || loadError) && <p role="alert" className="settings-error">{status.error || loadError}</p>}
 
       <div className="settings-columns">
         <div className="settings-col">

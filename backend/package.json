@@ -16,6 +16,7 @@
     "logs:clear": "node scripts/clear-logs.js",
     "cf:dev": "wrangler dev --remote",
     "d1:create": "wrangler d1 create sukh-hub-asia --location apac",
+    "kv:create": "wrangler kv namespace create SETTINGS",
     "d1:migrate": "wrangler d1 migrations apply sukh-hub-asia --remote",
     "d1:seed": "node db/export.js && wrangler d1 execute sukh-hub-asia --remote --file .data/seed.sql",
     "deploy": "npm --prefix ../frontend run build && wrangler deploy"

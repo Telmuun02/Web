@@ -12,6 +12,7 @@ var activityController = require('../controllers/admin/activityController');
 var chatController = require('../controllers/admin/chatController');
 var voiceController = require('../controllers/user/voiceController');
 var recordingsController = require('../controllers/admin/recordingsController');
+var settingsController = require('../controllers/admin/settingsController');
 
 /**
  * admin хуудастай холбоотой api ууд ба доор байдлаар харагдана.
@@ -51,6 +52,9 @@ router.delete('/announcements/:id(\\d+)', announcementsController.destroy);
 router.get('/reports', reportsController.show);
 
 router.get('/staff', staffController.index);
+
+router.get('/settings', settingsController.show);
+router.put('/settings', settingsController.update);
 
 router.get('/live/:page', liveController.show);
 

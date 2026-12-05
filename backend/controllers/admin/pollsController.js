@@ -7,10 +7,10 @@
  * show - нэг санал хураалтын үр дүн, ирц
  *   GET /api/admin/polls/:id
  * store - шинэ санал хураалт сонголтуудтай нь
- *   POST /api/admin/polls
+ *   POST /api/admin/polls { title, ends_at, threshold_percent, options (2–10, давхардалгүй), audience: 'all' | орцны дугаар }
  */
 
-var { Polls } = require('../../db/models');
+var { Polls, Entrances } = require('../../db/models');
 var time = require('../../lib/time');
 var log = require('../../lib/logger').child({ module: 'admin/polls' });
 
@@ -46,6 +46,15 @@ async function store(req, res, next) {
       return res.status(400).json({ error: 'Дуусах хугацаа ирээдүйд байх ёстой' });
     }
     if (options.length < 2) return res.status(400).json({ error: 'Хамгийн багадаа 2 сонголт оруулна уу' });
+    if (options.length > 10) return res.status(400).json({ error: 'Хамгийн ихдээ 10 сонголт' });
+    if (new Set(options).size !== options.length) return res.status(400).json({ error: 'Ижил сонголт давхардсан байна' });
+
+    var audience = String(req.body.audience || 'all');
+    var entrance = null;
+    if (audience !== 'all') {
+      entrance = (await Entrances.list()).find(function (e) { return String(e.number) === audience; });
+      if (!entrance) return res.status(400).json({ error: 'Ийм орц алга' });
+    }
     if (!Number.isInteger(threshold) || threshold < 0 || threshold > 100) {
       return res.status(400).json({ error: 'Босго 0–100% байна' });
     }
@@ -55,6 +64,7 @@ async function store(req, res, next) {
       title: title,
       description: String(req.body.description || '').trim() || null,
       threshold_percent: threshold,
+      entrance_id: entrance ? entrance.id : null,
       ends_at: endsAt,
     }, options);
 

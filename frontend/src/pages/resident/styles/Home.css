@@ -456,3 +456,17 @@
   font-size: 16px;
   color: var(--yellow);
 }
+
+.home-greet-pay {
+  padding: 10px 16px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  background: var(--yellow);
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}

@@ -2,23 +2,25 @@
  * Төлбөр - /api/resident/pay
  * Хуудас: resident Pay (/pay)
  *
- * summary(me) - (дотоод) энэ сарын нэхэмжлэл, өр, орцны гэрэл, сүүлийн 12 төлбөрийг нэг объект болгоно
+ * summary(me) - (дотоод) энэ сарын нэхэмжлэл, өр, орцны гэрэл, сүүлийн 12 төлбөр,
+ *   шилжүүлэх данс bank { name, account, receiver, reference: 'гүйлгээний утга' } (тохируулаагүй бол null)
  * show - энэ сарын нэхэмжлэл, өр, орцны гэрэл, сүүлийн 12 төлбөр
  *   GET /api/resident/pay
  * pay - энэ сарын үлдэгдлийг QPay-ээр төлсөн мэт бүртгэнэ (демо, жинхэнэ QPay холбогдох хүртэл)
  *   POST /api/resident/pay → summary + { stars (одоо байгаа), starsAdded (энэ төлбөрөөр нэмэгдсэн, ихэвчлэн 5 эсвэл 0) }
  */
 
-var { Invoices, Payments, Units } = require('../../db/models');
+var { Invoices, Payments, Units, Buildings } = require('../../db/models');
 var { currentResident, noUnit } = require('./helpers');
 var log = require('../../lib/logger').child({ module: 'user/pay' });
 
 async function summary(me) {
-  var [invoice, invoices, windows, history] = await Promise.all([
+  var [invoice, invoices, windows, history, building] = await Promise.all([
     Invoices.currentForUnit(me.unit.id),
     Invoices.forUnit(me.unit.id),
     Invoices.entranceMonth(me.unit.entrance_id),
     Payments.forUnit(me.unit.id, 12),
+    Buildings.forEntrance(me.unit.entrance_id),
   ]);
 
   var debt = invoices
@@ -34,6 +36,9 @@ async function summary(me) {
       paid: windows.filter(function (w) { return w.paid; }).length,
     },
     history: history,
+    bank: building && building.bank_account
+      ? { name: building.bank_name, account: building.bank_account, receiver: building.bank_receiver, reference: me.unit.code + ' тоот' }
+      : null,
   };
 }
 

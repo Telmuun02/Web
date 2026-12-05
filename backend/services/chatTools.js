@@ -12,7 +12,8 @@
     * getPaymentHistory(me, input) - сүүлийн төлбөрүүд { limit? }
     * getMyRequests(me, input) - миний илгээсэн хүсэлтүүд { limit? }
     * getAnnouncements(me, input) - миний орцонд харагдах зарлалууд { limit? }
-    * getPolls(me) - явагдаж буй санал хураалтууд (миний саналтай) + сүүлд дууссан 3
+    * getPolls(me) - миний орцонд явагдаж буй санал хураалтууд (миний саналтай) + сүүлд дууссан 3
+    * getBankAccount(me) - төлбөр шилжүүлэх данс (банк, дугаар, хүлээн авагч), гүйлгээний утга, энэ сард төлөх дүн
     * run(name, me, input) - Claude-ийн хүссэн функцийг нэрээр нь ажиллуулна
     * TOOLS - Claude-д өгөх функцүүдийн тайлбар (name, description, input_schema)
  *
@@ -21,7 +22,7 @@
  * cut(text, max) - (дотоод) урт текстийг таслана
  */
 
-var { Invoices, Payments, Requests, Announcements, Polls } = require('../db/models');
+var { Invoices, Payments, Requests, Announcements, Polls, Buildings } = require('../db/models');
 var time = require('../lib/time');
 
 var MAX_LIMIT = 10;
@@ -111,7 +112,7 @@ async function getAnnouncements(me, input) {
 }
 
 async function getPolls(me) {
-  var [polls, myVotes] = await Promise.all([Polls.list(), Polls.votesOfUnit(me.unit.id)]);
+  var [polls, myVotes] = await Promise.all([Polls.list(me.unit.entrance_id), Polls.votesOfUnit(me.unit.id)]);
 
   var active = await Promise.all(
     polls
@@ -141,6 +142,21 @@ async function getPolls(me) {
           passed: p.turnout_percent >= p.threshold_percent && p.yes_votes * 2 > p.votes,
         };
       }),
+  };
+}
+
+async function getBankAccount(me) {
+  var [building, current] = await Promise.all([
+    Buildings.forEntrance(me.unit.entrance_id),
+    Invoices.currentForUnit(me.unit.id),
+  ]);
+  if (!building || !building.bank_account) return { bank: null, note: 'СӨХ данс тохируулаагүй байна' };
+  return {
+    bank: building.bank_name,
+    account: building.bank_account,
+    receiver: building.bank_receiver,
+    reference: me.unit.code + ' тоот',
+    left: current ? Math.max(current.amount - current.paid, 0) : null,
   };
 }
 
@@ -180,9 +196,14 @@ var TOOLS = [
     description: 'Явагдаж буй санал хураалтууд (сонголт, санал, ирц, оршин суугч саналаа өгсөн эсэх) ба сүүлд дууссан 3.',
     input_schema: NO_INPUT,
   },
+  {
+    name: 'getBankAccount',
+    description: 'СӨХ-ийн төлбөр хүлээн авах данс: банк, дансны дугаар, хүлээн авагчийн нэр, гүйлгээний утга (тоот), энэ сард төлөх үлдэгдэл. "Хаашаа шилжүүлэх вэ", "дансны дугаар" гэх мэт асуултад.',
+    input_schema: NO_INPUT,
+  },
 ];
 
-var HANDLERS = { getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls };
+var HANDLERS = { getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls, getBankAccount };
 
 async function run(name, me, input) {
   var handler = HANDLERS[name];
@@ -190,4 +211,4 @@ async function run(name, me, input) {
   return handler(me, input || {});
 }
 
-module.exports = { TOOLS, run, getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls };
+module.exports = { TOOLS, run, getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls, getBankAccount };

@@ -4,7 +4,8 @@
  *
  * index - өөрийн орцонд харагдах зарлал + санал хураалтууд + удахгүй болох хурал дээр хураах саналууд
  *   GET /api/resident/news
- * vote - санал өгөх эсвэл өгсөн саналаа өөрчлөх (тоотыг token-оос), санал хураалт дуусахаас өмнө
+ * vote - санал өгөх эсвэл өгсөн саналаа өөрчлөх (тоотыг token-оос), санал хураалт дуусахаас өмнө.
+ *   Орцны санал хураалтад зөвхөн тэр орцны оршин суугч өгнө
  *   POST /api/resident/polls/:id/vote
  */
 
@@ -20,7 +21,7 @@ async function index(req, res, next) {
 
     var [posts, polls, myVotes, meeting] = await Promise.all([
       Announcements.forEntrance(me.unit.entrance_id, 30),
-      Polls.list(),
+      Polls.list(me.unit.entrance_id),
       Polls.votesOfUnit(me.unit.id),
       Meetings.next(me.unit.entrance_id),
     ]);
@@ -67,7 +68,10 @@ async function index(req, res, next) {
 async function vote(req, res, next) {
   try {
     var poll = await Polls.find(req.params.id);
-    if (!poll) return res.status(404).json({ error: 'Санал хураалт олдсонгүй' });
+    var me = poll && poll.entrance_id ? await currentResident(req) : null;
+    if (!poll || (poll.entrance_id && (!me || !me.unit || me.unit.entrance_id !== poll.entrance_id))) {
+      return res.status(404).json({ error: 'Санал хураалт олдсонгүй' });
+    }
 
     var now = new Date();
     if (new Date(poll.starts_at) > now || new Date(poll.ends_at) <= now) {

@@ -1,0 +1,91 @@
+.notif {
+  position: relative;
+}
+
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(520px, 75vh);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--brand-bg);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* admin sidebar дэлгэгдсэн (240px) үед хажууд нь — sidebar-ийн overflow-д таслагдахгүйн тулд fixed */
+.notif-panel.side {
+  position: fixed;
+  top: 16px;
+  left: 248px;
+  right: auto;
+}
+
+/* Гарчиг — sidebar, header-тэй ижил цэнхэр */
+.notif-title {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--brand-bg);
+  color: var(--on-brand);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.notif-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.notif-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px 12px 28px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.notif-item:hover {
+  background: var(--tint-navy);
+}
+
+.notif-item.unread {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.notif-item.unread::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.notif-time {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-text);
+}
+
+.notif-empty {
+  padding: 16px;
+  font-size: 14px;
+  color: var(--muted-text);
+}

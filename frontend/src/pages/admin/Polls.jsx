@@ -1,8 +1,8 @@
 /**
  * Санал хураалт — /admin/polls
- * Шинэ санал хураалт үүсгэх (зөвхөн admin), идэвхтэй ба өмнөх санал хураалтууд: ирц, «Тийм» %, хүчинтэй эсэх.
- * Ирц босгод хүрээгүй бол хүчингүй, хүрсэн бол олонхи «Тийм» гэсэн эсэхээр шийднэ.
- * GET/POST /api/admin/polls, useLive('polls')
+ * Шинэ санал хураалт үүсгэх (зөвхөн admin), идэвхтэй ба өмнөх санал хураалтууд: ирц, «Тийм» %, хүчинтэй эсэх. Санал хураалт бүх байрных эсвэл нэг орцных (Хэнд).
+ * Хариултуудыг admin өөрөө бичнэ (2–10). Ирц босгод хүрээгүй бол хүчингүй, хүрсэн бол олонхи эхний хариултыг («Тийм») сонгосон эсэхээр шийднэ.
+ * GET/POST /api/admin/polls, GET /api/admin/units ("Хэнд"-ийн орцууд), useLive('polls')
  */
 
 import { useState } from 'react'
@@ -24,7 +24,6 @@ import './styles/Polls.css'
 
 const defaultThreshold = 50
 
-const pollOptions = ['Тийм', 'Үгүй', 'Түдгэлзсэн']
 const optionColors = ['var(--accent)', '#b42318', '#9aa3b5']
 
 const columns = [
@@ -36,7 +35,7 @@ const columns = [
   { label: 'Протокол', align: 'right' },
 ]
 
-const emptyForm = { question: '', endDate: '', voters: 'owners', quorum: '50' }
+const emptyForm = { question: '', endDate: '', audience: 'all', quorum: '50', options: ['Тийм', 'Үгүй'] }
 
 function percent(part, total) {
   return total ? Math.round((part / total) * 100) : 0
@@ -63,6 +62,8 @@ export default function Polls() {
   const [toast, setToast] = useState('')
 
   const { data: list, reload } = useApi('/admin/polls', null, { fallback: [], live: ['polls', 'poll_votes'] })
+  const { data: unitList } = useApi('/admin/units', null, { fallback: [], live: ['units'] })
+  const entranceNumbers = [...new Set(unitList.map((u) => u.entrance))].sort((a, b) => a - b)
   const activeItem = list.find((p) => p.status === 'active')
 
   const { data: active } = useApi(activeItem ? `/admin/polls/${activeItem.id}` : null, null, { fallback: null, live: ['polls', 'poll_votes'] })
@@ -79,7 +80,7 @@ export default function Polls() {
     .filter((p) => p.status === 'ended')
     .map((p) => ({
       id: p.id,
-      question: p.title,
+      question: p.entrance_number ? `${p.title} · ${p.entrance_number}-р орц` : p.title,
       closed: dateLabel(p.ends_at),
       turnout: p.turnout_percent,
       yes: percent(p.yes_votes, p.votes),
@@ -88,6 +89,14 @@ export default function Polls() {
 
   function change(field, value) {
     setForm({ ...form, [field]: value })
+  }
+
+  function changeOption(i, value) {
+    setForm({ ...form, options: form.options.map((o, j) => (j === i ? value : o)) })
+  }
+
+  function removeOption(i) {
+    setForm({ ...form, options: form.options.filter((_, j) => j !== i) })
   }
 
   function closeForm() {
@@ -101,7 +110,8 @@ export default function Polls() {
         title: form.question,
         ends_at: new Date(`${form.endDate}T23:59:00`).toISOString(),
         threshold_percent: Number(form.quorum),
-        options: pollOptions,
+        audience: form.audience,
+        options: answers,
       })
       reload()
       closeForm()
@@ -110,6 +120,9 @@ export default function Polls() {
       setToast(err.message)
     }
   }
+
+  const answers = form.options.map((o) => o.trim()).filter(Boolean)
+  const cantStart = !form.question.trim() || !form.endDate || answers.length < 2 || new Set(answers).size !== answers.length
 
   return (
     <div className="polls">
@@ -136,10 +149,10 @@ export default function Polls() {
             <Field label="Дуусах огноо">
               <input type="date" value={form.endDate} onChange={(e) => change('endDate', e.target.value)} />
             </Field>
-            <Field label="Хэн санал өгөх">
-              <select value={form.voters} onChange={(e) => change('voters', e.target.value)}>
-                <option value="owners">Өмчлөгч · 1 тоот = 1 санал</option>
-                <option value="adults">Бүх насанд хүрсэн оршин суугч</option>
+            <Field label="Хэнд">
+              <select value={form.audience} onChange={(e) => change('audience', e.target.value)}>
+                <option value="all">Бүх орц</option>
+                {entranceNumbers.map((n) => <option key={n} value={n}>{n}-р орц</option>)}
               </select>
             </Field>
             <Field label="Ирцийн босго">
@@ -149,10 +162,30 @@ export default function Polls() {
                 <option value="0">Босгогүй</option>
               </select>
             </Field>
+            <div className="polls-options">
+              {form.options.map((o, i) => (
+                <div key={i} className="polls-option">
+                  <Field label={`${i + 1}-р хариулт`}>
+                    <input value={o} onChange={(e) => changeOption(i, e.target.value)} placeholder="Хариулт" />
+                  </Field>
+                  {form.options.length > 2 && (
+                    <Button size="small" onClick={() => removeOption(i)} aria-label={`${i + 1}-р хариултыг хасах`}>Хасах</Button>
+                  )}
+                </div>
+              ))}
+              <div className="polls-options-foot">
+                {form.options.length < 10 && (
+                  <Button size="small" onClick={() => change('options', [...form.options, ''])}>
+                    <AddOutlined sx={{ fontSize: 16 }} /> Хариулт нэмэх
+                  </Button>
+                )}
+                <span className="polls-info">Хамгийн багадаа 2 хариулт. Эхний хариулт нь «зөвшөөрсөн» гэж тооцогдоно.</span>
+              </div>
+            </div>
           </div>
           <div className="polls-form-actions">
             <Button onClick={closeForm}>Цуцлах</Button>
-            <Button variant="dark" onClick={start} disabled={!form.question.trim() || !form.endDate}>
+            <Button variant="dark" onClick={start} disabled={cantStart}>
               Эхлүүлэх
             </Button>
           </div>
@@ -166,7 +199,7 @@ export default function Polls() {
           <div className="polls-head">
             <div className="polls-title">
               <Badge tone="orange">Идэвхтэй · {dateLabel(poll.ends_at, true)} цагт хаагдана</Badge>
-              <h2 id="poll-title">{poll.title}</h2>
+              <h2 id="poll-title">{poll.title}{activeItem.entrance_number && ` · ${activeItem.entrance_number}-р орц`}</h2>
               {poll.description && <span className="polls-info">{poll.description}</span>}
             </div>
             {isAdmin && (

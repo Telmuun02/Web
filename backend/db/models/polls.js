@@ -9,7 +9,10 @@
  * vote(pollId, optionId, userId) - санал өгөх, тоотыг оршин суугчаас авна. Тоот аль хэдийн өгсөн бол саналаа солино
  * voteStats(pollId) - нийт санал, сүүлийн 1 цагийнх
  * recentVotes(pollId, limit) - сүүлд санал өгсөн тоотууд
- * list() - бүх санал хураалт, status (upcoming/active/ended) болон yes_votes-той
+ * Санал хураалт бүх байрных (entrance_id = NULL) эсвэл нэг орцных — ирцийг тухайн орцны тоотоор тооцно
+ * unitCounts() - (дотоод) entranceId → тоотын тоо (null бол бүх байр) функц
+ * list(entranceId) - санал хураалтууд, status (upcoming/active/ended), yes_votes, entrance_number-тэй.
+ *   entranceId өгвөл зөвхөн бүх байрных + тэр орцных
  * votesOfUnit(unitId) - тоотын өгсөн саналууд { [poll_id]: option_id }
  */
 
@@ -38,8 +41,7 @@ async function results(id) {
     .groupBy('o.id', 'o.label', 'o.position')
     .orderBy('o.position');
 
-  var units = await db('units').count({ c: '*' }).first();
-  var totalUnits = Number(units.c);
+  var totalUnits = (await unitCounts())(poll.entrance_id);
   var voted = 0;
 
   poll.options = options.map(function (o) {
@@ -96,26 +98,38 @@ async function recentVotes(pollId, limit) {
     .limit(limit);
 }
 
-async function list() {
+async function unitCounts() {
+  var rows = await db('units').select('entrance_id').count({ n: '*' }).groupBy('entrance_id');
+  var by = {};
+  var all = 0;
+  rows.forEach(function (r) {
+    by[r.entrance_id] = Number(r.n);
+    all += Number(r.n);
+  });
+  return function (entranceId) { return entranceId ? by[entranceId] || 0 : all; };
+}
+
+async function list(entranceId) {
   var votes = db('poll_votes').select('poll_id').count({ votes: '*' }).groupBy('poll_id').as('v');
   var yesVotes = db.raw(
     '(SELECT COUNT(*) FROM poll_votes pv JOIN poll_options po ON po.id = pv.option_id' +
       ' WHERE pv.poll_id = p.id AND po.position = 0) AS yes_votes'
   );
 
-  var [rows, units] = await Promise.all([
-    db('polls as p')
-      .leftJoin(votes, 'v.poll_id', 'p.id')
-      .select('p.*', db.raw('COALESCE(v.votes, 0) AS votes'), yesVotes)
-      .orderBy('p.starts_at', 'desc'),
-    db('units').count({ n: '*' }).first(),
-  ]);
+  var query = db('polls as p')
+    .leftJoin('entrances as e', 'e.id', 'p.entrance_id')
+    .leftJoin(votes, 'v.poll_id', 'p.id')
+    .select('p.*', 'e.number as entrance_number', db.raw('COALESCE(v.votes, 0) AS votes'), yesVotes)
+    .orderBy('p.starts_at', 'desc');
+  if (entranceId) query.where(function () { this.whereNull('p.entrance_id').orWhere('p.entrance_id', entranceId); });
 
-  var totalUnits = Number(units.n);
+  var [rows, unitsIn] = await Promise.all([query, unitCounts()]);
+
   var current = new Date();
   return rows.map(function (r) {
     var status = new Date(r.starts_at) > current ? 'upcoming' : new Date(r.ends_at) <= current ? 'ended' : 'active';
     var count = Number(r.votes);
+    var totalUnits = unitsIn(r.entrance_id);
     return {
       ...r,
       votes: count,

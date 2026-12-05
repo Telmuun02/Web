@@ -21,9 +21,14 @@
  * currentForUnit(unitId) - тоотын энэ сарын нэхэмжлэл, төлсөн дүн, задаргааны мөрүүдтэй (lines)
  * entranceMonth(entranceId) - орцны тоот бүр энэ сард төлсөн эсэх ("орцны гэрэл")
  * onTimeCount(unitId) - сүүлийн 12 сард хугацаандаа төлсөн сарын тоо
+ * ensureMonth() - энэ сарын нэхэмжлэлгүй тоот бүрт өмнөх сарын дүн, задаргааг хуулж үүсгэнэ (төлөх хугацаа өмнөхөөс 1 сарын дараа).
+ *   Дахин дуудахад давхардахгүй. worker.js-ийн өдөр бүрийн cron дууддаг. Хариу: үүсгэсэн нэхэмжлэлийн тоо
+ * addForUnit(unitId) - шинэ тоотод энэ сарын нэхэмжлэл: энэ сарын эхний нэхэмжлэлийн дүн, хугацаа, задаргааг хуулна
+ *   (энэ сар нэхэмжлэл үүсээгүй бол юу ч хийхгүй — ensureMonth дараа сараас нь хуулна)
  */
 
 var db = require('..');
+var time = require('../../lib/time');
 var { now, monthStart } = require('../sql');
 var createModel = require('./base');
 var Units = require('./units');
@@ -249,8 +254,43 @@ async function onTimeCount(unitId) {
   return Number(row.n);
 }
 
+async function ensureMonth() {
+  var period = time.monthStart(0);
+  var prev = time.monthStart(1);
+  var [created] = await db.batch([
+    db.raw(
+      "INSERT OR IGNORE INTO invoices (unit_id, period, amount, due_date) SELECT unit_id, ?, amount, date(due_date, '+1 month') FROM invoices WHERE period = ?",
+      [period, prev]
+    ),
+    db.raw(
+      'INSERT INTO invoice_lines (invoice_id, position, name, amount) SELECT n.id, l.position, l.name, l.amount FROM invoice_lines l' +
+        ' JOIN invoices o ON o.id = l.invoice_id AND o.period = ?' +
+        ' JOIN invoices n ON n.unit_id = o.unit_id AND n.period = ?' +
+        ' WHERE NOT EXISTS (SELECT 1 FROM invoice_lines x WHERE x.invoice_id = n.id)',
+      [prev, period]
+    ),
+  ]);
+  return created.changes;
+}
+
+async function addForUnit(unitId) {
+  var period = time.monthStart(0);
+  var template = '(SELECT MIN(id) FROM invoices WHERE period = ?)';
+  await db.batch([
+    db.raw('INSERT OR IGNORE INTO invoices (unit_id, period, amount, due_date) SELECT ?, period, amount, due_date FROM invoices WHERE id = ' + template, [unitId, period]),
+    db.raw(
+      'INSERT INTO invoice_lines (invoice_id, position, name, amount) SELECT n.id, l.position, l.name, l.amount FROM invoice_lines l' +
+        ' JOIN invoices n ON n.unit_id = ? AND n.period = ?' +
+        ' WHERE l.invoice_id = ' + template + ' AND NOT EXISTS (SELECT 1 FROM invoice_lines x WHERE x.invoice_id = n.id)',
+      [unitId, period, period]
+    ),
+  ]);
+}
+
 module.exports = {
   ...base,
+  ensureMonth,
+  addForUnit,
   entranceSummary,
   onTimeCount,
   forUnit,

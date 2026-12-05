@@ -1,16 +1,21 @@
 /**
  * Оршин суугчийн дээд цэс. NavLink — идэвхтэй хуудсанд "active" класс, aria-current="page" өөрөө тавина
+ * Мэдэгдлийн хонх — NotificationBell (GET /api/resident/notifications)
  */
 
 import { NavLink } from 'react-router-dom'
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined'
 import Brand from '../App/Brand'
+import NotificationBell from '../Notifications/NotificationBell'
 import ThemeToggle from '../../theme/ThemeToggle'
 import './ResidentHeader.css'
+
+const notifyLive = ['announcements', 'polls', 'meetings', 'requests', 'invoices']
 
 const menuItems = [
   { path: '/', label: 'Нүүр' },
   { path: '/pay', label: 'Төлбөр' },
+  { path: '/transparency', label: 'Шилэн данс' },
   { path: '/requests', label: 'Хүсэлт' },
   { path: '/meeting', label: 'Хурал' },
   { path: '/news', label: 'Зарлал' },
@@ -19,8 +24,6 @@ const menuItems = [
 ]
 
 export default function ResidentHeader({ user }) {
-  const unread = 2
-
   return (
     <header className="res-header">
       <div className="res-header-inner">
@@ -37,10 +40,9 @@ export default function ResidentHeader({ user }) {
         <div className="res-header-actions">
           <ThemeToggle className="res-icon-btn" />
 
-          <button type="button" className="res-bell" aria-label={`Мэдэгдэл, ${unread} уншаагүй`}>
+          <NotificationBell url="/resident/notifications" live={notifyLive} className="res-bell" countClassName="res-bell-count">
             <NotificationsNoneOutlined sx={{ fontSize: 22 }} />
-            {unread > 0 && <span className="res-bell-count" aria-hidden="true">{unread}</span>}
-          </button>
+          </NotificationBell>
 
           <NavLink to="/profile" className="res-profile">
             <span className="res-avatar" aria-hidden="true">{user.name?.[0]?.toUpperCase()}</span>

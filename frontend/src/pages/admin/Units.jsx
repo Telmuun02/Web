@@ -2,15 +2,20 @@
  * Тоот ба оршин суугч — /admin/units
  * Орцоор таб (?tab=), тоот бүрийн үлдэгдэл, баруун талд сонгосон тоотын дэлгэрэнгүй.
  * Тоотод утас нэмэх / хасах, өөрөө бүртгүүлсэн хүнийг тоотод холбох / татгалзах.
- * Бүх тоотыг нэг удаа татаад (120 орчим) таб, хайлтыг frontend дээр шүүнэ.
+ * Бүх тоотыг нэг удаа татаад (120 орчим) таб, хайлтыг frontend дээр шүүнэ. Орцны табууд тоотуудаас гарна.
+ * Тоот нэмэх (табуудын хажууд): орц (байгаа эсвэл дараагийн шинэ орц), тоот — хоосон бол дараагийн дугаар, давхар, талбай.
+ * Excel-ээс оруулах: "Загвар" — бүх тоот бичигдсэн CSV ("1-01 тоот" — "1-01"-ийг Excel огноо болгодог), утсыг бөглөөд CSV-ээр хадгалж оруулна.
+ *   Гарчиг, утасгүй мөрийг алгасна; тусгаарлагч , ; таб аль нь ч болно.
  * GET /api/admin/units, /admin/units/pending
- * POST/DELETE /api/admin/units/:id/phones, POST/DELETE /api/admin/units/pending/:id, useLive('units')
+ * POST /api/admin/units, POST/DELETE /api/admin/units/:id/phones, POST /api/admin/units/phones/import, POST/DELETE /api/admin/units/pending/:id, useLive('units')
  */
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import CloseOutlined from '@mui/icons-material/CloseOutlined'
+import Field from '../../components/UI/Field'
+import FileDownloadOutlined from '@mui/icons-material/FileDownloadOutlined'
 import FileUploadOutlined from '@mui/icons-material/FileUploadOutlined'
 import Button from '../../components/UI/Button'
 import Card from '../../components/UI/Card'
@@ -20,19 +25,14 @@ import SearchInput from '../../components/UI/SearchInput'
 import StatCard from '../../components/UI/StatCard'
 import Table from '../../components/UI/Table'
 import Tabs from '../../components/UI/Tabs'
+import Toast from '../../components/UI/Toast'
 import LiveBar from '../../components/admin/LiveBar'
 import api from '../../api/client'
+import { downloadCsv } from '../../utils/export'
 import useApi from '../../hooks/useApi'
 import useLive from '../../hooks/useLive'
 import useTabParam from '../../hooks/useTabParam'
 import './styles/Units.css'
-
-const tabs = [
-  { key: 'all', label: 'Бүгд' },
-  { key: '1', label: '1-р орц' },
-  { key: '2', label: '2-р орц' },
-  { key: '3', label: '3-р орц' },
-]
 
 const columns = [
   { label: 'Тоот' },
@@ -126,7 +126,53 @@ export default function Units() {
       setPhoneState({ error: err.message, busy: false })
     }
   }
-  const people = detail?.id === sel?.id ? detail.residents : []
+  const [imported, setImported] = useState({ result: null, error: '' })
+
+  async function importCsv(e) {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    const rows = (await file.text()).split(/\r?\n/)
+      .map((line, i) => {
+        const [unit, phone] = line.split(/[,;\t]/).map((c) => c.replace(/^"|"$/g, '').trim())
+        return { line: i + 1, unit, phone }
+      })
+      .filter((r) => /\d/.test(r.phone ?? ''))
+    try {
+      setImported({ result: await api.post('/admin/units/phones/import', { rows }), error: '' })
+    } catch (err) {
+      setImported({ result: null, error: err.message })
+    }
+  }
+
+  const entranceNumbers = [...new Set(units.map((u) => u.entrance))].sort((a, b) => a - b)
+  const tabs = [{ key: 'all', label: 'Бүгд' }, ...entranceNumbers.map((n) => ({ key: String(n), label: `${n}-р орц` }))]
+  const newEntrance = (entranceNumbers.at(-1) ?? 0) + 1
+  const nextNo = units.reduce((max, u) => Math.max(max, Number(u.code.split('-')[1]) || 0), 0) + 1
+
+  const [unitForm, setUnitForm] = useState(null)
+  const [unitState, setUnitState] = useState({ error: '', done: '', busy: false })
+  const suggested = unitForm && `${unitForm.entrance}-${String(nextNo).padStart(2, '0')}`
+
+  function toggleUnitForm() {
+    setUnitForm(unitForm ? null : { entrance: tab === 'all' ? String(entranceNumbers.at(-1) ?? 1) : tab, code: '', floor: '1', area: '' })
+    setUnitState({ error: '', done: '', busy: false })
+  }
+
+  async function addUnit(e) {
+    e.preventDefault()
+    const code = unitForm.code.trim() || suggested
+    setUnitState({ error: '', done: '', busy: true })
+    try {
+      await api.post('/admin/units', { entrance: Number(unitForm.entrance), code, floor: Number(unitForm.floor), area_m2: Number(unitForm.area) })
+      setUnitForm({ ...unitForm, code: '' })
+      setUnitState({ error: '', done: `${code} тоот нэмэгдлээ`, busy: false })
+    } catch (err) {
+      setUnitState({ error: err.message, done: '', busy: false })
+    }
+  }
+
+  const people = detail && detail.id === sel?.id ? detail.residents : []
 
   const residents = units.reduce((sum, u) => sum + u.residents, 0)
   const withApp = units.filter((u) => u.residents > 0).length
@@ -143,11 +189,24 @@ export default function Units() {
       <LiveBar stats={live.stats} events={live.events} />
 
       <PageHeader sub={`${entrances} орц · ${units.length} тоот`} title="Тоот ба оршин суугч">
-
-        <Button>
+        <Button onClick={() => downloadCsv('Утасны загвар', ['Тоот', 'Утас'], units.map((u) => [`${u.code} тоот`, '']))}>
+          <FileDownloadOutlined sx={{ fontSize: 18 }} /> Загвар
+        </Button>
+        <Button as="label">
           <FileUploadOutlined sx={{ fontSize: 18 }} /> Excel-ээс оруулах
+          <input type="file" accept=".csv,text/csv" hidden onChange={importCsv} />
         </Button>
       </PageHeader>
+
+      <Toast>
+        {imported.result && `${imported.result.added} утас нэмэгдлээ · ${imported.result.linked} бүртгэл холбогдлоо · ${imported.result.skipped} өмнө нь бүртгэлтэй`}
+      </Toast>
+      {imported.error && <p className="units-phone-error" role="alert">{imported.error}</p>}
+      {imported.result?.errors.length > 0 && (
+        <ul className="units-phone-error units-import-errors" role="alert">
+          {imported.result.errors.map((e) => <li key={e.line}>{e.line}-р мөр: {e.unit || '—'} · {e.phone || '—'} — {e.error}</li>)}
+        </ul>
+      )}
 
       {pending.length > 0 && (
         <Card as="section" className="units-pending" aria-labelledby="pending-title">
@@ -177,9 +236,40 @@ export default function Units() {
       </div>
 
       <div className="units-toolbar">
-        <Tabs label="Орцоор шүүх" items={tabs} value={tab} onChange={setTab} />
+        <div className="units-filter">
+          <Tabs label="Орцоор шүүх" items={tabs} value={tab} onChange={setTab} />
+          <Button variant="dark" onClick={toggleUnitForm} aria-expanded={Boolean(unitForm)}>
+            <AddOutlined sx={{ fontSize: 18 }} /> Тоот нэмэх
+          </Button>
+        </div>
         <SearchInput value={query} onChange={setQuery} placeholder="Тоот эсвэл нэрээр хайх" />
       </div>
+
+      {unitForm && (
+        <Card as="form" className="units-add" onSubmit={addUnit} aria-label="Тоот нэмэх">
+          <Field label="Орц">
+            <select value={unitForm.entrance} onChange={(e) => setUnitForm({ ...unitForm, entrance: e.target.value, code: '' })}>
+              {entranceNumbers.map((n) => <option key={n} value={n}>{n}-р орц</option>)}
+              <option value={newEntrance}>{newEntrance}-р орц (шинэ)</option>
+            </select>
+          </Field>
+          <Field label="Тоот">
+            <input value={unitForm.code} placeholder={suggested} onChange={(e) => setUnitForm({ ...unitForm, code: e.target.value })} />
+          </Field>
+          <Field label="Давхар">
+            <input type="number" min="1" required value={unitForm.floor} onChange={(e) => setUnitForm({ ...unitForm, floor: e.target.value })} />
+          </Field>
+          <Field label="Талбай (м²)">
+            <input type="number" min="1" step="0.1" required value={unitForm.area} onChange={(e) => setUnitForm({ ...unitForm, area: e.target.value })} />
+          </Field>
+          <div className="units-add-actions">
+            <Button onClick={toggleUnitForm}>Болих</Button>
+            <Button type="submit" variant="dark" disabled={unitState.busy}>Нэмэх</Button>
+          </div>
+          {unitState.error && <p className="units-phone-error" role="alert">{unitState.error}</p>}
+          <Toast>{unitState.done}</Toast>
+        </Card>
+      )}
 
       <div className="units-columns">
         <Card className="units-list" aria-label="Тоотын жагсаалт">

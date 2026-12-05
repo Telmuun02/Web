@@ -84,7 +84,7 @@ function PollCard({ poll, onVoted }) {
 }
 
 export default function News() {
-  const { data, error } = useApi('/resident/news', null, { fallback: null })
+  const { data, error } = useApi('/resident/news', null, { fallback: null, live: ['announcements', 'announcement_comments', 'polls', 'poll_votes', 'meetings'] })
   const [votedPolls, setVotedPolls] = useState({})
 
   if (error) return <div className="res-news"><p role="alert">{error}</p></div>

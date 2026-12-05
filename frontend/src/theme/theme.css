@@ -6,35 +6,36 @@
   color-scheme: light; /* browser-ийн scrollbar, input-ийг цайвар */
 
   /* Брэнд — theme-ээс үл хамаарна (шар товч дээрх бичиг гэх мэт) */
-  --navy: #1a1547;
+  --navy: #0e2a47;
   --yellow: #ffc24b;
 
-  /* Хар хөх самбар (sidebar, header, хар хөх карт) ба түүн дээрх бичиг */
-  --brand-bg: #1a1547;
-  --link: #c9c4ec;
-  --muted: #b3add0;
+  /* Цэнхэр самбар (sidebar, header, цэнхэр карт) ба түүн дээрх бичиг, сонгосон цэсний хүрээ (on-brand) */
+  --brand-bg: #1865c6;
+  --link: #e8f2ff;
+  --muted: #d6e8fd;
+  --on-brand: #fff;
 
   /* Онлайн хурлын дэлгэц (Zoom шиг хар) — theme-ээс үл хамаарна */
-  --call-bg: #0f0c26;
-  --call-tile: #1a1547;
-  --call-button: #2c2560;
+  --call-bg: #08111f;
+  --call-tile: #0e2a47;
+  --call-button: #1d3d63;
   --call-text: #fff;
   --call-hangup: #d93a2e;
   --call-glass: rgba(255, 255, 255, 0.1);
-  --call-backdrop: rgba(10, 8, 28, 0.65);
+  --call-backdrop: rgba(4, 10, 20, 0.65);
 
   /* Хуудас, карт, бичиг — theme солигдоход эдгээр өөрчлөгдөнө */
-  --page-bg: #f5f4fa;
+  --page-bg: #eef5fd;
   --surface: #fff;
-  --text: #1a1547;
-  --text-soft: #3e3a57;  /* тайлбар, урт текст */
-  --muted-text: #5b5775; /* саарал жижиг бичиг */
-  --line: #e3e0ef;
-  --line-soft: #eceaf5;
-  --field-border: #cfcbe0;
+  --text: #0e2a47;
+  --text-soft: #31475f;  /* тайлбар, урт текст */
+  --muted-text: #52677e; /* саарал жижиг бичиг */
+  --line: #dbe6f3;
+  --line-soft: #e8f0f9;
+  --field-border: #c3d3e6;
 
   /* Сонгогдсон зүйл, дүүргэлт (идэвхтэй таб, switch, графикийн багана) ба түүн дээрх бичиг */
-  --accent: #1a1547;
+  --accent: #1865c6;
   --on-accent: #fff;
 
   /* Өнгөт шошго, мэдэгдэл — бүдэг дэвсгэр (tint) ба түүн дээрх бичиг (on-) */
@@ -46,14 +47,17 @@
   --on-yellow: #3a2600;
   --tint-orange: #ffe9c2;
   --on-orange: #7a4300;
-  --tint-navy: #e4e1f7;
+  --tint-navy: #e1edfb;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Хар хөх самбар карт, хуудаснаас ялгарахын тулд арай цайвар */
+  /* Dark нь хуучин хар хөх өнгөөрөө (цэнхэр нь зөвхөн light-д). Самбар карт, хуудаснаас ялгарахын тулд арай цайвар */
+  --navy: #1a1547;
   --brand-bg: #332c7d;
+  --link: #c9c4ec;
+  --muted: #b3add0;
 
   --page-bg: #0a081c;
   --surface: #231d4f;

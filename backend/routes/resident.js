@@ -8,6 +8,8 @@ var chatController = require('../controllers/user/chatController');
 var voiceController = require('../controllers/user/voiceController');
 var meetingController = require('../controllers/user/meetingController');
 var roomController = require('../controllers/user/roomController');
+var notificationsController = require('../controllers/user/notificationsController');
+var transparencyController = require('../controllers/user/transparencyController');
 var recordingsController = require('../controllers/admin/recordingsController');
 
 /**
@@ -17,6 +19,11 @@ var recordingsController = require('../controllers/admin/recordingsController');
 var router = express.Router();
 
 router.get('/home', homeController.show);
+
+router.get('/notifications', notificationsController.index);
+router.post('/notifications/seen', notificationsController.seen);
+
+router.get('/transparency', transparencyController.show);
 
 router.get('/pay', payController.show);
 router.post('/pay', payController.pay);

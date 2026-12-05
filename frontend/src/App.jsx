@@ -38,6 +38,7 @@ import ResidentCameras from './pages/resident/Cameras'
 import ResidentProfile from './pages/resident/Profile'
 import ResidentChat from './pages/resident/Chat'
 import ResidentRoom from './pages/resident/Room'
+import ResidentTransparency from './pages/resident/Transparency'
 
 import Login from './pages/Login'
 import ForgotPassword from './pages/ForgotPassword'
@@ -105,6 +106,7 @@ function App() {
         <Route element={<ResidentLayout user={user} onLogout={logout} onUserChange={setUser} />}>
           <Route index element={<Home />} />
           <Route path="pay" element={<ResidentPay />} />
+          <Route path="transparency" element={<ResidentTransparency />} />
           <Route path="requests" element={<ResidentRequests />} />
           <Route path="meeting" element={<ResidentMeeting />} />
           <Route path="meeting/recordings/:id" element={<AdminRecording side="resident" />} />

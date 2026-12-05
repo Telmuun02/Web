@@ -2,7 +2,8 @@
  * Тохиргоо — /admin/settings (ба /admin/invoices/settings)
  * Хураамж (тогтмол эсвэл м²-ээр), төлбөр хүлээн авах арга, ажилтан ба эрх, автомат үйлдэл.
  * Зөвхөн СӨХ-ийн дарга ба нягтлан өөрчилнө.
- * GET /api/admin/staff, useLive('settings')
+ * Банкны данс (банк, дугаар, хүлээн авагч) — оршин суугч /pay хуудсанд энэ дансаар шилжүүлнэ.
+ * GET /api/admin/staff, GET/PUT /api/admin/bank, useLive('settings')
  */
 
 import { useState } from 'react'
@@ -21,6 +22,7 @@ import Toast from '../../components/UI/Toast'
 import LiveBar from '../../components/admin/LiveBar'
 import useLive from '../../hooks/useLive'
 import useApi from '../../hooks/useApi'
+import api from '../../api/client'
 import './styles/Settings.css'
 
 const feeModes = [
@@ -59,10 +61,12 @@ export default function Settings() {
     fixedRate: '85,000',
     areaRate: '1,370',
     due: '25',
-    penalty: '0.5%',
   })
   const [auto, setAuto] = useState({ autoInvoice: true, remind: true, smsDebt: true, record: false })
   const [saved, setSaved] = useState(false)
+  const { data: bank, reload: reloadBank } = useApi('/admin/bank', null, { fallback: null })
+  const [bankForm, setBankForm] = useState(null)
+  const [bankError, setBankError] = useState('')
 
   const fixed = form.mode === 'fixed'
   const rateField = fixed ? 'fixedRate' : 'areaRate'
@@ -83,6 +87,17 @@ export default function Settings() {
 
   function save() {
     setSaved(true)
+  }
+
+  async function saveBank() {
+    try {
+      await api.put('/admin/bank', bankForm)
+      setBankForm(null)
+      setBankError('')
+      reloadBank()
+    } catch (err) {
+      setBankError(err.message)
+    }
   }
 
   return (
@@ -114,9 +129,6 @@ export default function Settings() {
                   <option value="last">Сарын сүүлийн өдөр</option>
                 </select>
               </Field>
-              <Field label="Алданги (өдөрт)">
-                <input value={form.penalty} onChange={(e) => change('penalty', e.target.value)} />
-              </Field>
             </div>
 
             <p className="settings-hint">{feeHint}</p>
@@ -134,11 +146,28 @@ export default function Settings() {
               <ListItem
                 icon={<span className="settings-icon"><AccountBalanceOutlined sx={{ fontSize: 20 }} /></span>}
                 title="Банкны данс"
-                hint="[БАНК] · [ДАНСНЫ ДУГААР] · гүйлгээг өдөр бүр тулгана"
+                hint={bank?.bank_account ? `${bank.bank_name} · ${bank.bank_account} · ${bank.bank_receiver ?? 'Хүлээн авагч оруулаагүй'}` : 'Данс оруулаагүй'}
               >
-
-                <Button size="small">Засах</Button>
+                {!bankForm && <Button size="small" onClick={() => setBankForm({ bank_name: '', bank_account: '', bank_receiver: '', ...bank })}>Засах</Button>}
               </ListItem>
+              {bankForm && (
+                <div className="settings-bank">
+                  <Field label="Банк">
+                    <input value={bankForm.bank_name ?? ''} onChange={(e) => setBankForm({ ...bankForm, bank_name: e.target.value })} placeholder="Хаан банк" />
+                  </Field>
+                  <Field label="Дансны дугаар">
+                    <input inputMode="numeric" value={bankForm.bank_account ?? ''} onChange={(e) => setBankForm({ ...bankForm, bank_account: e.target.value })} />
+                  </Field>
+                  <Field label="Хүлээн авагчийн нэр">
+                    <input value={bankForm.bank_receiver ?? ''} onChange={(e) => setBankForm({ ...bankForm, bank_receiver: e.target.value })} placeholder="Нарны хотхон СӨХ" />
+                  </Field>
+                  {bankError && <p role="alert" className="settings-hint">{bankError}</p>}
+                  <div className="settings-bank-actions">
+                    <Button size="small" onClick={() => { setBankForm(null); setBankError('') }}>Болих</Button>
+                    <Button size="small" variant="primary" onClick={saveBank}>Хадгалах</Button>
+                  </div>
+                </div>
+              )}
             </div>
           </Card>
         </div>

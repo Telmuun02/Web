@@ -9,7 +9,7 @@
  * whereStage(q, stage) - (дотоод) query-д табын нөхцөл нэмнэ
  *
  * stageOf(r) - мөр аль табынх вэ
- * list(filters, buildingId) - хүсэлтүүд { stage, limit, offset }, шинэ нь эхэндээ
+ * list(filters, buildingId) - хүсэлтүүд { stage, period, limit, offset }, шинэ нь эхэндээ
  * stageCounts(buildingId) - таб бүрийн тоо
  * openCount(buildingId) - шийдвэрлэгдээгүй хүсэлтийн тоо
  * countByCategory(from, buildingId) - ангилал бүрээр хэдэн хүсэлт (Dashboard)
@@ -57,6 +57,7 @@ async function list(filters, buildingId) {
     .orderBy([{ column: 'r.created_at', order: 'desc' }, { column: 'r.id', order: 'desc' }]);
 
   if (filters.stage) whereStage(q, filters.stage);
+  if (filters.period) q.where('r.created_at', '>=', filters.period).whereRaw("r.created_at < date(?, '+1 month')", [filters.period]);
   Units.inBuilding(q, buildingId, 'r.unit_id');
   if (filters.limit) q.limit(filters.limit).offset(filters.offset || 0);
 

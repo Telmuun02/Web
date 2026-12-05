@@ -6,12 +6,15 @@ var unitsController = require('../controllers/admin/unitsController');
 var pollsController = require('../controllers/admin/pollsController');
 var announcementsController = require('../controllers/admin/announcementsController');
 var reportsController = require('../controllers/admin/reportsController');
+var notificationsController = require('../controllers/admin/notificationsController');
+var expensesController = require('../controllers/admin/expensesController');
 var staffController = require('../controllers/admin/staffController');
 var liveController = require('../controllers/admin/liveController');
 var activityController = require('../controllers/admin/activityController');
 var chatController = require('../controllers/admin/chatController');
 var voiceController = require('../controllers/user/voiceController');
 var recordingsController = require('../controllers/admin/recordingsController');
+var bankController = require('../controllers/admin/bankController');
 
 /**
  * admin хуудастай холбоотой api ууд ба доор байдлаар харагдана.
@@ -28,12 +31,13 @@ router.post('/invoices/:id(\\d+)/payments', invoicesController.pay);
 
 router.get('/requests', requestsController.index);
 router.get('/requests/counts', requestsController.counts);
-router.get('/requests/open-count', requestsController.openCount); 
 router.patch('/requests/:id(\\d+)', requestsController.update); 
 
 router.get('/units', unitsController.index);
 router.get('/units/:id(\\d+)', unitsController.show);
+router.post('/units', unitsController.store);
 router.post('/units/:id(\\d+)/phones', unitsController.addPhone);
+router.post('/units/phones/import', unitsController.importPhones);
 router.delete('/units/:id(\\d+)/phones/:userId(\\d+)', unitsController.removePhone);
 router.get('/units/pending', unitsController.pending);
 router.post('/units/pending/:userId(\\d+)', unitsController.link);
@@ -49,8 +53,20 @@ router.patch('/announcements/:id(\\d+)', announcementsController.update);
 router.delete('/announcements/:id(\\d+)', announcementsController.destroy);
 
 router.get('/reports', reportsController.show);
+router.put('/reports/:period/publish', reportsController.publish);
+router.delete('/reports/:period/publish', reportsController.unpublish);
+
+router.get('/expenses', expensesController.index);
+router.post('/expenses', expensesController.store);
+router.delete('/expenses/:id(\\d+)', expensesController.destroy);
+
+router.get('/notifications', notificationsController.index);
+router.post('/notifications/seen', notificationsController.seen);
 
 router.get('/staff', staffController.index);
+
+router.get('/bank', bankController.show);
+router.put('/bank', bankController.update);
 
 router.get('/live/:page', liveController.show);
 

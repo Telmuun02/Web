@@ -3,7 +3,7 @@
  *   var { Units, Invoices } = require('../db/models');
  *
  * Units, Users, Invoices, Payments, Requests, Polls,
- * Announcements, Buildings, Entrances, Admins, Meetings, Expenses, Messages, Comments, RoomItems, Recordings
+ * Announcements, Buildings, Entrances, Admins, Meetings, Expenses, Messages, Comments, RoomItems, Recordings, Notifications, PublishedReports
  */
 
 module.exports = {
@@ -23,4 +23,6 @@ module.exports = {
   Comments: require('./comments'),
   RoomItems: require('./roomItems'),
   Recordings: require('./recordings'),
+  Notifications: require('./notifications'),
+  PublishedReports: require('./publishedReports'),
 };

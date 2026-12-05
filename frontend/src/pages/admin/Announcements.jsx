@@ -4,7 +4,7 @@
  * "Хурал зарлах" асаавал зарлалтай хамт хурал үүснэ (meeting: { starts_at, ends_at }), жагсаалтаас /admin/meeting руу орно.
  * Пост бүрийн баруун дээд "Засах" товчоор тухайн пост дотроо гарчиг, агуулгыг засна (PATCH /api/admin/announcements/:id).
  * Санал хураалтууд ч зарлалтай нэг feed-д пост хэлбэрээр, огноогоор холилдож харагдана (GET /api/admin/polls).
- * GET/POST /api/admin/announcements, GET /api/admin/units (орцны тоо), useLive('announcements')
+ * GET/POST /api/admin/announcements, GET /api/admin/units (орцууд, тоотын тоо), useLive('announcements')
  */
 
 import { useState } from 'react'
@@ -26,13 +26,15 @@ import useApi from '../../hooks/useApi'
 import { monthDay } from '../../utils/format'
 import './styles/Announcements.css'
 
-const audienceLabels = { all: 'Бүх орц', 1: '1-р орц', 2: '2-р орц', 3: '3-р орц' }
+function audienceLabel(value) {
+  return value === 'all' ? 'Бүх орц' : `${value}-р орц`
+}
 
 function toPost(a) {
   return {
     ...a,
     author: a.created_by_name || 'СӨХ',
-    audience: audienceLabels[a.audience] ?? a.audience,
+    audience: audienceLabel(a.audience),
     channel: a.sms ? 'Апп · SMS' : 'Апп',
     meetingId: a.meeting_id ?? null,
   }
@@ -79,10 +81,9 @@ export default function Announcements() {
   ].sort((a, b) => new Date(b.date) - new Date(a.date))
 
   const unitCount = (value) => (value === 'all' ? units.length : units.filter((u) => String(u.entrance) === value).length)
-  const audienceOptions = Object.entries(audienceLabels).map(([value, label]) => ({
-    value, label, note: `${unitCount(value)} тоот`,
-  }))
-  const target = { label: audienceLabels[audience], units: unitCount(audience) }
+  const audiences = ['all', ...[...new Set(units.map((u) => u.entrance))].sort((a, b) => a - b).map(String)]
+  const audienceOptions = audiences.map((value) => ({ value, label: audienceLabel(value), note: `${unitCount(value)} тоот` }))
+  const target = { label: audienceLabel(audience), units: unitCount(audience) }
 
   const field = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
 

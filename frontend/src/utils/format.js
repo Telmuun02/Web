@@ -1,7 +1,28 @@
 /**
  * Backend-ээс ирсэн тоо, огноог дэлгэцэнд харуулах жижиг функцүүд (оршин суугчийн хуудсууд)
  * 85000 → '85,000₮'; duration(725) → '12 мин 05 сек' (хурлын бичлэг)
+ * monthLabel('2026-11-01') → '2026 оны 11-р сар'; million(7200000) → '7.2' (Тайлан, Шилэн данс)
+ * expenseNames - зарлагын ангиллын нэр (DB-ийн expenses.category)
  */
+
+export const expenseNames = {
+  salary: 'Ажилчдын цалин',
+  utilities: 'Нийтийн дулаан, ус',
+  elevator: 'Лифтний үйлчилгээ',
+  cleaning: 'Цэвэрлэгээ',
+  electricity: 'Нийтийн цахилгаан',
+  repair: 'Засвар үйлчилгээ',
+  other: 'Бусад',
+}
+
+export function monthLabel(period) {
+  const [year, month] = period.split('-')
+  return `${year} оны ${Number(month)}-р сар`
+}
+
+export function million(n) {
+  return (n / 1000000).toFixed(1)
+}
 
 export function money(n) {
   return `${Number(n || 0).toLocaleString('en-US')}₮`

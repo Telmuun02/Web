@@ -1,13 +1,12 @@
 /**
  * Засварын хүсэлт - /api/admin/requests
- * Хуудас: admin Requests (/admin/requests), Navbar дээрх тоо
+ * Хуудас: admin Requests (/admin/requests)
  *
  * index - хүсэлтийн жагсаалт, таб (stage) бүрээр, хуудаслалттай
  *   GET /api/admin/requests?stage=&limit=&offset=
+ *   GET /api/admin/requests?period=YYYY-MM-01 - тухайн сард ирсэн бүх хүсэлт (Тайлан)
  * counts - табуудын дээрх тоо
  *   GET /api/admin/requests/counts
- * openCount - шийдээгүй хүсэлтийн тоо (Navbar)
- *   GET /api/admin/requests/open-count
  * update - төлөв солих, засварчин томилох
  *   PATCH /api/admin/requests/:id
  *
@@ -31,11 +30,12 @@ function mask(row, chairman) {
 async function index(req, res, next) {
   try {
     var stage = Requests.stages.includes(req.query.stage) ? req.query.stage : 'open';
+    var period = /^\d{4}-\d{2}-01$/.test(req.query.period) ? req.query.period : null;
 
     var limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
     var offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
 
-    var [rows, chairman] = await Promise.all([Requests.list({ stage: stage, limit: limit + 1, offset: offset }), viewer(req)]);
+    var [rows, chairman] = await Promise.all([Requests.list({ stage: period ? null : stage, period: period, limit: limit + 1, offset: offset }), viewer(req)]);
     var hasMore = rows.length > limit;
 
     res.json({
@@ -51,14 +51,6 @@ async function index(req, res, next) {
 async function counts(req, res, next) {
   try {
     res.json(await Requests.stageCounts());
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function openCount(req, res, next) {
-  try {
-    res.json({ count: await Requests.openCount() });
   } catch (err) {
     next(err);
   }
@@ -107,4 +99,4 @@ async function update(req, res, next) {
   }
 }
 
-module.exports = { index, counts, openCount, update };
+module.exports = { index, counts, update };

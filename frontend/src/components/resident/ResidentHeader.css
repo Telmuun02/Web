@@ -36,11 +36,11 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Одоо нээлттэй хуудас — шар */
+/* Одоо нээлттэй хуудас — цагаан хүрээ (inset тул хэмжээ өөрчлөгдөхгүй) */
 .res-nav-link.active {
-  background: var(--yellow);
-  color: var(--navy);
+  color: var(--on-brand);
   font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--on-brand);
 }
 
 .res-header-actions {

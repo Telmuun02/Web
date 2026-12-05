@@ -9,7 +9,9 @@
  * connectRealtime(request) - (дотоод) token шалгаад холболтыг hub руу өгнө, буруу бол 4001-ээр хаана
  * downloadApk() - (дотоод) /api/app.apk → R2-аас Android апп (sukh-hub.apk)-ыг шууд урсгана
  * fetch(request, env, ctx) - Cloudflare-ийн хүсэлт бүр эндээс эхэлнэ
- * scheduled(event, env, ctx) - cron (wrangler.jsonc → triggers): жилийн сүүлд бүх айлын өрөөг альбомд хадгална
+ * scheduled(event, env, ctx) - cron (wrangler.jsonc → triggers):
+ *   өдөр бүр 00:05 (Монгол, DAILY) энэ сарын нэхэмжлэл үүсээгүй бол үүсгэнэ (Invoices.ensureMonth),
+ *   жилийн сүүлд бүх айлын өрөөг альбомд хадгална
  */
 
 import http from 'node:http';
@@ -19,11 +21,13 @@ import Client_D1 from './db/clients/d1.js';
 import storage from './lib/storage.js';
 import { tokenFrom, identify } from './lib/realtime/identify.js';
 import RoomItems from './db/models/roomItems.js';
+import Invoices from './db/models/invoices.js';
 import app from './app.js';
 
 export { RealtimeHub } from './lib/realtime/durable.js';
 
 var PORT = 3000;
+var DAILY = '5 16 * * *';
 
 Client_D1.use(env.DB);
 storage.use(env.FILES);
@@ -75,6 +79,7 @@ export default {
     return response;
   },
   async scheduled(event, env, ctx) {
+    if (event.cron === DAILY) return ctx.waitUntil(Invoices.ensureMonth());
     ctx.waitUntil(RoomItems.snapshot(new Date(event.scheduledTime).getUTCFullYear()));
   },
 };

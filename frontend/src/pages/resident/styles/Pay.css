@@ -104,93 +104,58 @@
   color: #fff;
 }
 
-.pay-qr-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 28px;
-}
-
-.pay-qr {
-  width: 210px;
-  height: 210px;
-  flex-shrink: 0;
-  padding: 14px;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(21, minmax(0, 1fr));
-  border-radius: 18px;
-  background: #fff;
-}
-
-.pay-qr span {
-  aspect-ratio: 1;
-}
-
-.pay-qr span.on {
-  background: #17142e;
-}
-
-.pay-qr-text {
-  flex: 1 1 220px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pay-qr-hint {
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--link);
-}
-
-@keyframes pay-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-.pay-checking {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: #ffe7b0;
-}
-
-.pay-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--yellow);
-  animation: pay-pulse 1.2s ease-in-out infinite;
-}
-
 .pay-banks {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.pay-banks-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.pay-bank {
-  height: 52px;
+.pay-account {
+  margin: 0;
+  padding: 4px 16px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
+}
+
+.pay-account-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.pay-account-row + .pay-account-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pay-account-row dt {
+  opacity: 0.7;
+}
+
+.pay-account-row dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
   font-weight: 700;
+  text-align: right;
+}
+
+.pay-copy {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
   cursor: pointer;
 }
 
-.pay-bank:hover {
+.pay-copy:hover {
   background: rgba(255, 255, 255, 0.16);
 }
 
@@ -301,14 +266,9 @@
   .pay-history {
     padding: 20px;
   }
-
-  .pay-banks-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pay-dot,
   .pay-done-icon,
   .pay-done-text {
     animation: none;

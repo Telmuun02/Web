@@ -30,3 +30,8 @@
 .ui-switch.on .ui-switch-knob {
   left: 26px;
 }
+
+.ui-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

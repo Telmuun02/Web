@@ -5,6 +5,7 @@
  * base: all, find, where, create, update, remove
  * categories - зарлагын ангиллууд (DB-ийн enum-тэй ижил)
  * byCategory(fromPeriod) - сар, ангилал бүрийн нийт зарлага, fromPeriod-оос хойш
+ * forPeriod(period) - нэг сарын зарлага бүр, огноогоор { id, category, title, amount, spent_at }
  * reserve() - нөөц сан: бүх цаг үеийн төлбөр, зарлага, тэдгээрийн зөрүү { collected, spent, balance }
  */
 
@@ -32,6 +33,16 @@ async function byCategory(fromPeriod) {
     });
 }
 
+async function forPeriod(period) {
+  var rows = await db('expenses')
+    .select('id', 'category', 'title', 'amount', 'spent_at')
+    .where({ period: period })
+    .orderBy([{ column: 'spent_at' }, { column: 'id' }]);
+  return rows.map(function (r) {
+    return { ...r, amount: Number(r.amount) };
+  });
+}
+
 async function reserve() {
   var [paid, spent] = await Promise.all([
     db('payments').sum({ n: 'amount' }).first(),
@@ -42,4 +53,4 @@ async function reserve() {
   return { collected: collected, spent: total, balance: collected - total };
 }
 
-module.exports = { ...base, categories, byCategory, reserve };
+module.exports = { ...base, categories, byCategory, forPeriod, reserve };

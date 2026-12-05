@@ -1,7 +1,7 @@
 /**
  * Төлбөр — /pay
  * Энэ сарын нэхэмжлэл, задаргаа, төлбөрийн түүх, баримт хэвлэх (шинэ цонхонд, PDF болгож болно).
- * QR код, банкны товчнууд нь жишээ — QPay холбогдох хүртэл ажиллахгүй.
+ * Дансаар шилжүүлэх: admin Тохиргоонд оруулсан данс, гүйлгээний утга = тоот.
  * GET /api/resident/pay, POST /api/resident/pay — жишээ төлбөр (QPay-ийн оронд түр). Төлсний дараа starsAdded > 0 бол "+5 од" (од хөөрөх хөдөлгөөн), Миний өрөө холбоос.
  */
 
@@ -27,10 +27,6 @@ const historyColumns = [
 ]
 
 const methodNames = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлнээр', card: 'Картаар' }
-
-const banks = ['Хаан', 'Голомт', 'ХХБ', 'Бусад']
-
-const qrSize = 21
 
 function escapeHtml(text) {
   return String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -61,30 +57,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border
   win.print()
 }
 
-function buildQr() {
-  const corners = [[0, 0], [0, 14], [14, 0]]
-  const cells = []
-  for (let r = 0; r < qrSize; r++) {
-    for (let c = 0; c < qrSize; c++) {
-      const corner = corners.find(([cr, cc]) => r - cr >= -1 && r - cr <= 7 && c - cc >= -1 && c - cc <= 7)
-      let on
-      if (corner) {
-        const br = r - corner[0]
-        const bc = c - corner[1]
-        const inside = br >= 0 && br <= 6 && bc >= 0 && bc <= 6
-        const ring = br === 0 || br === 6 || bc === 0 || bc === 6
-        const core = br >= 2 && br <= 4 && bc >= 2 && bc <= 4
-        on = inside && (ring || core)
-      } else {
-        on = (r * 31 + c * 17 + r * c * 7) % 5 < 2
-      }
-      cells.push(on)
-    }
-  }
-  return cells
-}
-
-const qrCells = buildQr()
 
 export default function Pay() {
   const { user } = useOutletContext()
@@ -97,7 +69,7 @@ export default function Pay() {
   if (error) return <div className="res-pay"><p role="alert">{error}</p></div>
   if (!data) return <div className="res-pay"><p>Ачааллаж байна…</p></div>
 
-  const { unit, invoice, debt, entrance_light: light, history } = data
+  const { unit, invoice, debt, entrance_light: light, history, bank } = data
   const left = invoice ? invoice.amount - invoice.paid : 0
   const paid = Boolean(invoice) && left <= 0
   const litPercent = light.units ? Math.round((light.paid / light.units) * 100) : 0
@@ -158,14 +130,14 @@ export default function Pay() {
           </div>
         </section>
 
-        <section className="pay-qpay" aria-labelledby="qr-title">
+        <section className="pay-qpay" aria-labelledby="pay-title">
           {paid ? (
             <div className="pay-done" role="status">
               <span className="pay-done-icon" aria-hidden="true">
                 <LightbulbOutlined sx={{ fontSize: 48 }} />
               </span>
               <div className="pay-done-text">
-                <h2 id="qr-title">Таны гэрэл асаалаа</h2>
+                <h2 id="pay-title">Таны гэрэл асаалаа</h2>
                 <span className="pay-done-thanks">
                   Баярлалаа, {user.name}. {month}-р сарын төлбөр {money(invoice.amount)} бүрэн төлөгдлөө.
                 </span>
@@ -185,24 +157,31 @@ export default function Pay() {
             </div>
           ) : invoice ? (
             <>
-              <div className="pay-qr-row">
-                <div className="pay-qr" role="img" aria-label="QPay төлбөрийн QR код">
-                  {qrCells.map((on, i) => <span key={i} className={on ? 'on' : undefined} />)}
-                </div>
-                <div className="pay-qr-text">
-                  <h2 id="qr-title">Банкны апп-аараа QR уншуулна уу</h2>
-                  <span className="pay-qr-hint">Утасныхаа банкны апп-аар энэ кодыг уншуулахад дүн автоматаар бөглөгдөнө.</span>
-                  <span className="pay-checking"><span className="pay-dot" aria-hidden="true" />Төлбөрийг автоматаар шалгаж байна</span>
-                </div>
-              </div>
+              <h2 id="pay-title">Дансаар шилжүүлэх</h2>
 
-              <div className="pay-banks">
-                <span className="pay-qr-hint">эсвэл банкаа сонгоно уу</span>
-                <div className="pay-banks-grid">
-
-                  {banks.map((b) => <button key={b} type="button" className="pay-bank">{b}</button>)}
+              {bank ? (
+                <div className="pay-banks">
+                  <dl className="pay-account">
+                    {[
+                      ['Банк', bank.name],
+                      ['Данс', bank.account, true],
+                      ['Хүлээн авагч', bank.receiver],
+                      ['Гүйлгээний утга', bank.reference, true],
+                      ['Дүн', money(left)],
+                    ].map(([label, value, copy]) => (
+                      <div key={label} className="pay-account-row">
+                        <dt>{label}</dt>
+                        <dd>
+                          {value ?? '—'}
+                          {copy && <button type="button" className="pay-copy" onClick={() => navigator.clipboard.writeText(value)}>Хуулах</button>}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
-              </div>
+              ) : (
+                <p>Данс тохируулаагүй байна. СӨХ-д хандана уу.</p>
+              )}
 
               <Toast>{state.message}</Toast>
 
@@ -211,7 +190,7 @@ export default function Pay() {
               </button>
             </>
           ) : (
-            <h2 id="qr-title">Төлөх нэхэмжлэл алга</h2>
+            <h2 id="pay-title">Төлөх нэхэмжлэл алга</h2>
           )}
         </section>
       </div>

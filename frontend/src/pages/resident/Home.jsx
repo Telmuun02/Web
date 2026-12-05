@@ -84,6 +84,11 @@ export default function Home() {
             <Link to="/room" className="home-stars">
               <StarRounded aria-hidden="true" /> {unit.stars} од · Миний өрөө
             </Link>
+            {left > 0 && (
+              <Link to="/pay" className="home-greet-pay">
+                <LightbulbOutlined sx={{ fontSize: 20 }} /> Төлбөр төлөх · {money(left)}
+              </Link>
+            )}
           </div>
 
           <Link

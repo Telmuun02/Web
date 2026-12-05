@@ -45,3 +45,15 @@
   border-radius: 12px;
   background: var(--line-soft);
 }
+
+.settings-bank {
+  display: grid;
+  gap: 12px;
+  padding: 14px 0 4px;
+}
+
+.settings-bank-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

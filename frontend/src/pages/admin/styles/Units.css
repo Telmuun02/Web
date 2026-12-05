@@ -21,6 +21,34 @@
   gap: 12px;
 }
 
+.units-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ui-card.units-add {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.units-add .ui-field {
+  flex: 1 1 140px;
+}
+
+.units-add-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.units-add > [role='alert'],
+.units-add > .ui-toast {
+  flex-basis: 100%;
+}
+
 /* Жагсаалт ба дэлгэрэнгүй — нарийн дэлгэцэнд доошоо орно */
 .units-columns {
   display: flex;
@@ -220,6 +248,10 @@ tr.units-row.selected {
   font-size: 13px;
   font-weight: 600;
   color: var(--on-red);
+}
+
+.units-import-errors {
+  padding-left: 18px;
 }
 
 /* Холбогдоогүй бүртгэл */

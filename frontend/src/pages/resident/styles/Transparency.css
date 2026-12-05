@@ -1,0 +1,95 @@
+.res-transparency {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Сар сонгох */
+.transparency-month {
+  height: 44px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.transparency-month span {
+  color: var(--muted-text);
+}
+
+.transparency-month select {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.transparency-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* Зарлага ба төлөлт — нарийн дэлгэцэнд доошоо орно */
+.transparency-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.transparency-expenses {
+  flex: 3 1 440px;
+}
+
+.transparency-entrances {
+  flex: 2 1 300px;
+}
+
+/* Ангилал: нэр, зурвас, дүн; доор нь зарлага бүр */
+.transparency-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.transparency-group-head {
+  display: grid;
+  grid-template-columns: minmax(110px, 170px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.transparency-group-head b,
+.transparency-item span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.transparency-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding-left: 8px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.transparency-entrance {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.transparency-entrance-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}

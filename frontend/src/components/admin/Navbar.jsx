@@ -5,12 +5,12 @@
  * icon — MUI-ийн дүрсний компонент
  *
  * ene hesegt nav bar aa uusgeh ba <nav> ashiglah ni isActive ashiglahad amar bolgono
+ * Профайлын доор "Мэдэгдэл" — NotificationBell (GET /api/admin/notifications), жагсаалт sidebar-ийн хажууд нээгдэнэ
  */
 
-import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import api from '../../api/client'
 import Brand from '../App/Brand'
+import NotificationBell from '../Notifications/NotificationBell'
 import ThemeToggle from '../../theme/ThemeToggle'
 import './Navbar.css'
 
@@ -21,6 +21,7 @@ import ForumOutlined from '@mui/icons-material/ForumOutlined'
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined'
 import HowToVoteOutlined from '@mui/icons-material/HowToVoteOutlined'
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined'
+import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined'
 import PeopleOutlined from '@mui/icons-material/PeopleOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
@@ -41,19 +42,12 @@ const menuItems = [
 
 const iconSx = { fontSize: 18 }
 
+const notifyLive = ['requests', 'payments', 'users', 'announcement_comments']
+
 export default function Navbar({ user, onLogout }) {
   const visibleItems = menuItems.filter((item) =>
     item.roles.includes(user?.role)
   )
-
-  const [badges, setBadges] = useState({})
-
-  useEffect(() => {
-    if (!user) return
-    api.get('/admin/requests/open-count')
-      .then((res) => setBadges({ '/admin/requests': res.count }))
-      .catch(() => setBadges({}))
-  }, [user])
 
   return (
     <nav className="sidebar" aria-label="Үндсэн цэс">
@@ -70,13 +64,17 @@ export default function Navbar({ user, onLogout }) {
         </NavLink>
       )}
 
+      {user && (
+        <NotificationBell url="/admin/notifications" live={notifyLive} className="sidebar-link sidebar-bell" countClassName="sidebar-badge" side>
+          <NotificationsNoneOutlined sx={iconSx} />
+          <span className="sidebar-label">Мэдэгдэл</span>
+        </NotificationBell>
+      )}
+
       {visibleItems.map((item) => (
         <NavLink key={item.path} to={item.path} end={item.path === '/admin'} className="sidebar-link" title={item.label}>
           <item.icon sx={iconSx} />
           <span className="sidebar-label">{item.label}</span>
-          {badges[item.path] > 0 && (
-            <span className="sidebar-badge" aria-label={`${badges[item.path]} нээлттэй`}>{badges[item.path]}</span>
-          )}
         </NavLink>
       ))}
 

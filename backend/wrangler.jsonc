@@ -55,8 +55,8 @@
 		"tedious": "./lib/empty.js",
 		"iconv-lite": "./lib/iconv-lite.js"
 	},
-	// 12/31 15:59 UTC (УБ 23:59) — өрөөний альбом (worker.js → scheduled)
-	"triggers": { "crons": ["59 15 31 12 *"] },
+	// 12/31 15:59 UTC (УБ 23:59) — өрөөний альбом; өдөр бүр 16:05 UTC (УБ 00:05) — энэ сарын нэхэмжлэл (worker.js → scheduled)
+	"triggers": { "crons": ["59 15 31 12 *", "5 16 * * *"] },
 	// Cloudflare dashboard → Workers → sukh-hub → Logs
 	"observability": {
 		"enabled": true

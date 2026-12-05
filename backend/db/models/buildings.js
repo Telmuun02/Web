@@ -4,9 +4,13 @@
  *
  * base: all, find, where, create, update, remove
  * list() - байр бүр орц, тоотын тоо, хамгийн өндөр давхартай (тоолж гаргана)
+ * bank() - төлбөр хүлээн авах данс { bank_name, bank_account, bank_receiver } (СӨХ нэг данстай — эхний байрных)
+ * setBank(data) - дансыг бүх байрт солино
+ * forEntrance(entranceId) - орцны байр
  */
 
 var db = require('..');
+var { now } = require('../sql');
 var createModel = require('./base');
 
 var base = createModel('buildings');
@@ -23,4 +27,16 @@ async function list() {
   });
 }
 
-module.exports = { ...base, list };
+async function bank() {
+  return (await db('buildings').select('bank_name', 'bank_account', 'bank_receiver').orderBy('id').first()) || null;
+}
+
+async function setBank(data) {
+  return db('buildings').update({ ...data, updated_at: now() });
+}
+
+async function forEntrance(entranceId) {
+  return db('buildings as b').join('entrances as e', 'e.building_id', 'b.id').where('e.id', entranceId).select('b.*').first();
+}
+
+module.exports = { ...base, list, bank, setBank, forEntrance };

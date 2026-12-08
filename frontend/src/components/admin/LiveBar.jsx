@@ -23,7 +23,7 @@ export default function LiveBar({ stats, events }) {
     <section className="live-bar" aria-label="Шууд мэдээлэл">
       <span className="live-bar-clock">
         <span className="live-bar-dot" aria-hidden="true" />
-        ШУУД · {new Date(now).toLocaleTimeString('en-GB')}
+        <span data-no-flash>ШУУД · {new Date(now).toLocaleTimeString('en-GB')}</span>
       </span>
 
       {stats.map((s) => (

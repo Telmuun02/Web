@@ -8,6 +8,8 @@
  * hub() - (дотоод) бүх хүнд ганц RealtimeHub ('hub' нэртэй)
  * connectRealtime(request) - (дотоод) token шалгаад холболтыг hub руу өгнө, буруу бол 4001-ээр хаана
  * downloadApk() - (дотоод) /api/app.apk → R2-аас Android апп (sukh-hub.apk)-ыг шууд урсгана
+ * saveLogs() - (дотоод) logger-ийн дараалсан мөрүүдийг logs хүснэгтэд бичнэ. Хүсэлт, cron бүрийн дараа ctx.waitUntil-ээр
+ *   (хариуг удаашруулахгүй). Алдаа гарвал зөвхөн console-д — logger-оор бичвэл дахин дараалалд орно
  * fetch(request, env, ctx) - Cloudflare-ийн хүсэлт бүр эндээс эхэлнэ
  * scheduled(event, env, ctx) - cron (wrangler.jsonc → triggers):
  *   өдөр бүр 00:05 (Монгол, DAILY) энэ сарын нэхэмжлэл үүсээгүй бол үүсгэнэ (Invoices.ensureMonth),
@@ -22,6 +24,8 @@ import storage from './lib/storage.js';
 import { tokenFrom, identify } from './lib/realtime/identify.js';
 import RoomItems from './db/models/roomItems.js';
 import Invoices from './db/models/invoices.js';
+import Logs from './db/models/logs.js';
+import log from './lib/logger.js';
 import app from './app.js';
 
 export { RealtimeHub } from './lib/realtime/durable.js';
@@ -66,6 +70,14 @@ async function downloadApk() {
   });
 }
 
+async function saveLogs() {
+  try {
+    await Logs.save(log.drain());
+  } catch (err) {
+    console.error('Лог DB-д бичиж чадсангүй', err.message);
+  }
+}
+
 http.createServer(app).listen(PORT);
 var express = httpServerHandler({ port: PORT });
 
@@ -76,10 +88,11 @@ export default {
     if (pathname === '/api/app.apk') return downloadApk();
     var response = await express.fetch(request, env, ctx);
     if (request.method !== 'GET' && request.method !== 'HEAD') ctx.waitUntil(hub().kick());
+    ctx.waitUntil(saveLogs());
     return response;
   },
   async scheduled(event, env, ctx) {
-    if (event.cron === DAILY) return ctx.waitUntil(Invoices.ensureMonth());
-    ctx.waitUntil(RoomItems.snapshot(new Date(event.scheduledTime).getUTCFullYear()));
+    var job = event.cron === DAILY ? Invoices.ensureMonth() : RoomItems.snapshot(new Date(event.scheduledTime).getUTCFullYear());
+    ctx.waitUntil(job.finally(saveLogs));
   },
 };

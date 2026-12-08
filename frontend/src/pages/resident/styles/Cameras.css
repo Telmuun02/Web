@@ -34,8 +34,21 @@
   animation: cm-fade 0.35s ease-out both;
 }
 
-.cm-view svg {
+.cm-view video,
+.cm-item video {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cm-off {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted-text);
+  font-weight: 700;
 }
 
 /* Бүтэн дэлгэцэнд булан бөөрөнхий биш */
@@ -142,10 +155,6 @@
   border-radius: 16px;
   font: inherit;
   cursor: pointer;
-}
-
-.cm-item svg {
-  display: block;
 }
 
 .cm-item.on {

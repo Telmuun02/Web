@@ -1,10 +1,11 @@
 /**
  * Realtime-ийн логик — change_log-оос шинэ өөрчлөлтийг уншиж, хэн аль хүснэгтийг харахыг шийднэ.
- * Client руу зөвхөн { type: 'change', tables: [...] } очно — хуудас тухайн хүснэгтээс хамаарвал API-аас дахин татна.
+ * Client руу зөвхөн { type: 'change', tables: [...], inserted: [...] } очно — хуудас тухайн хүснэгтээс хамаарвал API-аас дахин татна.
+ * inserted — шинэ мөр нэмэгдсэн хүснэгтүүд (жишээ нь төлбөр орж ирэхэд ажилтанд дуу гаргана)
  *
  * latestId() - change_log-ийн хамгийн сүүлийн id (анх холбогдоход хуучин өөрчлөлтийг алгасна)
  * read(afterId) - afterId-аас хойшхи өөрчлөлтүүд
- * tablesFor(client, list) - client-д харагдах өөрчлөгдсөн хүснэгтүүд:
+ * tablesFor(client, list) - client-д харагдах өөрчлөлт { tables, inserted }:
  *   ажилтан бүгдийг, оршин суугч нийтийнхийг болон өөрийн тоотынхыг л харна
  */
 
@@ -24,12 +25,14 @@ async function read(afterId) {
 
 function tablesFor(client, list) {
   var tables = new Set();
+  var inserted = new Set();
   list.forEach(function (c) {
     if (client.role === 'admin' || PUBLIC_TABLES.includes(c.tbl) || (UNIT_TABLES.includes(c.tbl) && c.unit_id === client.unitId)) {
       tables.add(c.tbl);
+      if (c.op === 'insert') inserted.add(c.tbl);
     }
   });
-  return Array.from(tables);
+  return { tables: Array.from(tables), inserted: Array.from(inserted) };
 }
 
 module.exports = { latestId, read, tablesFor };

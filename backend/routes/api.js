@@ -8,12 +8,15 @@ var messagesController = require('../controllers/messagesController');
 var commentsController = require('../controllers/commentsController');
 var adminRoutes = require('./admin');
 var residentRoutes = require('./resident');
+var superRoutes = require('./super');
+var simRoutes = require('./sim');
+var simKey = require('../middleware/simKey');
 var sfuController = require('../controllers/sfuController');
 
 var router = express.Router();
 
 /** 
- * resident болон admin хуудастай холбоотой api ууд энд байна.
+ * resident, admin болон super хуудастай холбоотой api ууд энд байна.
  */
 
 router.post('/auth/login', authController.login);
@@ -39,8 +42,12 @@ router.post('/announcements/:id(\\d+)/comments', auth, commentsController.store)
 router.get('/sfu/ice', auth, sfuController.ice);
 router.all('/sfu/sessions/*', auth, sfuController.proxy);
 
-router.use('/admin', auth, requireRole('admin'), adminRoutes);
+router.use('/admin', auth, requireRole('admin', 'admin'), adminRoutes);
+
+router.use('/super', auth, requireRole('admin', 'super'), superRoutes);
 
 router.use('/resident', auth, requireRole('user'), residentRoutes);
+
+router.use('/sim', simKey, simRoutes);
 
 module.exports = router;

@@ -3,14 +3,24 @@
  * console руу JSON мөр бичнэ: компьютер дээр (wrangler dev) терминалд,
  * Cloudflare дээр dashboard → Workers → Logs-д (npm run logs:production)
  * Хөгжүүлэлтэд debug хүртэл, production-д info-оос дээш бичнэ (LOG_LEVEL-ээр солино)
- * Нууц үг, token логт хэзээ ч бичигдэхгүй
+ * Worker дээр info-оос дээш мөрийг мөн дараалалд хийнэ — хүсэлтийн дараа worker.js → saveLogs() logs хүснэгтэд бичнэ.
+ *   Мөр бүрт adminId — тухайн хүсэлтийн нэвтэрсэн ажилтан (middleware/auth.js → context.run), байхгүй бол хоосон
+ * Нууц үг, token логт хэзээ ч бичигдэхгүй. level, msg-ийг obj дотрх ижил нэртэй талбар дарж чадахгүй
  *
  * create(bindings) - (дотоод) info, warn, error, child... бүхий logger; bindings мөр бүрт нэмэгдэнэ
  * clean(obj) - (дотоод) нууц талбарыг нууж, Error-ийг { message, stack } болгоно
+ * drain() - DB-д бичигдээгүй мөрүүдийг ({ adminId, line }) авч дарааллыг хоослоно (worker.js)
+ * context - AsyncLocalStorage: context.run({ adminId }, next) — дотор нь бичсэн лог тэр ажилтанд хамаарна
  */
+
+var { AsyncLocalStorage } = require('node:async_hooks');
+var { isWorker } = require('./runtime');
 
 var LEVELS = { trace: 10, debug: 20, info: 30, warn: 40, error: 50, fatal: 60 };
 var SECRET_KEYS = ['password', 'token'];
+var MAX_PENDING = 200;
+var pending = [];
+var context = new AsyncLocalStorage();
 
 function level() {
   return process.env.LOG_LEVEL || (process.env.NODE_ENV === 'production' ? 'info' : 'debug');
@@ -37,9 +47,12 @@ function create(bindings) {
         msg = obj;
         obj = {};
       }
-      var line = Object.assign({ level: name }, bindings, clean(obj || {}), { msg: msg });
+      var line = Object.assign({ level: name }, bindings, clean(obj || {}), { level: name, msg: msg });
       var write = LEVELS[name] >= 50 ? console.error : LEVELS[name] >= 40 ? console.warn : console.log;
       write(JSON.stringify(line));
+      if (isWorker && LEVELS[name] >= LEVELS.info && pending.length < MAX_PENDING) {
+        pending.push({ adminId: (context.getStore() || {}).adminId, line: line });
+      }
     };
   });
 
@@ -49,4 +62,10 @@ function create(bindings) {
   return logger;
 }
 
+function drain() {
+  return pending.splice(0);
+}
+
 module.exports = create({});
+module.exports.drain = drain;
+module.exports.context = context;

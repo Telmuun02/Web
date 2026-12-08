@@ -7,8 +7,9 @@
  * base: all, find, where, create, update, remove
  * findForLogin(email) - имэйлээр (том жижиг үсэг ялгахгүй), password_hash-тай нь (нэвтрэхэд)
  * findWithPassword(id) - id-аар, password_hash-тай нь (мэдээлэл солихын өмнө шалгахад)
- * list() - идэвхтэй ажилтнууд, нэрээр эрэмбэлсэн
- * byAdmin(q, column, adminId) - (дотоод) adminId өгсөн бол query-г тэр ажилтнаар шүүнэ
+ * list() - идэвхтэй энгийн ажилтнууд (супер админгүй), нэрээр эрэмбэлсэн
+ * team(superId) - супер админд харьяалагдах бүх ажилтан (хаагдсан нь ч), нэрээр
+ * byAdmin(q, column, adminId) - (дотоод) adminId өгсөн бол query-г тэр ажилтнаар шүүнэ; массив бол тэдгээрээр (whereIn)
  * recentActions(limit, adminId) - сүүлийн үйлдлүүд: бүртгэсэн төлбөр, нийтэлсэн зарлал, үүсгэсэн санал хураалт, шинээс нь (adminId өгвөл зөвхөн тэр ажилтных)
  * monthCounts(adminId) - ажилтны энэ сард бүртгэсэн төлбөр, нийтэлсэн зарлал, үүсгэсэн санал хураалтын тоо
  */
@@ -17,7 +18,7 @@ var db = require('..');
 var { monthStart } = require('../sql');
 var createModel = require('./base');
 
-var publicColumns = ['id', 'name', 'phone', 'email', 'position', 'hired_at', 'active', 'created_at', 'updated_at'];
+var publicColumns = ['id', 'name', 'phone', 'email', 'position', 'level', 'super_id', 'hired_at', 'active', 'created_at', 'updated_at'];
 
 var base = createModel('admins', { columns: publicColumns });
 
@@ -30,11 +31,16 @@ async function findWithPassword(id) {
 }
 
 async function list() {
-  return db('admins').select(publicColumns).where({ active: true }).orderBy('name');
+  return db('admins').select(publicColumns).where({ active: true, level: 'admin' }).orderBy('name');
+}
+
+async function team(superId) {
+  return db('admins').select(publicColumns).where({ super_id: superId }).orderBy('name');
 }
 
 function byAdmin(q, column, adminId) {
-  if (adminId) q.where(column, adminId);
+  if (Array.isArray(adminId)) q.whereIn(column, adminId);
+  else if (adminId) q.where(column, adminId);
   return q;
 }
 
@@ -79,4 +85,4 @@ async function monthCounts(adminId) {
   return { payments: Number(payments.n), announcements: Number(announcements.n), polls: Number(polls.n) };
 }
 
-module.exports = { ...base, findForLogin, findWithPassword, list, recentActions, monthCounts };
+module.exports = { ...base, findForLogin, findWithPassword, list, team, recentActions, monthCounts };

@@ -2,8 +2,10 @@
  * Самбар - /api/admin/dashboard
  * Хуудас: admin Dashboard (/admin) — canvas "Удирдлагын самбар — ажилтан (шууд)", Invoices-ийн "Өр ихтэй" таб
  *
- * show - самбарын бүх өгөгдөл нэг дор
+ * show - самбарын бүх өгөгдөл нэг дор (alerts — хүлээж аваагүй анхааруулгууд)
  *   GET /api/admin/dashboard
+ * resolveAlert - анхааруулгыг "Хүлээж авлаа" (олдохгүй / аль хэдийн авсан бол 404)
+ *   PATCH /api/admin/alerts/:id
  * topDebtors - өр ихтэй тоотууд (q: тоот эсвэл оршин суугчийн нэрээр хайх)
  *   GET /api/admin/dashboard/debtors?limit=&q=
  *
@@ -16,7 +18,8 @@
  *   poll - идэвхтэй санал хураалт: ирц, босго, дуусах огноо
  */
 
-var { Invoices, Payments, Requests, Polls, Units, Entrances } = require('../../db/models');
+var { Invoices, Payments, Requests, Polls, Units, Entrances, Alerts } = require('../../db/models');
+var log = require('../../lib/logger').child({ module: 'dashboard' });
 var time = require('../../lib/time');
 
 var methodLabel = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлэн', card: 'Карт' };
@@ -88,7 +91,7 @@ async function poll() {
 
 async function show(req, res, next) {
   try {
-    var [today, monthStats, openRequests, buildingList, paymentList, requestList, pollStats, debtors] =
+    var [today, monthStats, openRequests, buildingList, paymentList, requestList, pollStats, debtors, alerts] =
       await Promise.all([
         Payments.todayTotal(),
         month(),
@@ -98,6 +101,7 @@ async function show(req, res, next) {
         requests(),
         poll(),
         Invoices.debtors(5),
+        Alerts.active(),
       ]);
 
     res.json({
@@ -109,6 +113,7 @@ async function show(req, res, next) {
       requests: requestList,
       poll: pollStats,
       debtors: debtors,
+      alerts: alerts,
     });
   } catch (err) {
     next(err);
@@ -124,4 +129,15 @@ async function topDebtors(req, res, next) {
   }
 }
 
-module.exports = { show, topDebtors };
+async function resolveAlert(req, res, next) {
+  try {
+    var alert = await Alerts.resolve(Number(req.params.id), req.user.id);
+    if (!alert) return res.status(404).json({ error: 'Анхааруулга олдсонгүй' });
+    log.info({ by: req.user.id, alert: alert.id, kind: alert.kind }, 'Анхааруулгыг хүлээж авлаа');
+    res.json(alert);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { show, topDebtors, resolveAlert };

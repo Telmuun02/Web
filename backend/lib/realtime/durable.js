@@ -101,10 +101,10 @@ export class RealtimeHub extends DurableObject {
 
     var sent = 0;
     sockets.forEach(function (ws) {
-      var tables = changes.tablesFor(ws.deserializeAttachment(), list);
-      if (!tables.length) return;
+      var seen = changes.tablesFor(ws.deserializeAttachment(), list);
+      if (!seen.tables.length) return;
       try {
-        ws.send(JSON.stringify({ type: 'change', tables: tables }));
+        ws.send(JSON.stringify({ type: 'change', tables: seen.tables, inserted: seen.inserted }));
         sent++;
       } catch (err) {
         ws.close(1011, 'send failed');

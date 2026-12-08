@@ -1,5 +1,6 @@
 /**
  * Ажилтнууд (admins): admin1@sokh.mn … admin9@sokh.mn, нууц үг 11111111 … 99999999 (дугаараа 8 давтана)
+ * Супер админ (level = 'super', /super): superadmin1@sokh.mn, нууц үг 11111111. admin1…admin9 түүнд харьяалагдана (super_id)
  * Орц бүрийг хариуцах засварчин, бэлэн төлбөр бүртгэсэн нягтлан
  * 01_demo_invoices.js-ийн орц, төлбөр байх ёстой.
  * Дахин ажиллуулж болно: @sokh.mn ажилтнуудыг устгаад шинээр үүсгэнэ.
@@ -50,6 +51,16 @@ async function seed(knex) {
     var passwordHash = await bcrypt.hash(password(i + 1), 10);
     [staff[email]] = await knex('admins').insert({ active: true, ...STAFF[i], email: email, password_hash: passwordHash });
   }
+
+  var [superId] = await knex('admins').insert({
+    name: 'Супер админ',
+    email: 'superadmin1' + DOMAIN,
+    position: 'staff',
+    level: 'super',
+    active: true,
+    password_hash: await bcrypt.hash(password(1), 10),
+  });
+  await knex('admins').whereIn('id', Object.values(staff)).update({ super_id: superId });
 
   var entrances = await knex('entrances').select('id', 'number');
   for (var e of entrances) {

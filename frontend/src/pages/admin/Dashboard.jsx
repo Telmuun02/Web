@@ -3,6 +3,7 @@
  * GET /api/admin/dashboard: DB өөрчлөгдөхөд WebSocket-оор шууд (дахин холбогдоход ч) шинэчлэгдэнэ.
  * Цаг тутам давтан татахгүй — нээлттэй орхисон самбар D1-ийн өдрийн уншилтын хязгаарыг идэхгүй.
  * "Түр зогсоох" дарвал шинэчлэлт зогсоно (уншиж байхад тоо үсрэхгүй).
+ * Анхааруулга (лифт, камер, дулаан) — alerts хүснэгтээс; "Хүлээж авлаа" → PATCH /api/admin/alerts/:id
  */
 
 import { useState } from 'react'
@@ -18,10 +19,9 @@ import api from '../../api/client'
 import LiveNumber from '../../components/UI/LiveNumber'
 import useApi from '../../hooks/useApi'
 import useNow from '../../hooks/useNow'
-import { sampleAlerts } from '../../samples/admin/dashboard'
 import './styles/Dashboard.css'
 
-const LIVE_TABLES = ['payments', 'invoices', 'requests', 'polls', 'poll_votes', 'admins']
+const LIVE_TABLES = ['payments', 'invoices', 'requests', 'polls', 'poll_votes', 'admins', 'alerts']
 
 const categoryLabels = { plumbing: 'Сантехник', electrical: 'Цахилгаан', cleaning: 'Цэвэрлэгээ', elevator: 'Лифт', other: 'Бусад' }
 const alertIcons = { lift: ElevatorOutlined, cam: VideocamOffOutlined, heat: ThermostatOutlined }
@@ -55,7 +55,7 @@ export default function Dashboard() {
   const { user } = useOutletContext()
   const now = useNow()
   const [paused, setPaused] = useState(false)
-  const [ackedAlerts, setAckedAlerts] = useState({})
+  const [ackedCount, setAckedCount] = useState(0)
   const [reminded, setReminded] = useState({})
   const [actionError, setActionError] = useState('')
 
@@ -67,14 +67,12 @@ export default function Dashboard() {
   if (error && !data) return <div className="dashboard"><p role="alert">{error}</p></div>
   if (!data) return <div className="dashboard"><p>Ачааллаж байна…</p></div>
 
-  const { today, month, openRequests, building, payments, requests, poll, debtors } = data
+  const { today, month, openRequests, building, payments, requests, poll, debtors, alerts } = data
 
   const paidPercent = month.units ? Math.round((month.paidUnits / month.units) * 100) : 0
   const totalUnits = building.reduce((sum, e) => sum + e.units.length, 0)
   const unpaidUnits = building.reduce((sum, e) => sum + e.units.filter((u) => !u.paid).length, 0)
   const unseen = requests.filter((r) => !r.seen).length
-  const alerts = sampleAlerts.filter((a) => !ackedAlerts[a.id])
-  const ackedCount = sampleAlerts.length - alerts.length
 
   const votePercent = poll?.units ? Math.round((poll.voted / poll.units) * 100) : 0
   const voteNeed = poll ? Math.max(0, Math.ceil((poll.units * poll.threshold) / 100) - poll.voted) : 0
@@ -85,6 +83,16 @@ export default function Dashboard() {
     setActionError('')
     try {
       await api.patch(`/admin/requests/${request.id}`, { assigned_to: user.id })
+    } catch (err) {
+      setActionError(err.message)
+    }
+  }
+
+  async function resolveAlert(alert) {
+    setActionError('')
+    try {
+      await api.patch(`/admin/alerts/${alert.id}`)
+      setAckedCount((n) => n + 1)
     } catch (err) {
       setActionError(err.message)
     }
@@ -103,7 +111,7 @@ export default function Dashboard() {
           <h1>Шууд самбар</h1>
           <span className={paused ? 'dash-live paused' : 'dash-live'}>
             <i aria-hidden="true" />
-            <span>{paused ? 'Түр зогсоосон' : `ШУУД · ${clock}`}</span>
+            <span data-no-flash>{paused ? 'Түр зогсоосон' : `ШУУД · ${clock}`}</span>
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
@@ -157,7 +165,7 @@ export default function Dashboard() {
           <span className="dash-hero-label">Өнөөдөр орсон</span>
           <span className="dash-hero-money"><LiveNumber value={today.amount} format={money} /></span>
           <span className="dash-hero-note">
-            {today.count} төлбөр{payments[0] && ` · сүүлийнх ${timeAgo(payments[0].paidAt, now)}`}
+            {today.count} төлбөр{payments[0] && <span data-no-flash> · сүүлийнх {timeAgo(payments[0].paidAt, now)}</span>}
           </span>
         </Link>
       </section>
@@ -173,9 +181,9 @@ export default function Dashboard() {
                   <span className={`dash-alert-icon ${a.kind}`}><Icon sx={{ fontSize: 22 }} /></span>
                   <span className="dash-alert-text">
                     <strong>{a.title}</strong>
-                    <span>{a.note} · {a.minutesAgo < 60 ? `${a.minutesAgo} мин өмнө` : `${Math.floor(a.minutesAgo / 60)} цагийн өмнө`}</span>
+                    <span data-no-flash>{a.note && `${a.note} · `}{timeAgo(a.created_at, now)}</span>
                   </span>
-                  <button type="button" className="dash-btn-line" onClick={() => setAckedAlerts((m) => ({ ...m, [a.id]: true }))}>
+                  <button type="button" className="dash-btn-line" onClick={() => resolveAlert(a)}>
                     Хүлээж авлаа
                   </button>
                 </div>
@@ -215,7 +223,7 @@ export default function Dashboard() {
                   <span className="dash-req-done"><CheckCircleOutlined sx={{ fontSize: 16 }} />Хүлээж авсан{r.who && ` · ${r.who}`}</span>
                 ) : (
                   <span className="dash-req-actions">
-                    <span className="dash-req-wait">{waitTime(r.createdAt, now)} хүлээж байна</span>
+                    <span className="dash-req-wait" data-no-flash>{waitTime(r.createdAt, now)} хүлээж байна</span>
                     <button type="button" className="dash-btn-dark" onClick={() => acknowledge(r)}>Хүлээж авах</button>
                   </span>
                 )}
@@ -236,7 +244,7 @@ export default function Dashboard() {
                 <span className="dash-unit">{p.unit}</span>
                 <span className="dash-feed-who">
                   <span>{p.name}</span>
-                  <small>{p.via} · {timeAgo(p.paidAt, now)}</small>
+                  <small data-no-flash>{p.via} · {timeAgo(p.paidAt, now)}</small>
                 </span>
                 <span className="dash-feed-amount">+{money(p.amount)}</span>
               </li>

@@ -7,17 +7,20 @@
  * delay — мс: хайлтын талбарт үсэг бүрд хүсэлт явуулахгүйн тулд (жишээ 300)
  * refreshEvery — сек: тэгээс их бол тэр хугацаа тутам дахин татна
  * live — хүснэгтийн нэрс: тэдгээр нь DB-д өөрчлөгдөхөд (WebSocket) дахин татна, жишээ ['requests']
+ *   Ингэж ирсэн өгөгдлөөр өөрчлөгдсөн хэсгийг LiveFlash гэрэлтүүлнэ (armFlash)
  * reload() — хадгалсны дараа (POST, PATCH) жагсаалтыг шинээр татна
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import api from '../api/client'
 import { useTableChange } from './useRealtime'
+import { armFlash } from '../utils/liveFlash'
 
 export default function useApi(url, params, { fallback, delay = 0, refreshEvery = 0, live } = {}) {
   const [state, setState] = useState({ data: fallback, loading: Boolean(url), error: '' })
   const [version, setVersion] = useState(0)
   const key = JSON.stringify(params ?? {})
+  const fromLive = useRef(false)
 
   useEffect(() => {
     if (!url) return
@@ -25,7 +28,12 @@ export default function useApi(url, params, { fallback, delay = 0, refreshEvery 
 
     const load = () =>
       api.get(url, { params })
-        .then((data) => alive && setState({ data, loading: false, error: '' }))
+        .then((data) => {
+          if (!alive) return
+          if (fromLive.current) armFlash()
+          fromLive.current = false
+          setState({ data, loading: false, error: '' })
+        })
         .catch((err) => alive && setState((s) => ({ ...s, loading: false, error: err.message })))
 
     const first = setTimeout(load, delay)
@@ -38,7 +46,10 @@ export default function useApi(url, params, { fallback, delay = 0, refreshEvery 
   }, [url, key, version, refreshEvery]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const reload = () => setVersion((v) => v + 1)
-  useTableChange(url ? live : null, reload)
+  useTableChange(url ? live : null, () => {
+    fromLive.current = true
+    reload()
+  })
 
   return { ...state, reload }
 }

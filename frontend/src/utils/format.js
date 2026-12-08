@@ -3,7 +3,20 @@
  * 85000 → '85,000₮'; duration(725) → '12 мин 05 сек' (хурлын бичлэг)
  * monthLabel('2026-11-01') → '2026 оны 11-р сар'; million(7200000) → '7.2' (Тайлан, Шилэн данс)
  * expenseNames - зарлагын ангиллын нэр (DB-ийн expenses.category)
+ * positionNames - ажилтны албан тушаалын нэр (DB-ийн admins.position)
+ * dateTime('2026-12-08 09:48:00') → '08/12, 09:48'
  */
+
+export const positionNames = {
+  chairman: 'Дарга',
+  accountant: 'Нягтлан',
+  technician: 'Засварчин',
+  staff: 'Ажилтан',
+}
+
+export function dateTime(value) {
+  return new Date(value).toLocaleString('en-GB', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+}
 
 export const expenseNames = {
   salary: 'Ажилчдын цалин',

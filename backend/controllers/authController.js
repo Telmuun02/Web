@@ -8,7 +8,8 @@
  *   POST /api/auth/logout
  * me - одоо нэвтэрсэн хэрэглэгчийн мэдээлэл, role-той
  *   GET /api/auth/me
- * startSession(res, id, role) - JWT үүсгэж cookie-д тавина, token буцаана (verifyController ч хэрэглэнэ)
+ * startSession(res, id, role, level) - JWT үүсгэж cookie-д тавина, token буцаана (verifyController ч хэрэглэнэ).
+ *   level — ажилтны түвшин ('admin' | 'super'), оршин суугчид байхгүй
  * (Бүртгүүлэх, нууц үг сэргээх — controllers/verifyController.js, утсаар SMS баталгаажуулна)
  */
 
@@ -18,8 +19,8 @@ var { Users, Admins } = require('../db/models');
 var log = require('../lib/logger').child({ module: 'auth' });
 var { normalizePhone } = require('../lib/verify');
 
-function startSession(res, id, role) {
-    var token = jwt.sign({ id: id, role: role },
+function startSession(res, id, role, level) {
+    var token = jwt.sign({ id: id, role: role, level: level },
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
@@ -59,7 +60,7 @@ async function login(req, res, next) {
         var ok = user && user.password_hash && (await bcrypt.compare(password, user.password_hash));
 
         if(!ok) {
-            log.warn({ login: login, as: as, ip: req.ip }, 'Нэвтрэлт амжилтгүй');
+            log.warn({ id: user && user.id, login: login, as: as, ip: req.ip }, 'Нэвтрэлт амжилтгүй');
             return res.status(401).json({ error: 'login эсвэл password буруу байна' });
         }
 
@@ -72,7 +73,7 @@ async function login(req, res, next) {
             return res.status(403).json({ error: 'Бүртгэл тань үүссэн. СӨХ таныг тоотод тань холбосны дараа нэвтэрнэ' });
         }
 
-        var token = startSession(res, user.id, as);
+        var token = startSession(res, user.id, as, user.level);
 
         log.info({ id: user.id, as: as, ip: req.ip }, 'Нэвтэрлээ');
         res.json({ token });

@@ -1,6 +1,6 @@
 /**
- * RoleTabs({ role, pages }) — доод талын tab-ууд + хамгаалалт (вэбийн RequireRole шиг)
- * Нэвтрээгүй бол /login, өөр role-той бол / (тэндээс өөрийнх нь нүүр рүү) шилжүүлнэ.
+ * RoleTabs({ role, level, pages }) — доод талын tab-ууд + хамгаалалт (вэбийн RequireRole шиг)
+ * Нэвтрээгүй бол /login, өөр role (эсвэл level өгсөн бол өөр level — admin | super) -той бол / (тэндээс өөрийнх нь нүүр рүү) шилжүүлнэ.
  * pages: [{ name, title, icon? }] — name нь тухайн хавтас дахь файлын зам (жишээ нь 'meeting/recordings/[id]').
  *   icon (MaterialIcons) байвал доод tab-д гарна, байхгүй бол нуугдана — тэр хуудас руу router.push/Link-ээр орно.
  *   header: false — navigator-ийн толгойг нууна (хуудас өөрийн Header-тэй). Нуугдмал хуудасны толгойд буцах товч
@@ -16,13 +16,13 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useAuth } from '../lib/auth'
 import { fonts, useTheme } from '../lib/theme'
 
-export default function RoleTabs({ role, pages }) {
+export default function RoleTabs({ role, level, pages }) {
   const { user } = useAuth()
   const c = useTheme()
   const { bottom } = useSafeAreaInsets()
   if (user === undefined) return null
   if (!user) return <Redirect href="/login" />
-  if (user.role !== role) return <Redirect href="/" />
+  if (user.role !== role || (level && (user.level || 'admin') !== level)) return <Redirect href="/" />
 
   return (
     <Tabs

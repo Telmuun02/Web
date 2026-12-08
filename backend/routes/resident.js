@@ -11,6 +11,7 @@ var roomController = require('../controllers/user/roomController');
 var notificationsController = require('../controllers/user/notificationsController');
 var transparencyController = require('../controllers/user/transparencyController');
 var recordingsController = require('../controllers/admin/recordingsController');
+var camerasController = require('../controllers/user/camerasController');
 
 /**
  * resident хуудастай холбоотой api ууд ба доор байдлаар харагдана.
@@ -39,6 +40,9 @@ router.get('/meeting', meetingController.show);
 router.get('/recordings', recordingsController.index);
 router.get('/recordings/:id(\\d+)', recordingsController.show);
 router.get('/recordings/:id(\\d+)/file', recordingsController.file);
+
+router.get('/cameras', camerasController.index);
+router.get('/cameras/:id/video', camerasController.video);
 
 router.get('/room', roomController.show);
 router.get('/room/album', roomController.album);

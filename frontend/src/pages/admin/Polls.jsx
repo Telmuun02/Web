@@ -1,8 +1,8 @@
 /**
  * Санал хураалт — /admin/polls
- * Шинэ санал хураалт үүсгэх (зөвхөн admin), идэвхтэй ба өмнөх санал хураалтууд: ирц, «Тийм» %, хүчинтэй эсэх. Санал хураалт бүх байрных эсвэл нэг орцных (Хэнд).
+ * Шинэ санал хураалт үүсгэх (зөвхөн admin), идэвхтэй (зэрэг хэд хэдэн байж болно — ActivePoll карт тус бүрд) ба өмнөх санал хураалтууд: ирц, «Тийм» %, хүчинтэй эсэх. Санал хураалт бүх байрных эсвэл нэг орцных (Хэнд).
  * Хариултуудыг admin өөрөө бичнэ (2–10). Ирц босгод хүрээгүй бол хүчингүй, хүрсэн бол олонхи эхний хариултыг («Тийм») сонгосон эсэхээр шийднэ.
- * GET/POST /api/admin/polls, GET /api/admin/units ("Хэнд"-ийн орцууд), useLive('polls')
+ * GET/POST /api/admin/polls, GET /api/admin/polls/:id (идэвхтэй бүрийн дүн), GET /api/admin/units ("Хэнд"-ийн орцууд), useLive('polls')
  */
 
 import { useState } from 'react'
@@ -53,6 +53,68 @@ function decision(p) {
   return p.yes > 50 ? { label: 'Батлагдсан', tone: 'green' } : { label: 'Татгалзсан', tone: 'red' }
 }
 
+function ActivePoll({ item, isAdmin, onToast }) {
+  const { data: poll } = useApi(`/admin/polls/${item.id}`, null, { fallback: null, live: ['polls', 'poll_votes'] })
+  if (!poll) return null
+  const threshold = poll.threshold_percent
+  const voted = poll.voted_units
+  const units = poll.total_units
+  const turnout = percent(voted, units)
+  const need = Math.ceil((units * threshold) / 100) - voted
+  const notVoted = units - voted
+  const titleId = `poll-title-${poll.id}`
+
+  return (
+    <Card aria-labelledby={titleId}>
+      <div className="polls-head">
+        <div className="polls-title">
+          <Badge tone="orange">Идэвхтэй · {dateLabel(poll.ends_at, true)} цагт хаагдана</Badge>
+          <h2 id={titleId}>{poll.title}{item.entrance_number && ` · ${item.entrance_number}-р орц`}</h2>
+          {poll.description && <span className="polls-info">{poll.description}</span>}
+        </div>
+        {isAdmin && (
+          <div className="polls-actions">
+            <Button>Хугацаа сунгах</Button>
+            <Button variant="dark" onClick={() => onToast(`${notVoted} тоотод апп ба SMS сануулга явлаа`)}>
+              Өгөөгүй {notVoted} тоотод сануулах
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className="polls-body">
+        <div className="polls-turnout">
+          <div className="polls-turnout-head">
+            <span className="polls-subtitle">Ирц</span>
+            <span className="polls-turnout-value">{turnout}%</span>
+          </div>
+          <ProgressBar value={turnout} size={16} marker={threshold} label={`Ирц ${turnout}%, босго ${threshold}%`} />
+          <span className="polls-need">
+            {units} тоотоос {voted} нь өгсөн ·{' '}
+            {need > 0 ? <>босго хүртэл <strong>{need} тоот</strong> дутуу</> : 'босго хангагдсан'}
+          </span>
+        </div>
+
+        <div className="polls-results">
+          <span className="polls-subtitle">Одоогийн дүн</span>
+          {poll.options.map((o, i) => (
+            <div key={o.id} className="polls-result">
+              <div className="polls-result-head">
+                <span>{o.label}</span>
+                <span className="polls-count"><strong>{o.votes}</strong> · {percent(o.votes, voted)}%</span>
+              </div>
+              <ProgressBar value={percent(o.votes, voted)} color={optionColors[i] ?? '#6a62b8'} size={12} />
+            </div>
+          ))}
+          <span className="polls-note">
+            Санал нууц: ажилтан хэн юу гэж өгснийг харахгүй, зөвхөн хэн өгснийг харна.
+          </span>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
 export default function Polls() {
   const live = useLive('polls')
   const { user } = useOutletContext()
@@ -64,17 +126,8 @@ export default function Polls() {
   const { data: list, reload } = useApi('/admin/polls', null, { fallback: [], live: ['polls', 'poll_votes'] })
   const { data: unitList } = useApi('/admin/units', null, { fallback: [], live: ['units'] })
   const entranceNumbers = [...new Set(unitList.map((u) => u.entrance))].sort((a, b) => a - b)
-  const activeItem = list.find((p) => p.status === 'active')
-
-  const { data: active } = useApi(activeItem ? `/admin/polls/${activeItem.id}` : null, null, { fallback: null, live: ['polls', 'poll_votes'] })
-  const poll = active?.id === activeItem?.id ? active : null
-
-  const threshold = poll?.threshold_percent ?? defaultThreshold
-  const voted = poll?.voted_units ?? 0
-  const units = poll?.total_units ?? 0
-  const turnout = percent(voted, units)
-  const need = Math.ceil((units * threshold) / 100) - voted
-  const notVoted = units - voted
+  const activeItems = list.filter((p) => p.status === 'active')
+  const threshold = activeItems[0]?.threshold_percent ?? defaultThreshold
 
   const past = list
     .filter((p) => p.status === 'ended')
@@ -194,55 +247,8 @@ export default function Polls() {
 
       <Toast>{toast}</Toast>
 
-      {poll ? (
-        <Card aria-labelledby="poll-title">
-          <div className="polls-head">
-            <div className="polls-title">
-              <Badge tone="orange">Идэвхтэй · {dateLabel(poll.ends_at, true)} цагт хаагдана</Badge>
-              <h2 id="poll-title">{poll.title}{activeItem.entrance_number && ` · ${activeItem.entrance_number}-р орц`}</h2>
-              {poll.description && <span className="polls-info">{poll.description}</span>}
-            </div>
-            {isAdmin && (
-              <div className="polls-actions">
-
-                <Button>Хугацаа сунгах</Button>
-                <Button variant="dark" onClick={() => setToast(`${notVoted} тоотод апп ба SMS сануулга явлаа`)}>
-                  Өгөөгүй {notVoted} тоотод сануулах
-                </Button>
-              </div>
-            )}
-          </div>
-
-          <div className="polls-body">
-            <div className="polls-turnout">
-              <div className="polls-turnout-head">
-                <span className="polls-subtitle">Ирц</span>
-                <span className="polls-turnout-value">{turnout}%</span>
-              </div>
-              <ProgressBar value={turnout} size={16} marker={threshold} label={`Ирц ${turnout}%, босго ${threshold}%`} />
-              <span className="polls-need">
-                {units} тоотоос {voted} нь өгсөн ·{' '}
-                {need > 0 ? <>босго хүртэл <strong>{need} тоот</strong> дутуу</> : 'босго хангагдсан'}
-              </span>
-            </div>
-
-            <div className="polls-results">
-              <span className="polls-subtitle">Одоогийн дүн</span>
-              {poll.options.map((o, i) => (
-                <div key={o.id} className="polls-result">
-                  <div className="polls-result-head">
-                    <span>{o.label}</span>
-                    <span className="polls-count"><strong>{o.votes}</strong> · {percent(o.votes, voted)}%</span>
-                  </div>
-                  <ProgressBar value={percent(o.votes, voted)} color={optionColors[i] ?? '#6a62b8'} size={12} />
-                </div>
-              ))}
-              <span className="polls-note">
-                Санал нууц: ажилтан хэн юу гэж өгснийг харахгүй, зөвхөн хэн өгснийг харна.
-              </span>
-            </div>
-          </div>
-        </Card>
+      {activeItems.length ? (
+        activeItems.map((p) => <ActivePoll key={p.id} item={p} isAdmin={isAdmin} onToast={setToast} />)
       ) : (
         <Card>
           <p className="polls-info">Идэвхтэй санал хураалт алга{isAdmin && ' · «Шинэ санал хураалт» товчоор эхлүүлнэ үү'}</p>

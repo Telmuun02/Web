@@ -2,7 +2,8 @@
  * Бүх замууд (routes) ба нэвтэрсэн хэрэглэгч.
  * Эхлэхэд GET /api/auth/me — нэвтэрсэн эсэхийг шалгана.
  * Нэвтрээгүй: / (Landing), /login, /forgot-password, /register.
- * Ажилтан: /admin/... (Layout + RequireRole role="admin").
+ * Ажилтан: /admin/... (Layout + RequireRole role="admin" level="admin") — супер админ орохгүй.
+ * Супер админ: /super/... (ажилтны Layout + RequireRole role="admin" level="super"), цэс нь Navbar-ын superItems.
  * Оршин суугч: /... (ResidentLayout + RequireRole).
  * admin болон resident хуудсууд тус тусдаа өөр хуудас, layout-тай.
  * logout() - POST /api/auth/logout, хэрэглэгчийг цэвэрлэнэ
@@ -27,6 +28,12 @@ import Settings from './pages/admin/Settings'
 import AdminChat from './pages/admin/Chat'
 import AdminMeeting from './pages/admin/Meeting'
 import AdminRecording from './pages/admin/Recording'
+
+import SuperDashboard from './pages/super/Dashboard'
+import SuperAdmins from './pages/super/Admins'
+import SuperAudit from './pages/super/Audit'
+import SuperLogs from './pages/super/Logs'
+import SuperProfile from './pages/super/Profile'
 
 import ResidentLayout from './components/resident/ResidentLayout'
 import Home from './pages/resident/Home'
@@ -84,7 +91,7 @@ function App() {
       <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={setUser} />} />
       <Route path="/login" element={<Navigate to={homePath(user)} replace />} />
 
-      <Route path="admin" element={<RequireRole user={user} role="admin" />}>
+      <Route path="admin" element={<RequireRole user={user} role="admin" level="admin" />}>
         <Route element={<Layout user={user} onLogout={logout} onUserChange={setUser} />}>
           <Route index element={<Dashboard />} />
           <Route path="invoices" element={<Invoices />} />
@@ -99,6 +106,16 @@ function App() {
           <Route path="settings" element={<Settings />} />
           <Route path="profile" element={<Profile />} />
           <Route path="chat" element={<AdminChat />} />
+        </Route>
+      </Route>
+
+      <Route path="super" element={<RequireRole user={user} role="admin" level="super" />}>
+        <Route element={<Layout user={user} onLogout={logout} onUserChange={setUser} />}>
+          <Route index element={<SuperDashboard />} />
+          <Route path="staff" element={<SuperAdmins />} />
+          <Route path="audit" element={<SuperAudit />} />
+          <Route path="logs" element={<SuperLogs />} />
+          <Route path="profile" element={<SuperProfile />} />
         </Route>
       </Route>
 

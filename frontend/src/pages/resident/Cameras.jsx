@@ -1,7 +1,11 @@
 /**
  * Камер — /cameras
  * Нийтийн талбайн камерууд: том дэлгэц (бүтэн дэлгэцээр харж болно), доор нь жагсаалт.
- * Backend-тэй түр холбоогүй — бүх өгөгдөл samples/resident/cameras.js-ээс
+ * Одоохондоо R2 дахь урьдчилан бичсэн mp4-ийг "шууд" мэт тоглуулна: бүх үзэгч EPOCH-оос тооцсон ижил агшинг харна
+ * (currentTime = (now - epoch) % duration). Видео татагдахгүй бол "Дохио алга".
+ * GET /api/resident/cameras, видео: /api/resident/cameras/:id/video
+ *
+ * sync(video, epoch) - видеог одоогийн агшинд аваачна
  */
 
 import { useRef, useState } from 'react'
@@ -9,17 +13,24 @@ import FullscreenOutlined from '@mui/icons-material/FullscreenOutlined'
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined'
 import Button from '../../components/UI/Button'
 import PageHeader from '../../components/UI/PageHeader'
+import useApi from '../../hooks/useApi'
 import useNow from '../../hooks/useNow'
-
-import { sampleCameraList } from '../../samples/resident/cameras'
 import './styles/Cameras.css'
 
+function sync(video, epoch) {
+  if (video.duration) video.currentTime = (Date.now() / 1000 - epoch) % video.duration
+}
+
 export default function Cameras() {
-  const [selectedId, setSelectedId] = useState(sampleCameraList[0].id)
+  const { data } = useApi('/resident/cameras', null, { fallback: { epoch: 0, cameras: [] } })
+  const [selectedId, setSelectedId] = useState(null)
+  const [failed, setFailed] = useState({})
   const now = useNow()
   const viewRef = useRef(null)
 
-  const cam = sampleCameraList.find((c) => c.id === selectedId)
+  const list = data.cameras
+  const cam = list.find((c) => c.id === selectedId) || list[0]
+  const src = (c) => `/api/resident/cameras/${c.id}/video`
 
   function fullscreen() {
     viewRef.current?.requestFullscreen?.()
@@ -27,62 +38,60 @@ export default function Cameras() {
 
   return (
     <div className="res-cameras">
-      <PageHeader sub={`Нийтийн талбай · ${sampleCameraList.length} камер`} title="Камер" />
+      <PageHeader sub={`Нийтийн талбай · ${list.length} камер`} title="Камер" />
 
-      <div className="cm-columns">
-        <section className="cm-main" aria-label="Сонгосон камер">
+      {cam && (
+        <div className="cm-columns">
+          <section className="cm-main" aria-label="Сонгосон камер">
+            <div key={cam.id} ref={viewRef} className="cm-view">
+              {failed[cam.id] ? (
+                <span className="cm-off">Дохио алга</span>
+              ) : (
+                <video
+                  src={src(cam)}
+                  aria-label={`${cam.name} камерын шууд дүрс`}
+                  muted
+                  autoPlay
+                  loop
+                  playsInline
+                  onLoadedMetadata={(e) => sync(e.currentTarget, data.epoch)}
+                  onError={() => setFailed((f) => ({ ...f, [cam.id]: true }))}
+                />
+              )}
+              <span className="cm-live"><span className="cm-dot" />ШУУД</span>
+              <span className="cm-clock">{new Date(now).toLocaleTimeString('en-GB')}</span>
+              <span className="cm-name">{cam.name}</span>
+            </div>
 
-          <div key={cam.id} ref={viewRef} className="cm-view" role="img" aria-label={`${cam.name} камерын шууд дүрс`}>
-            <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
-              <rect width="640" height="360" fill={cam.bg} />
-              <rect x="0" y="250" width="640" height="110" fill={cam.ground} />
-              <rect x={Math.round(cam.p * 640)} y="170" width="150" height="90" rx="14" fill={cam.obj} />
-              <rect x={Math.round(cam.q * 640)} y="130" width="110" height="130" rx="8" fill="#4c4870" />
-              <rect x={Math.round(cam.q * 640) + 53} y="130" width="4" height="130" fill={cam.bg} />
-              <circle cx="540" cy="70" r="30" fill="#ffc24b" opacity="0.25" />
-              <circle cx="540" cy="70" r="12" fill="#ffe7b0" />
-              <path d="M0 360 L180 250 M640 360 L460 250" stroke="#4a4e6a" strokeWidth="3" />
-            </svg>
-            <span className="cm-scan" aria-hidden="true" />
-            <span className="cm-live"><span className="cm-dot" />ШУУД</span>
-            <span className="cm-clock">{new Date(now).toLocaleTimeString('en-GB')}</span>
-            <span className="cm-name">{cam.name}</span>
-          </div>
+            <div className="cm-actions">
+              <Button variant="dark" onClick={fullscreen}>
+                <FullscreenOutlined sx={{ fontSize: 18 }} /> Бүтэн дэлгэцээр
+              </Button>
 
-          <div className="cm-actions">
-            <Button variant="dark" onClick={fullscreen}>
-              <FullscreenOutlined sx={{ fontSize: 18 }} /> Бүтэн дэлгэцээр
-            </Button>
+              <Button>
+                <HistoryOutlined sx={{ fontSize: 18 }} /> Өмнөх бичлэг
+              </Button>
+            </div>
+            <span className="cm-note">Зөвхөн нийтийн талбайн камер харагдана. Бичлэг 7 хоног хадгалагдаж, хэн үзсэн нь бүртгэгдэнэ.</span>
+          </section>
 
-            <Button>
-              <HistoryOutlined sx={{ fontSize: 18 }} /> Өмнөх бичлэг
-            </Button>
-          </div>
-          <span className="cm-note">Зөвхөн нийтийн талбайн камер харагдана. Бичлэг 7 хоног хадгалагдаж, хэн үзсэн нь бүртгэгдэнэ.</span>
-        </section>
-
-        <section className="cm-list" aria-label="Камерын жагсаалт">
-          {sampleCameraList.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={c.id === selectedId}
-              className={c.id === selectedId ? 'cm-item on' : 'cm-item'}
-              style={{ background: c.bg }}
-              onClick={() => setSelectedId(c.id)}
-            >
-              <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 240 112" preserveAspectRatio="xMidYMid slice">
-                <rect width="240" height="112" fill={c.bg} />
-                <rect x="0" y="78" width="240" height="34" fill={c.ground} />
-                <rect x={Math.round(c.p * 240)} y="50" width="56" height="34" rx="6" fill={c.obj} />
-                <rect x={Math.round(c.q * 240)} y="36" width="40" height="48" rx="4" fill="#4c4870" />
-              </svg>
-              <span className="cm-item-live"><span className="cm-dot small" />ШУУД</span>
-              <span className="cm-item-name">{c.name}</span>
-            </button>
-          ))}
-        </section>
-      </div>
+          <section className="cm-list" aria-label="Камерын жагсаалт">
+            {list.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={c.id === cam.id}
+                className={c.id === cam.id ? 'cm-item on' : 'cm-item'}
+                onClick={() => setSelectedId(c.id)}
+              >
+                <video src={`${src(c)}#t=2`} muted preload="metadata" aria-hidden="true" />
+                <span className="cm-item-live"><span className="cm-dot small" />ШУУД</span>
+                <span className="cm-item-name">{c.name}</span>
+              </button>
+            ))}
+          </section>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,0 +1,17 @@
+/**
+ * LiveFlash — realtime-оор өөрчлөгдсөн хэсэг: шар хүрээ + шар туяа, аажмаар унтарна.
+ * inset сүүдэр нь элементийн өөрийн дэвсгэрийг солихгүй (картын цагаан нь анивчихгүй)
+ */
+
+.live-flash {
+  animation: live-flash 1.6s ease-out;
+}
+
+@keyframes live-flash {
+  0%, 25% { box-shadow: 0 0 0 3px var(--yellow), inset 0 0 0 100vmax var(--tint-yellow); }
+  100% { box-shadow: 0 0 0 3px transparent, inset 0 0 0 100vmax transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-flash { animation-duration: 0.01s; }
+}

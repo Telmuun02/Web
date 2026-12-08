@@ -5,26 +5,31 @@
  * icon — MUI-ийн дүрсний компонент
  *
  * ene hesegt nav bar aa uusgeh ba <nav> ashiglah ni isActive ashiglahad amar bolgono
+ * /super/... хуудсууд дээр супер админы цэс (superItems) гарна.
+ * Супер админ /admin хуудсанд орохгүй тул /super дээр профайл нь /super/profile руу, мэдэгдлийн хонх (/api/admin/notifications) гарахгүй
  * Профайлын доор "Мэдэгдэл" — NotificationBell (GET /api/admin/notifications), жагсаалт sidebar-ийн хажууд нээгдэнэ
  */
 
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import Brand from '../App/Brand'
 import NotificationBell from '../Notifications/NotificationBell'
 import ThemeToggle from '../../theme/ThemeToggle'
 import './Navbar.css'
 
+import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined'
 import BarChartOutlined from '@mui/icons-material/BarChartOutlined'
 import BuildOutlined from '@mui/icons-material/BuildOutlined'
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
 import ForumOutlined from '@mui/icons-material/ForumOutlined'
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined'
+import HistoryOutlined from '@mui/icons-material/HistoryOutlined'
 import HowToVoteOutlined from '@mui/icons-material/HowToVoteOutlined'
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined'
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined'
 import PeopleOutlined from '@mui/icons-material/PeopleOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
+import TerminalOutlined from '@mui/icons-material/TerminalOutlined'
 import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
 
 const menuItems = [
@@ -40,12 +45,20 @@ const menuItems = [
   { path: '/admin/settings',      label: 'Тохиргоо',            roles: ['admin'],         icon: SettingsOutlined },
 ]
 
+const superItems = [
+  { path: '/super',       label: 'Хяналтын самбар',  icon: DashboardOutlined },
+  { path: '/super/staff', label: 'Админууд ба эрх',  icon: AdminPanelSettingsOutlined },
+  { path: '/super/audit', label: 'Үйлдлийн бүртгэл', icon: HistoryOutlined },
+  { path: '/super/logs',  label: 'Лог',              icon: TerminalOutlined },
+]
+
 const iconSx = { fontSize: 18 }
 
 const notifyLive = ['requests', 'payments', 'users', 'announcement_comments']
 
 export default function Navbar({ user, onLogout }) {
-  const visibleItems = menuItems.filter((item) =>
+  const onSuper = useLocation().pathname.startsWith('/super')
+  const visibleItems = onSuper ? superItems : menuItems.filter((item) =>
     item.roles.includes(user?.role)
   )
 
@@ -54,17 +67,17 @@ export default function Navbar({ user, onLogout }) {
       <Brand />
 
       {user && (
-        <NavLink to="/admin/profile" className="sidebar-profile" title={user.name}>
+        <NavLink to={onSuper ? '/super/profile' : '/admin/profile'} className="sidebar-profile" title={user.name}>
 
           <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
           <span className="sidebar-profile-text">
             <span className="sidebar-profile-name">{user.name}</span>
-            <span className="sidebar-profile-role">{user.role === 'admin' ? 'Админ' : 'Оршин суугч'}</span>
+            <span className="sidebar-profile-role">{onSuper ? 'Супер админ' : user.role === 'admin' ? 'Админ' : 'Оршин суугч'}</span>
           </span>
         </NavLink>
       )}
 
-      {user && (
+      {user && !onSuper && (
         <NotificationBell url="/admin/notifications" live={notifyLive} className="sidebar-link sidebar-bell" countClassName="sidebar-badge" side>
           <NotificationsNoneOutlined sx={iconSx} />
           <span className="sidebar-label">Мэдэгдэл</span>
@@ -72,7 +85,7 @@ export default function Navbar({ user, onLogout }) {
       )}
 
       {visibleItems.map((item) => (
-        <NavLink key={item.path} to={item.path} end={item.path === '/admin'} className="sidebar-link" title={item.label}>
+        <NavLink key={item.path} to={item.path} end={item.path === '/admin' || item.path === '/super'} className="sidebar-link" title={item.label}>
           <item.icon sx={iconSx} />
           <span className="sidebar-label">{item.label}</span>
         </NavLink>

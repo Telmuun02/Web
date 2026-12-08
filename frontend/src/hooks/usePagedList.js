@@ -6,12 +6,13 @@
  * url — null бол татахгүй, params өөрчлөгдөхөд эхний хуудаснаас дахин эхэлнэ
  * toRow — серверийн мөрийг дэлгэцийн мөр болгох функц
  * delay — мс: хайлтын үсэг бүрд хүсэлт явуулахгүйн тулд
- * live — хүснэгтийн нэрс: тэдгээр нь DB-д өөрчлөгдөхөд (WebSocket) эхний хуудсыг дахин татна
+ * live — хүснэгтийн нэрс: тэдгээр нь DB-д өөрчлөгдөхөд (WebSocket) эхний хуудсыг дахин татна; өөрчлөгдсөн мөрийг LiveFlash гэрэлтүүлнэ
  */
 
 import { useEffect, useRef, useState } from 'react'
 import api from '../api/client'
 import { useTableChange } from './useRealtime'
+import { armFlash } from '../utils/liveFlash'
 
 export default function usePagedList(url, params, toRow, { delay = 0, live } = {}) {
   const [list, setList] = useState({ rows: [], loading: Boolean(url), error: '', next: null })
@@ -19,13 +20,14 @@ export default function usePagedList(url, params, toRow, { delay = 0, live } = {
   const requestId = useRef(0)
   const key = JSON.stringify(params ?? {})
 
-  function load(offset) {
+  function load(offset, fromLive) {
     const id = ++requestId.current
     setList((l) => ({ ...l, loading: true }))
 
     api.get(url, { params: { ...params, offset } })
       .then((data) => {
         if (id !== requestId.current) return
+        if (fromLive) armFlash()
         const page = data.rows.map(toRow)
         setList((l) => ({
           rows: offset === 0 ? page : [...l.rows, ...page],
@@ -57,7 +59,7 @@ export default function usePagedList(url, params, toRow, { delay = 0, live } = {
     return () => observer.disconnect()
   }, [list.next, list.loading]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useTableChange(url ? live : null, () => load(0))
+  useTableChange(url ? live : null, () => load(0, true))
 
   const setRows = (update) => setList((l) => ({ ...l, rows: update(l.rows) }))
 

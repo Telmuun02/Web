@@ -18,12 +18,14 @@ var bankController = require('../controllers/admin/bankController');
 
 /**
  * admin хуудастай холбоотой api ууд ба доор байдлаар харагдана.
+ * Зөвхөн энгийн ажилтан (level = 'admin'), супер админ орохгүй (routes/api.js: requireRole('admin', 'admin'))
  */
 
 var router = express.Router();
 
 router.get('/dashboard', dashboardController.show);
 router.get('/dashboard/debtors', dashboardController.topDebtors); 
+router.patch('/alerts/:id(\\d+)', dashboardController.resolveAlert);
 
 router.get('/invoices', invoicesController.index);
 router.get('/invoices/counts', invoicesController.counts);

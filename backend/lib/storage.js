@@ -6,6 +6,7 @@
  * use(bucket) - R2 binding тохируулна (зөвхөн worker.js)
  * put(key, data, type) - файл хадгална (data: Buffer, ArrayBuffer эсвэл stream)
  * get(key, range) - { body, type, size } эсвэл null; range — { offset, length } (видео гүйлгэхэд хэсгийг нь)
+ * size(key) - файлын хэмжээ (байт), байхгүй бол null
  * remove(key) - файл устгана
  * begin(key, type) - хэсэгчлэн илгээх файл эхлүүлнэ → uploadId
  * part(key, uploadId, n, data) - n дэх хэсэг, дурын дарааллаар (сүүлчийнхээс бусад нь ≥ 5MB) → { partNumber, etag }
@@ -27,6 +28,11 @@ async function get(key, range) {
   return obj && { body: obj.body, type: obj.httpMetadata.contentType, size: obj.size };
 }
 
+async function size(key) {
+  var obj = await bucket.head(key);
+  return obj ? obj.size : null;
+}
+
 async function remove(key) {
   return bucket.delete(key);
 }
@@ -44,4 +50,4 @@ async function finish(key, uploadId, parts) {
   return bucket.resumeMultipartUpload(key, uploadId).complete(sorted);
 }
 
-module.exports = { use, put, get, remove, begin, part, finish };
+module.exports = { use, put, get, size, remove, begin, part, finish };

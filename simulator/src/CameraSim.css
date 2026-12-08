@@ -1,0 +1,27 @@
+/**
+ * Камерын симулятор — тоглуулагч, камер сонгох, үзэгдлийн жагсаалт. Өнгө Simulator.css-ийн token-оос
+ */
+
+.cam-left { flex: 3 1 620px; }
+.mono { font-family: ui-monospace, monospace; }
+.sim-btn.dark { background: var(--navy); }
+
+.cam-player video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cam-player { position: relative; background: var(--navy-deep); border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 9; }
+.cam-badges { position: absolute; left: 16px; top: 14px; display: flex; gap: 8px; align-items: center; }
+.cam-live { display: flex; align-items: center; gap: 6px; background: var(--red); color: var(--white); font-size: 12px; font-weight: 800; border-radius: 6px; padding: 4px 8px; }
+.cam-live .sim-dot { background: var(--white); width: 7px; height: 7px; }
+.cam-chip { background: var(--overlay); color: var(--white); font-size: 13px; font-weight: 600; border-radius: 6px; padding: 4px 8px; }
+.cam-reveal { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, var(--overlay-deep)); padding: 34px 16px 14px; display: flex; flex-direction: column; gap: 8px; color: var(--white); }
+.cam-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; font-family: ui-monospace, monospace; color: var(--yellow-soft); }
+.cam-progress { position: relative; height: 8px; border-radius: 4px; background: var(--overlay-light); }
+.cam-progress > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--yellow); border-radius: 4px; }
+.cam-progress i { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: var(--red); }
+
+.cam-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.cam-error { margin: 0; color: var(--on-red); font-size: 13px; font-weight: 600; }
+.cam-script { display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px; gap: 12px; align-items: center; min-height: 44px; border-top: 1px solid var(--line-soft); font-size: 13px; }
+.cam-state { justify-self: end; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 9px; background: var(--gray-soft); color: var(--muted-text); }
+.cam-state.now { background: var(--yellow); color: var(--navy); }
+.cam-state.done { background: var(--green-soft); color: var(--on-green); }
+

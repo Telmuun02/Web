@@ -1,6 +1,6 @@
 /**
  * Realtime — сервертэй нэг л WebSocket холболт, бүх хуудас хуваалцана.
- *   const off = subscribe((msg) => { ... })   // msg: { type: 'change', tables: ['requests', ...] }
+ *   const off = subscribe((msg) => { ... })   // msg: { type: 'change', tables: ['requests', ...], inserted: ['payments'] }
  *   off()                                     // хуудаснаас гарахад
  * Холбогдох бүрт listener-үүд { type: 'connected', reconnect } авна.
  * reconnect: true — тасарч байгаад дахин холбогдсон, энэ хооронд алдагдсан өөрчлөлтийг нөхөж дахин татна.

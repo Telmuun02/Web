@@ -4,10 +4,12 @@
  *
  * send - мессеж илгээж ботын хариу авна (services/chatService)
  *   POST /api/resident/chat - { text } → { reply }
+ *   Асуулт, хариулт, дуудсан функцүүдийг chat_logs-д хадгална (ChatLogs)
  *
  * residentContext(me) - (дотоод) ботод өгөх оршин суугчийн үндсэн мэдээлэл
  */
 
+var { ChatLogs } = require('../../db/models');
 var { currentResident, noUnit } = require('./helpers');
 var chatService = require('../../services/chatService');
 var time = require('../../lib/time');
@@ -41,8 +43,11 @@ async function send(req, res, next) {
       return res.status(503).json({ error: 'Туслах түр ажиллахгүй байна. Дараа дахин оролдоно уу' });
     }
 
+    await ChatLogs.add('resident', me.user.id, text, reply.text, reply.tools).catch(function (err) {
+      log.error({ id: me.user.id, err: err }, 'Чатын түүх хадгалж чадсангүй');
+    });
     log.debug({ id: me.user.id, unit: me.unit.code, length: text.length }, 'Чатбот');
-    res.json({ reply: reply });
+    res.json({ reply: reply.text });
   } catch (err) {
     next(err);
   }

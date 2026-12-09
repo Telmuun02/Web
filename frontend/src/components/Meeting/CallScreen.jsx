@@ -3,7 +3,7 @@
  * Дээр: гарчиг, "● Шууд · mm:ss" (бичиж байвал "Бичиж байна"), хэлэлцэх асуудлын шар мөр (оршин суугч — GET /api/resident/meeting),
  *   оролцогчийн тоо. Зүүн: хөтлөгчийн том дүрс (16:9, камергүй бол нэрийн үсэг), доор нь оролцогчид хэсгээр (өөрөө — шар хүрээтэй, 7-оос олон бол "+N").
  * Баруун цагаан самбар — табууд: Чат (MeetingChat), Оролцогчид, Асуудал (байвал). Доор том товчнууд: Мик (MicLevel), Камер ба Бичлэг
- *   (зөвхөн хөтлөгч — useMeetingRecorder), Дуу (бусдын дууг хаах), Гарах / Дуусгах (хөтлөгчид баталгаажуулах цонх).
+ *   (зөвхөн хөтлөгч — useMeetingRecorder), Чанар (зөвхөн оршин суугч — Авто → 360p → 180p, call.setQuality), Дуу (бусдын дууг хаах), Гарах / Дуусгах (хөтлөгчид баталгаажуулах цонх).
  * Props: title, media (useLocalMedia), call (useCall), host (би хөтлөгч эсэх), onLeave
  *
  * Avatar({ name, big }) - нэрийн эхний үсэгтэй дугуй, өнгө нь нэрээс (шар, ногоон, улаан, ягаан — дизайн шиг ялгаатай)
@@ -22,6 +22,7 @@ import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
 import VideocamOffOutlined from '@mui/icons-material/VideocamOffOutlined'
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord'
 import GroupOutlined from '@mui/icons-material/GroupOutlined'
+import HighQualityOutlined from '@mui/icons-material/HighQualityOutlined'
 import useApi from '../../hooks/useApi'
 import useMeetingRecorder from '../../hooks/useMeetingRecorder'
 import LocalVideo from './LocalVideo'
@@ -31,6 +32,8 @@ import MeetingChat from './MeetingChat'
 import './Meeting.css'
 
 const TILES = 7
+const QUALITY = { f: 'Авто', h: '360p', q: '180p' }
+const NEXT = { f: 'h', h: 'q', q: 'f' }
 
 function Avatar({ name, big }) {
   const text = (name || '?').trim()
@@ -175,6 +178,9 @@ export default function CallScreen({ title, media, call, host, onLeave }) {
             on={rec.recording}
             onClick={rec.recording ? rec.stop : rec.start}
           />
+        )}
+        {!host && (
+          <Tool icon={<HighQualityOutlined />} label={`Чанар · ${QUALITY[call.quality]}`} on={call.quality === 'f'} onClick={() => call.setQuality(NEXT[call.quality])} />
         )}
         <Tool icon={muted ? <VolumeOffOutlined /> : <VolumeUpOutlined />} label={muted ? 'Дуу хаалттай' : 'Дуу нээлттэй'} on={!muted} onClick={() => setMuted(!muted)} />
         <Tool icon={<CallEndOutlined />} label={host ? 'Хурал дуусгах' : 'Хурлаас гарах'} danger onClick={host ? () => setConfirm(true) : leave} />

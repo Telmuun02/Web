@@ -15,6 +15,7 @@
  * iceServers() - STUN + TURN (UDP хаалттай сүлжээнд TCP/TLS 443-аар), :53 порттойг хасна
  * announce(c, on) - асаалттай track-уудаа { type: 'publish' }-ээр зарлана; publish(c, media, on) - session үүсгэж track-уудаа нийтэлнэ
  * pull(c) - бусдын хараахан аваагүй track-уудыг SFU-ээс авна, дахин оролдох track байвал true
+ * Simulcast: host видеог 3 давхаргаар (LAYERS: 720/360/180p, 30 fps) илгээнэ; pull-д AUTO — 720-оос эхэлж сүлжээ муудвал SFU доош шилжүүлнэ.
  */
 import { useEffect, useRef, useState } from 'react'
 import { MediaStream, RTCPeerConnection, mediaDevices } from 'react-native-webrtc'
@@ -22,6 +23,13 @@ import api from './api'
 import { send, subscribe } from './realtime'
 
 const ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }]
+
+const LAYERS = [
+  { rid: 'f', maxBitrate: 1_500_000, maxFramerate: 30 },
+  { rid: 'h', scaleResolutionDownBy: 2, maxBitrate: 400_000, maxFramerate: 30 },
+  { rid: 'q', scaleResolutionDownBy: 4, maxBitrate: 120_000, maxFramerate: 30 },
+]
+const AUTO = { preferredRid: 'f', priorityOrdering: 'asciibetical', ridNotAvailable: 'asciibetical' }
 
 const notices = {
   closed: 'Хурал эхлээгүй байна. Ажилтан хурлыг эхлүүлсний дараа нэгдэнэ үү.',
@@ -55,7 +63,11 @@ async function publish(c, media, on) {
   c.pc.setConfiguration({ ...c.pc.getConfiguration(), iceServers: await iceServers() })
   const { sessionId } = await sfu('new')
   c.session = sessionId
-  const senders = c.kinds.map((kind) => [kind, c.pc.addTransceiver(media[kind], { direction: 'sendonly', streams: [media.stream] })])
+  const senders = c.kinds.map((kind) => [kind, c.pc.addTransceiver(media[kind], {
+    direction: 'sendonly',
+    streams: [media.stream],
+    sendEncodings: kind === 'video' ? LAYERS : undefined,
+  })])
   await c.pc.setLocalDescription(await c.pc.createOffer())
   const res = await sfu(sessionId + '/tracks/new', {
     sessionDescription: c.pc.localDescription,
@@ -80,7 +92,10 @@ async function pull(c) {
     c.tries[key] = (c.tries[key] ?? 0) + 1
   })
   const res = await sfu(c.session + '/tracks/new', {
-    tracks: want.map((key) => ({ location: 'remote', sessionId: key.split('/')[0], trackName: key.split('/')[1] })),
+    tracks: want.map((key) => {
+      const [sessionId, trackName] = key.split('/')
+      return { location: 'remote', sessionId, trackName, ...(trackName === 'video' && { simulcast: AUTO }) }
+    }),
   })
   res.tracks.forEach((t) => {
     const key = t.sessionId + '/' + t.trackName
@@ -126,7 +141,7 @@ export default function useCall(host) {
 
   async function getMedia() {
     if (media.current) return media.current
-    const stream = await mediaDevices.getUserMedia({ audio: true, video: host ? { facingMode: 'user' } : false })
+    const stream = await mediaDevices.getUserMedia({ audio: true, video: host ? { facingMode: 'user', width: 1280, height: 720, frameRate: 30 } : false })
     media.current = { stream, audio: stream.getAudioTracks()[0], video: stream.getVideoTracks()[0] }
     setSelf(media.current)
     apply()

@@ -42,7 +42,6 @@ router.get('/recordings/:id(\\d+)', recordingsController.show);
 router.get('/recordings/:id(\\d+)/file', recordingsController.file);
 
 router.get('/cameras', camerasController.index);
-router.get('/cameras/:id/video', camerasController.video);
 
 router.get('/room', roomController.show);
 router.get('/room/album', roomController.album);

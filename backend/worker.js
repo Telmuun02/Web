@@ -8,6 +8,9 @@
  * hub() - (дотоод) бүх хүнд ганц RealtimeHub ('hub' нэртэй)
  * connectRealtime(request) - (дотоод) token шалгаад холболтыг hub руу өгнө, буруу бол 4001-ээр хаана
  * downloadApk() - (дотоод) /api/app.apk → R2-аас Android апп (sukh-hub.apk)-ыг шууд урсгана
+ * cameraVideo(request, id) - (дотоод) /api/resident/cameras/:id/video → нэвтэрсэн хүнд камерын mp4-ийг R2-аас шууд урсгана.
+ *   Range толгойг R2-д шууд өгч 206 буцаана. Өмнө нь Express-ээр 2MB хэсэг бүрийг санах ойд уншиж дамжуулдаг байсан —
+ *   production-д видео гарахгүй байсан (Worker-ийн CPU хязгаар), урсгавал CPU бараг зарцуулахгүй
  * saveLogs() - (дотоод) logger-ийн дараалсан мөрүүдийг logs хүснэгтэд бичнэ. Хүсэлт, cron бүрийн дараа ctx.waitUntil-ээр
  *   (хариуг удаашруулахгүй). Алдаа гарвал зөвхөн console-д — logger-оор бичвэл дахин дараалалд орно
  * fetch(request, env, ctx) - Cloudflare-ийн хүсэлт бүр эндээс эхэлнэ
@@ -22,6 +25,7 @@ import { env } from 'cloudflare:workers';
 import Client_D1 from './db/clients/d1.js';
 import storage from './lib/storage.js';
 import { tokenFrom, identify } from './lib/realtime/identify.js';
+import cameras from './lib/cameras.js';
 import RoomItems from './db/models/roomItems.js';
 import Invoices from './db/models/invoices.js';
 import Logs from './db/models/logs.js';
@@ -70,6 +74,30 @@ async function downloadApk() {
   });
 }
 
+async function cameraVideo(request, id) {
+  if (!(await identify(tokenFrom(request.headers.get('Cookie'), request.url)))) return Response.json({ error: 'Нэвтрээгүй байна' }, { status: 401 });
+  var cam = cameras.list.find(function (c) { return c.id === id; });
+  var obj;
+  try {
+    obj = cam && (await env.FILES.get(cam.key, { range: request.headers }));
+  } catch (err) {
+    var head = await env.FILES.head(cam.key);
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + (head ? head.size : 0) } });
+  }
+  if (!obj) return Response.json({ error: 'Дохио алга' }, { status: 404 });
+
+  var headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=3600' };
+  if (!request.headers.has('Range') || !obj.range) {
+    return new Response(obj.body, { headers: { ...headers, 'Content-Length': String(obj.size) } });
+  }
+  var offset = obj.range.suffix !== undefined ? obj.size - obj.range.suffix : obj.range.offset || 0;
+  var length = obj.range.length !== undefined ? obj.range.length : obj.size - offset;
+  return new Response(obj.body, {
+    status: 206,
+    headers: { ...headers, 'Content-Length': String(length), 'Content-Range': 'bytes ' + offset + '-' + (offset + length - 1) + '/' + obj.size },
+  });
+}
+
 async function saveLogs() {
   try {
     await Logs.save(log.drain());
@@ -86,6 +114,8 @@ export default {
     var pathname = new URL(request.url).pathname;
     if (pathname === '/api/realtime') return connectRealtime(request);
     if (pathname === '/api/app.apk') return downloadApk();
+    var camera = /^\/api\/resident\/cameras\/([\w-]+)\/video$/.exec(pathname);
+    if (camera) return cameraVideo(request, camera[1]);
     var response = await express.fetch(request, env, ctx);
     if (request.method !== 'GET' && request.method !== 'HEAD') ctx.waitUntil(hub().kick());
     ctx.waitUntil(saveLogs());

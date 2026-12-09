@@ -14,7 +14,10 @@
     * getAnnouncements(me, input) - миний орцонд харагдах зарлалууд { limit? }
     * getPolls(me) - миний орцонд явагдаж буй санал хураалтууд (миний саналтай) + сүүлд дууссан 3
     * getBankAccount(me) - төлбөр шилжүүлэх данс (банк, дугаар, хүлээн авагч), гүйлгээний утга, энэ сард төлөх дүн
-    * run(name, me, input) - Claude-ийн хүссэн функцийг нэрээр нь ажиллуулна
+    * createRequest(me, input) - хүсэлт илгээнэ (services/actions) { category, title, description? }
+    * undoRequest(me) - хамгийн сүүлийн хүсэлтийг буцаана (services/actions)
+    * votePoll(me, input) - гарчиг, сонголтын нэрээр санал өгөх / солих (services/actions.vote) { poll?, option }
+    * run(name, me, input) - Claude-ийн хүссэн функцийг нэрээр нь ажиллуулна. actions-ийн 400/404 алдааг { error } болгоно
     * TOOLS - Claude-д өгөх функцүүдийн тайлбар (name, description, input_schema)
  *
  * day(d) - (дотоод) Date → '2026-11-15'
@@ -24,6 +27,7 @@
 
 var { Invoices, Payments, Requests, Announcements, Polls, Buildings } = require('../db/models');
 var time = require('../lib/time');
+var actions = require('./actions');
 
 var MAX_LIMIT = 10;
 
@@ -201,14 +205,76 @@ var TOOLS = [
     description: 'СӨХ-ийн төлбөр хүлээн авах данс: банк, дансны дугаар, хүлээн авагчийн нэр, гүйлгээний утга (тоот), энэ сард төлөх үлдэгдэл. "Хаашаа шилжүүлэх вэ", "дансны дугаар" гэх мэт асуултад.',
     input_schema: NO_INPUT,
   },
+  {
+    name: 'createRequest',
+    description: 'Оршин суугчийн нэрээр СӨХ-д санал хүсэлт ИЛГЭЭНЭ (засвар, цэвэрлэгээ, лифт г.м.). Асуудал нь тодорхой бол шууд илгээ.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        category: { type: 'string', enum: Requests.categories, description: 'plumbing = сантехник/ус, electrical = цахилгаан, cleaning = цэвэрлэгээ, elevator = лифт, other = бусад' },
+        title: { type: 'string', description: 'Товч гарчиг, 150 тэмдэгт хүртэл' },
+        description: { type: 'string', description: 'Дэлгэрэнгүй (оршин суугчийн бичсэнээр)' },
+      },
+      required: ['category', 'title'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'votePoll',
+    description: 'Идэвхтэй санал хураалтад тоотын нэрээр санал ӨГНӨ эсвэл өгсөн саналаа СОЛИНО (буцаах = өөр сонголтоор дахин өгөх). Сонголтыг оршин суугч тодорхой хэлсэн үед л дууд.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        poll: { type: 'string', description: 'Санал хураалтын гарчгийн хэсэг (ганц идэвхтэй бол заавал биш)' },
+        option: { type: 'string', description: 'Сонголтын нэр яг таг, жишээ нь "Зөвшөөрнө"' },
+      },
+      required: ['option'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'undoRequest',
+    description: 'Оршин суугчийн хамгийн сүүлд илгээсэн хүсэлтийг БУЦААЖ устгана (хариуцагч оноогоогүй бол). "Буцаа", "андуурлаа", "хүсэлтээ цуцал" гэвэл.',
+    input_schema: NO_INPUT,
+  },
 ];
 
-var HANDLERS = { getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls, getBankAccount };
+async function createRequest(me, input) {
+  var r = await actions.createRequest(me, input);
+  return { done: true, category: r.category, title: r.title };
+}
+
+async function undoRequest(me) {
+  var r = await actions.undoRequest(me);
+  return { undone: true, category: r.category, title: r.title };
+}
+
+async function votePoll(me, input) {
+  var text = function (s) { return String(s || '').trim().toLowerCase(); };
+  var active = (await Polls.list(me.unit.entrance_id)).filter(function (p) { return p.status === 'active'; });
+  var polls = input.poll ? active.filter(function (p) { return text(p.title).includes(text(input.poll)); }) : active;
+  if (!polls.length) return { error: 'Ийм идэвхтэй санал хураалт алга' };
+  if (polls.length > 1) return { error: 'Аль санал хураалт болохыг тодруул', polls: polls.map(function (p) { return p.title; }) };
+
+  var poll = await Polls.results(polls[0].id);
+  var option = poll.options.find(function (o) { return text(o.label) === text(input.option); });
+  if (!option) return { error: 'Ийм сонголт алга', options: poll.options.map(function (o) { return o.label; }) };
+
+  await actions.vote(me.user.id, poll.id, option.id);
+  return { done: true, poll: poll.title, option: option.label };
+}
+
+var HANDLERS = { getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls, getBankAccount, createRequest, undoRequest, votePoll };
 
 async function run(name, me, input) {
   var handler = HANDLERS[name];
   if (!handler) throw new Error('Мэдэгдэхгүй функц: ' + name);
-  return handler(me, input || {});
+  try {
+    return await handler(me, input || {});
+  } catch (err) {
+    if (err.status) return { error: err.message };
+    throw err;
+  }
 }
 
 module.exports = { TOOLS, run, getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls, getBankAccount };

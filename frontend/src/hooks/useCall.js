@@ -13,8 +13,11 @@
  * { type: 'tracks', list } ирэх бүрт бусдын шинэ track-ыг pull хийж (алдаа гарвал 2 секундийн дараа, track бүрт 5 хүртэл удаа), show() people-ийг шинэчилнэ.
  * SFU-тэй тохиролцоо (publish, pull) queue-гээр нэг нэгээр явна — зэрэг явбал RTCPeerConnection-ий төлөв эвдэрнэ.
  * live: одоо явагдаж буй хурал { title, entrance } | null — холбогдоход ба хурал эхлэх/дуусахад сервер мэдэгдэнэ.
+ * Simulcast: дарга видеог 3 давхаргаар илгээнэ (LAYERS: f 720p, h 360p, q 180p — бүгд 30 fps). Бусад нь pull хийхдээ quality-ээ
+ *   preferredRid болгоно; 'asciibetical' тул сүлжээ хүрэлцэхгүй бол SFU доод давхарга руу (f → h → q) өөрөө шилжүүлнэ.
+ *   setQuality('f' | 'h' | 'q') — хэрэглэгч өөрөө сонгоно ('f' = Авто), авсан видеог tracks/update-ээр шинэчилнэ.
  * Буцаана: { people ([{ id, name, unit, host, mic, cam, stream }] — өөрөөс бусад), messages, me ({ type, id }), sendChat(body),
- *            live, joined, title, error, join, leave }. Хуудаснаас гарахад автоматаар гарна.
+ *            live, joined, title, error, join, leave, quality, setQuality }. Хуудаснаас гарахад автоматаар гарна.
  *
  * kindsOf(host) - тухайн хүний илгээх track-ууд: дарга ['audio', 'video'], бусад ['audio']
  * sfu(path, data, method) - backend proxy-гоор Cloudflare SFU API дуудна
@@ -23,8 +26,11 @@
  * blank() - хар дүрс, чимээгүй дуу { audio, video, stop }
  * sync(c, tracks) - өөрийн track-уудыг илгээгч transceiver-т тавина (унтраалттай бол blank)
  * announce(c, tracks) - асаалттай track-уудаа { type: 'publish' }-ээр зарлана
- * publish(c, local) - session үүсгэж өөрийн track-уудыг SFU-д нийтэлнэ
+ * remote(c, key, mid) - pull/update-ийн track объект (видеод simulcast-ийн сонголт)
+ * renegotiate(c, res) - SFU шаардвал offer-ийг хүлээн авч answer илгээнэ
+ * publish(c, local) - session үүсгэж өөрийн track-уудыг SFU-д нийтэлнэ (видео — LAYERS)
  * pull(c) - c.list-ээс хараахан аваагүй track-уудыг SFU-ээс авна. Дахин оролдох track байвал true
+ * prefer(c) - авсан видеонуудын давхаргыг c.rid болгоно
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -32,6 +38,12 @@ import api from '../api/client'
 import { send, subscribe } from '../api/realtime'
 
 const ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }]
+
+const LAYERS = [
+  { rid: 'f', maxBitrate: 1_500_000, maxFramerate: 30 },
+  { rid: 'h', scaleResolutionDownBy: 2, maxBitrate: 400_000, maxFramerate: 30 },
+  { rid: 'q', scaleResolutionDownBy: 4, maxBitrate: 120_000, maxFramerate: 30 },
+]
 
 const notices = {
   closed: 'Хурал эхлээгүй байна. Ажилтан хурлыг эхлүүлсний дараа нэгдэнэ үү.',
@@ -46,6 +58,19 @@ function kindsOf(host) {
 
 function sfu(path, data, method = 'post') {
   return api[method]('/sfu/sessions/' + path, data)
+}
+
+function remote(c, key, mid) {
+  const [sessionId, trackName] = key.split('/')
+  const simulcast = { preferredRid: c.rid, priorityOrdering: 'asciibetical', ridNotAvailable: 'asciibetical' }
+  return { location: 'remote', sessionId, trackName, mid, ...(trackName === 'video' && { simulcast }) }
+}
+
+async function renegotiate(c, res) {
+  if (!res.requiresImmediateRenegotiation) return
+  await c.pc.setRemoteDescription(res.sessionDescription)
+  await c.pc.setLocalDescription(await c.pc.createAnswer())
+  await sfu(c.session + '/renegotiate', { sessionDescription: c.pc.localDescription }, 'put')
 }
 
 function connected(pc) {
@@ -84,7 +109,10 @@ async function publish(c, local) {
   c.pc.setConfiguration({ ...c.pc.getConfiguration(), iceServers: await iceServers() })
   const { sessionId } = await sfu('new')
   c.session = sessionId
-  c.senders = Object.fromEntries(c.kinds.map((kind) => [kind, c.pc.addTransceiver(kind, { direction: 'sendonly' })]))
+  c.senders = Object.fromEntries(c.kinds.map((kind) => [kind, c.pc.addTransceiver(kind, {
+    direction: 'sendonly',
+    sendEncodings: kind === 'video' ? LAYERS : undefined,
+  })]))
   sync(c, local.current)
   await c.pc.setLocalDescription(await c.pc.createOffer())
   const res = await sfu(sessionId + '/tracks/new', {
@@ -108,20 +136,19 @@ async function pull(c) {
     c.pulled[key] = {}
     c.tries[key] = (c.tries[key] ?? 0) + 1
   })
-  const res = await sfu(c.session + '/tracks/new', {
-    tracks: want.map((key) => ({ location: 'remote', sessionId: key.split('/')[0], trackName: key.split('/')[1] })),
-  })
+  const res = await sfu(c.session + '/tracks/new', { tracks: want.map((key) => remote(c, key)) })
   res.tracks.forEach((t) => {
     const key = t.sessionId + '/' + t.trackName
     if (t.errorCode) delete c.pulled[key]
     else c.mids[t.mid] = key
   })
-  if (res.requiresImmediateRenegotiation) {
-    await c.pc.setRemoteDescription(res.sessionDescription)
-    await c.pc.setLocalDescription(await c.pc.createAnswer())
-    await sfu(c.session + '/renegotiate', { sessionDescription: c.pc.localDescription }, 'put')
-  }
+  await renegotiate(c, res)
   return res.tracks.some((t) => t.errorCode)
+}
+
+async function prefer(c) {
+  const tracks = Object.entries(c.mids).filter(([, key]) => key.endsWith('/video')).map(([mid, key]) => remote(c, key, mid))
+  if (tracks.length) await renegotiate(c, await sfu(c.session + '/tracks/update', { tracks }, 'put'))
 }
 
 export default function useCall(media, host) {
@@ -134,6 +161,8 @@ export default function useCall(media, host) {
   const [title, setTitle] = useState('')
   const [live, setLive] = useState(null)
   const [error, setError] = useState('')
+  const [quality, setQualityState] = useState('f')
+  const rid = useRef('f')
 
   useEffect(() => {
     local.current = { audio: media.audio, video: media.video }
@@ -170,7 +199,7 @@ export default function useCall(media, host) {
     stop()
     const c = {
       pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }),
-      kinds: kindsOf(host), list: [], pulled: {}, tries: {}, mids: {}, streams: {}, blank: blank(), queue: Promise.resolve(),
+      kinds: kindsOf(host), list: [], pulled: {}, tries: {}, mids: {}, streams: {}, blank: blank(), queue: Promise.resolve(), rid: rid.current,
     }
     c.pc.ontrack = (e) => {
       const pulled = c.pulled[c.mids[e.transceiver.mid]]
@@ -252,5 +281,13 @@ export default function useCall(media, host) {
     if (!send({ type: 'chat', body })) throw new Error(notices.offline)
   }
 
-  return { people, messages, me, sendChat, live, joined, title, error, join, leave }
+  function setQuality(r) {
+    rid.current = r
+    setQualityState(r)
+    if (!call.current) return
+    call.current.rid = r
+    queue(prefer)
+  }
+
+  return { people, messages, me, sendChat, live, joined, title, error, join, leave, quality, setQuality }
 }

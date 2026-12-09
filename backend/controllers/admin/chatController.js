@@ -5,11 +5,12 @@
  * send - мессеж илгээж ботын хариу авна (services/adminChatService)
  *   POST /api/admin/chat - { text, history? } → { reply }
  *   history: сүүлийн мессежүүд [{ from: 'user' | 'bot', text }] — "тэр тоот" гэх мэт үргэлжлүүлсэн асуултад
+ *   Асуулт, хариулт, дуудсан функцүүдийг chat_logs-д хадгална (ChatLogs)
  *
  * adminContext(admin) - (дотоод) ботод өгөх ажилтны үндсэн мэдээлэл
  */
 
-var { Admins } = require('../../db/models');
+var { Admins, ChatLogs } = require('../../db/models');
 var adminChatService = require('../../services/adminChatService');
 var time = require('../../lib/time');
 var log = require('../../lib/logger').child({ module: 'admin/chat' });
@@ -35,14 +36,17 @@ async function send(req, res, next) {
 
     var reply;
     try {
-      reply = await adminChatService.reply(text, history, adminContext(admin));
+      reply = await adminChatService.reply(text, history, adminContext(admin), admin.id);
     } catch (err) {
       log.error({ id: admin.id, err: err }, 'Ажилтны чатбот хариулж чадсангүй');
       return res.status(503).json({ error: 'Туслах түр ажиллахгүй байна. Дараа дахин оролдоно уу' });
     }
 
+    await ChatLogs.add('admin', admin.id, text, reply.text, reply.tools).catch(function (err) {
+      log.error({ id: admin.id, err: err }, 'Чатын түүх хадгалж чадсангүй');
+    });
     log.debug({ id: admin.id, length: text.length, history: history.length }, 'Ажилтны чатбот');
-    res.json({ reply: reply });
+    res.json({ reply: reply.text });
   } catch (err) {
     next(err);
   }

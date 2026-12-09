@@ -5,6 +5,8 @@
  * forInvoice(invoiceId) - нэг нэхэмжлэлийн төлбөрүүд
  * record(invoiceId, data) - төлбөр бүртгээд нэхэмжлэлийн төлөвийг шинэчилнэ (db.batch — нэг transaction).
  *   Нэхэмжлэл энэ төлбөрөөр анх бүрэн төлөгдвөл тоотод STARS_PER_MONTH од нэмнэ (нэг нэхэмжлэл = нэг сар → сард нэг л удаа)
+ * cancel(id) - төлбөрийг устгаад нэхэмжлэлийн төлөвийг дахин тооцно (db.batch). Нэхэмжлэл бүрэн төлөгдсөн байснаа
+ *   болихоор бол record-ийн нэмсэн STARS_PER_MONTH одыг хасна (0-ээс доош оруулахгүй)
  * todayTotal(buildingId) - өнөөдөр орсон нийт дүн, төлбөрийн тоо
  * hourly(hours, buildingId) - сүүлийн n цагийн орлого, цаг тутам
  * recent(limit, buildingId) - сүүлийн төлбөрүүд, тоот, оршин суугчийн нэртэй
@@ -50,6 +52,34 @@ async function record(invoiceId, data) {
 
   var [inserted] = await db.batch(queries);
   return inserted.rows[0];
+}
+
+async function cancel(id) {
+  var payment = await db('payments').where({ id: id }).first();
+  if (!payment) return null;
+  var invoice = await db('invoices').where({ id: payment.invoice_id }).first();
+
+  var paid = db('payments').where({ invoice_id: invoice.id }).sum('amount');
+  var status = db.raw(
+    "CASE WHEN COALESCE(?, 0) >= amount THEN 'paid' WHEN COALESCE(?, 0) > 0 THEN 'partial' ELSE 'unpaid' END",
+    [paid, paid]
+  );
+
+  var queries = [
+    db('payments').where({ id: id }).del(),
+    db('invoices').where({ id: invoice.id }).update({ status: status, updated_at: now() }),
+  ];
+  if (invoice.status === 'paid') {
+    queries.push(
+      db('units')
+        .where('id', invoice.unit_id)
+        .whereNotExists(db('invoices').where({ id: invoice.id, status: 'paid' }))
+        .update({ stars: db.raw('MAX(stars - ?, 0)', [STARS_PER_MONTH]) })
+    );
+  }
+
+  await db.batch(queries);
+  return payment;
 }
 
 async function todayTotal(buildingId) {
@@ -107,4 +137,4 @@ async function recordedBy(adminId, limit) {
   return { today: Number(todayRow.n), recent: recent };
 }
 
-module.exports = { ...base, forInvoice, record, todayTotal, hourly, recent, forUnit, recordedBy };
+module.exports = { ...base, forInvoice, record, cancel, todayTotal, hourly, recent, forUnit, recordedBy };

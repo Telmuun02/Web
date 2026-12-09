@@ -3,7 +3,7 @@
  *   var { Units, Invoices } = require('../db/models');
  *
  * Units, Users, Invoices, Payments, Requests, Polls,
- * Announcements, Buildings, Entrances, Admins, Meetings, Expenses, Messages, Comments, RoomItems, Recordings, Notifications, PublishedReports, Logs, Alerts, Sim
+ * Announcements, Buildings, Entrances, Admins, Meetings, Expenses, Messages, Comments, RoomItems, Recordings, Notifications, PublishedReports, Logs, Alerts, Sim, ChatLogs
  */
 
 module.exports = {
@@ -28,4 +28,5 @@ module.exports = {
   Logs: require('./logs'),
   Alerts: require('./alerts'),
   Sim: require('./sim'),
+  ChatLogs: require('./chatLogs'),
 };

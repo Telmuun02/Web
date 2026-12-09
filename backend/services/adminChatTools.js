@@ -1,5 +1,6 @@
 /**
- * Ажилтны чатботын функцүүд — Claude function calling-оор дуудна. БҮГД ЗӨВХӨН УНШИНА (өөрчлөх функц алга)
+ * Ажилтны чатботын функцүүд — Claude function calling-оор дуудна. get_* нь уншина; record_payment, create_announcement,
+ * create_poll, update_request нь өөрчилнө (services/actions), undo_* нь өөрийн сүүлийн үйлдлийг буцаана
  * Хэн дууддаг: services/adminChatService.js (POST /api/admin/chat — зөвхөн ажилтан, requireRole('admin'))
  * Оршин суугчийн chatTools.js-ээс ялгаа: бүх тоот, оршин суугч, санхүү, ажилтныг харна
  *
@@ -19,7 +20,13 @@
  * getStaff() - ажилтнууд ба сүүлийн үйлдлүүд
  * getAnnouncements(input) - сүүлийн зарлалууд { limit? }
  * getMeeting() - дараагийн хурал, хэлэлцэх асуудал
- * run(name, input) - Claude-ийн хүссэн функцийг нэрээр нь ажиллуулна
+ * recordPayment(input, adminId) - тоотын нэхэмжлэлд төлбөр бүртгэнэ (services/actions) { code, amount, method, period?, note? }
+ * undoPayment(input, adminId) - энэ ажилтны сүүлийн бүртгэсэн төлбөрийг буцаана (services/actions)
+ * createAnnouncement / undoAnnouncement(input, adminId) - зарлал нийтлэх (SMS-гүй) / сүүлийнхээ буцаах
+ * createPoll / undoPoll(input, adminId) - санал хураалт үүсгэх / сүүлийнхээ буцаах (санал өгөөгүй бол)
+ * updateRequest(input, adminId) - хүсэлтийн төлөв, засварчин (нэрээр нь олно) { id, status?, assignee? } → from/to
+ * run(name, input, adminId) - Claude-ийн хүссэн функцийг нэрээр нь ажиллуулна. adminId нь token-оос (Claude-аас биш).
+ *   actions-ийн 400/404 алдааг { error } болгож Claude-д өгнө
  * TOOLS - Claude-д өгөх функцүүдийн тайлбар (name, description, input_schema)
  *
  * limitOf(input, fallback) - (дотоод) limit-ийг 1..MAX_LIMIT хооронд барина
@@ -31,6 +38,7 @@
 
 var db = require('../db');
 var { Invoices, Payments, Requests, Polls, Units, Users, Announcements, Admins, Meetings, Expenses, Entrances } = require('../db/models');
+var actions = require('./actions');
 var time = require('../lib/time');
 
 var MAX_LIMIT = 50;
@@ -290,7 +298,83 @@ async function getMeeting() {
   };
 }
 
+async function recordPayment(input, adminId) {
+  var unit = await db('units').select('id', 'code').where('code', String(input.code || '').trim()).first();
+  if (!unit) return { error: input.code + ' тоот олдсонгүй' };
+
+  var unpaid = (await Invoices.forUnit(unit.id)).filter(function (i) { return i.status !== 'paid'; });
+  var invoice = input.period
+    ? unpaid.find(function (i) { return String(i.period).startsWith(input.period); })
+    : unpaid[unpaid.length - 1];
+  if (!invoice) return { error: unit.code + ' тоотод ' + (input.period ? input.period + ' сарын ' : '') + 'төлөгдөөгүй нэхэмжлэл алга' };
+
+  var payment = await actions.recordPayment(adminId, invoice.id, input);
+  return {
+    done: true,
+    unit: unit.code,
+    period: invoice.period,
+    amount: payment.amount,
+    method: payment.method,
+    remaining: invoice.amount - Number(invoice.paid || 0) - payment.amount,
+  };
+}
+
+async function undoPayment(input, adminId) {
+  var payment = await actions.undoPayment(adminId);
+  var invoice = await db('invoices as i').join('units as u', 'u.id', 'i.unit_id')
+    .select('u.code', 'i.period').where('i.id', payment.invoice_id).first();
+  return { undone: true, unit: invoice.code, period: invoice.period, amount: payment.amount, method: payment.method };
+}
+
+async function createAnnouncement(input, adminId) {
+  var post = await actions.createAnnouncement(adminId, { ...input, sms: false });
+  return { done: true, title: post.title, audience: input.audience || 'all', important: Boolean(post.important) };
+}
+
+async function undoAnnouncement(input, adminId) {
+  var post = await actions.undoAnnouncement(adminId);
+  return { undone: true, title: post.title };
+}
+
+async function createPoll(input, adminId) {
+  var poll = await actions.createPoll(adminId, input);
+  return { done: true, title: poll.title, ends_at: input.ends_at, options: input.options };
+}
+
+async function undoPoll(input, adminId) {
+  var poll = await actions.undoPoll(adminId);
+  return { undone: true, title: poll.title };
+}
+
+async function updateRequest(input, adminId) {
+  var change = {};
+  if (input.status) change.status = input.status;
+  if (input.assignee === '') change.assigned_to = null;
+  else if (input.assignee) {
+    var worker = await db('admins').select('id', 'name').where('active', 1).where('name', 'like', '%' + input.assignee + '%').first();
+    if (!worker) return { error: input.assignee + ' нэртэй идэвхтэй ажилтан олдсонгүй' };
+    change.assigned_to = worker.id;
+  }
+  var { before, updated } = await actions.updateRequest(adminId, input.id, change);
+  var names = await db('admins').select('id', 'name').whereIn('id', [before.assigned_to, updated.assigned_to].filter(Boolean));
+  var nameOf = function (id) { var a = names.find(function (n) { return n.id === id; }); return a ? a.name : null; };
+  return {
+    done: true,
+    id: updated.id,
+    title: updated.title,
+    status: { from: before.status, to: updated.status },
+    assignee: { from: nameOf(before.assigned_to), to: nameOf(updated.assigned_to) },
+  };
+}
+
 var HANDLERS = {
+  record_payment: recordPayment,
+  undo_payment: undoPayment,
+  create_announcement: createAnnouncement,
+  undo_announcement: undoAnnouncement,
+  create_poll: createPoll,
+  undo_poll: undoPoll,
+  update_request: updateRequest,
   get_overview: getOverview,
   get_finance: getFinance,
   get_debtors: getDebtors,
@@ -306,10 +390,15 @@ var HANDLERS = {
   get_meeting: getMeeting,
 };
 
-async function run(name, input) {
+async function run(name, input, adminId) {
   var handler = HANDLERS[name];
   if (!handler) throw new Error('Үл мэдэх функц: ' + name);
-  return handler(input || {});
+  try {
+    return await handler(input || {}, adminId);
+  } catch (err) {
+    if (err.status) return { error: err.message };
+    throw err;
+  }
 }
 
 function tool(name, description, properties, required) {
@@ -346,6 +435,35 @@ var TOOLS = [
   tool('get_staff', 'Ажилтнууд (албан тушаал, утас) ба тэдний сүүлийн үйлдлүүд (төлбөр бүртгэсэн, зарлал, санал хураалт).'),
   tool('get_announcements', 'Сүүлийн зарлалууд.', { limit: limit }),
   tool('get_meeting', 'Дараагийн хурал ба хэлэлцэх асуудал.'),
+  tool('record_payment', 'Тоотын төлөгдөөгүй нэхэмжлэлд гараар төлбөр БҮРТГЭНЭ (өгөгдөл өөрчилнө). Сар заагаагүй бол хамгийн хуучин төлөгдөөгүй нэхэмжлэлд. Үлдэгдлээс их дүн бүртгэхгүй.', {
+    code: { type: 'string', description: 'Тоотын код, жишээ нь 1-01' },
+    amount: { type: 'integer', description: 'Дүн, төгрөгөөр' },
+    method: { type: 'string', enum: ['cash', 'bank', 'qpay', 'card'], description: 'cash = бэлэн, bank = дансаар, qpay, card = карт' },
+    period: { type: 'string', description: 'Аль сарын нэхэмжлэл, YYYY-MM (заавал биш)' },
+    note: { type: 'string', description: 'Тэмдэглэл (заавал биш)' },
+  }, ['code', 'amount', 'method']),
+  tool('undo_payment', 'Энэ ажилтны сүүлийн 24 цагт бүртгэсэн хамгийн сүүлийн төлбөрийг устгаж БУЦААНА. "Буцаа", "андуурлаа", "устга" гэвэл.'),
+  tool('create_announcement', 'Оршин суугчдад зарлал НИЙТЭЛНЭ (өгөгдөл өөрчилнө, мэдэгдэл очно).', {
+    title: { type: 'string', description: 'Гарчиг, 150 тэмдэгт хүртэл' },
+    body: { type: 'string', description: 'Зарлалын агуулга' },
+    audience: { type: 'string', description: "'all' (бүх орц, анхдагч) эсвэл орцны дугаар, жишээ нь '2'" },
+    important: { type: 'boolean', description: 'Чухал гэж тэмдэглэх' },
+  }, ['title', 'body']),
+  tool('undo_announcement', 'Энэ ажилтны сүүлийн 24 цагт нийтэлсэн хамгийн сүүлийн зарлалыг устгаж БУЦААНА.'),
+  tool('create_poll', 'Санал хураалт ҮҮСГЭНЭ (өгөгдөл өөрчилнө).', {
+    title: { type: 'string', description: 'Асуулт / гарчиг' },
+    description: { type: 'string', description: 'Тайлбар (заавал биш)' },
+    options: { type: 'array', items: { type: 'string' }, description: '2-10 сонголт, жишээ нь ["Зөвшөөрнө", "Татгалзана"]' },
+    ends_at: { type: 'string', description: 'Дуусах цаг, Монголын цагаар YYYY-MM-DDTHH:mm (ирээдүйд)' },
+    threshold_percent: { type: 'integer', description: 'Хүчинтэй болох ирцийн босго %, анхдагч 50' },
+    audience: { type: 'string', description: "'all' (анхдагч) эсвэл орцны дугаар" },
+  }, ['title', 'options', 'ends_at']),
+  tool('undo_poll', 'Энэ ажилтны сүүлийн 24 цагт үүсгэсэн хамгийн сүүлийн санал хураалтыг устгаж БУЦААНА (санал өгсөн хүнгүй бол).'),
+  tool('update_request', 'Засварын хүсэлтийн төлөв солих ба/эсвэл засварчин томилох (өгөгдөл өөрчилнө). id-г get_requests-ээс ав. Буцаахдаа хариунд ирсэн from утгаар дахин дууд.', {
+    id: { type: 'integer', description: 'Хүсэлтийн id (get_requests-ийн id)' },
+    status: { type: 'string', enum: actions.REQUEST_STATUSES, description: 'open = нээлттэй, in_progress = хийгдэж буй, resolved = шийдсэн, rejected = татгалзсан' },
+    assignee: { type: 'string', description: "Томилох ажилтны нэр (хэсэг нь болно); '' бол хариуцагчийг хасна" },
+  }, ['id']),
 ];
 
 module.exports = { TOOLS, run };

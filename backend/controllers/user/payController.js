@@ -76,7 +76,7 @@ async function pay(req, res, next) {
       recorded_by: null,
     });
 
-    log.info({ by: me.user.id, unit: me.unit.code, invoiceId: invoice.id, amount: left }, 'Демо QPay төлбөр');
+    log.info({ as: 'resident', by: me.user.id, unit: me.unit.code, invoiceId: invoice.id, amount: left }, 'Демо QPay төлбөр');
     var after = await Units.find(me.unit.id);
     var data = await summary(me);
     res.status(201).json({ ...data, stars: after.stars, starsAdded: after.stars - me.unit.stars });

@@ -51,7 +51,7 @@ async function store(req, res, next) {
       anonymous: req.body.anonymous === true,
     });
 
-    log.info({ by: me.user.id, unit: me.unit.code, requestId: created.id, category: category }, 'Хүсэлт илгээлээ');
+    log.info({ as: 'resident', ...(created.anonymous ? {} : { by: me.user.id, unit: me.unit.code }), requestId: created.id, category: category }, 'Хүсэлт илгээлээ');
     res.status(201).json({ ...created, stage: Requests.stageOf(created) });
   } catch (err) {
     next(err);

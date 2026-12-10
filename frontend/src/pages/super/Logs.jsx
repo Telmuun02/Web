@@ -1,9 +1,9 @@
 /**
  * Супер админ — Серверийн лог (/super/logs)
  * lib/logger.js-ийн info, warn, error мөрүүд (logs хүснэгт), шинээс нь 300.
- * Зөвхөн өөрийн болон өөрт харьяалагдах ажилтнуудын (admins.super_id) лог — мөр бүрт ажилтны нэр.
+ * Зөвхөн өөрийн болон өөрт харьяалагдах ажилтнуудын (admins.super_id) лог, мөн оршин суугчийн үйлдэл (хүсэлт, төлбөр, санал) — мөр бүрт нэр (нэргүй хүсэлт бол "—").
  * Ачаалж байхад "Уншиж байна…", мөр байхгүй бол "Лог байхгүй" гэж харуулна
- * Түвшин, модуль, текстээр шүүнэ. "Цэвэрлэх" — бүх логийг устгана (асуугаад)
+ * Түвшин, хэсэг (module), текстээр шүүнэ. "Цэвэрлэх" — бүх логийг устгана (асуугаад)
  * API: GET /api/super/logs?level=&module=&q=, DELETE /api/super/logs
  */
 
@@ -32,8 +32,8 @@ const tones = { info: 'gray', warn: 'orange', error: 'red', fatal: 'red' }
 const columns = [
   { label: 'Цаг', width: 110 },
   { label: 'Түвшин', width: 80 },
-  { label: 'Ажилтан', width: 140 },
-  { label: 'Модуль', width: 120 },
+  { label: 'Хэн', width: 140 },
+  { label: 'Хэсэг', width: 120 },
   { label: 'Мессеж' },
   { label: 'Дэлгэрэнгүй' },
 ]
@@ -81,9 +81,9 @@ export default function SuperLogs() {
 
       <div className="super-filters">
         <Segmented label="Түвшин" variant="pills" options={levels} value={level} onChange={setLevel} />
-        <Field label="Модуль">
-          <select value={module} onChange={(e) => setModule(e.target.value)}>
-            <option value="">Бүгд</option>
+        <Field className="super-log-module">
+          <select aria-label="Хэсэг" value={module} onChange={(e) => setModule(e.target.value)}>
+            <option value="">Бүх хэсэг</option>
             {data.modules.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </Field>

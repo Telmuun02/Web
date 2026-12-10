@@ -1,10 +1,10 @@
 /**
- * Компьютер дээрх .data/dev.sqlite-ийн өгөгдлийг Cloudflare D1 руу илгээх SQL файл болгоно (npm run d1:seed)
+ * Локал D1-ийн (эсвэл SQLITE_PATH файлын) өгөгдлийг Cloudflare D1 руу илгээх SQL файл болгоно (npm run d1:seed)
  * Гаралт: .data/seed.sql — хүснэгт бүрийг цэвэрлээд мөр бүрийг INSERT болгоно.
  * Дараа нь: wrangler d1 execute sukh-hub-asia --remote --file .data/seed.sql
  *
  * D1 файл импортлохдоо foreign key-г мөр бүрт шууд шалгадаг (defer_foreign_keys тоохгүй).
- * entrances.leader_id → users нь users-ээс өмнө орох тул эхлээд NULL-оор оруулж, төгсгөлд нь UPDATE хийнэ.
+ * entrances.leader_id → users, admins.super_id → admins, announcements.meeting_id → meetings нь заасан мөрөөсөө өмнө орох тул эхлээд NULL-оор оруулж, төгсгөлд нь UPDATE хийнэ.
  *
  * TABLES - хуулах хүснэгтүүд (import-mysql.js-тэй ижил)
  * LATER - INSERT-ийн дараа UPDATE-ээр тавих баганууд { хүснэгт: [багана] }
@@ -21,7 +21,7 @@ var TABLES = [
   'buildings', 'admins', 'entrances', 'units', 'users', 'invoices', 'invoice_lines', 'payments',
   'requests', 'polls', 'poll_options', 'poll_votes', 'announcements', 'meetings', 'meeting_agenda', 'expenses',
 ];
-var LATER = { entrances: ['leader_id'] };
+var LATER = { entrances: ['leader_id'], admins: ['super_id'], announcements: ['meeting_id'] };
 
 function literal(v) {
   if (v === null || v === undefined) return 'NULL';

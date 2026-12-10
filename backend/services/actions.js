@@ -107,7 +107,7 @@ async function createRequest(me, input) {
     description: description,
     anonymous: input.anonymous === true,
   });
-  logs.requests.info({ by: me.user.id, unit: me.unit.code, requestId: created.id, category: category }, 'Хүсэлт илгээлээ');
+  logs.requests.info({ as: 'resident', ...(created.anonymous ? {} : { by: me.user.id, unit: me.unit.code }), requestId: created.id, category: category }, 'Хүсэлт илгээлээ');
   return { ...created, stage: Requests.stageOf(created) };
 }
 
@@ -120,7 +120,7 @@ async function undoRequest(me) {
   if (!request) throw fail(404, 'Буцаах хүсэлт алга (хариуцагч оноосон хүсэлтийг буцаах боломжгүй)');
 
   await Requests.remove(request.id);
-  logs.requests.info({ by: me.user.id, requestId: request.id }, 'Хүсэлтээ буцаалаа');
+  logs.requests.info({ as: 'resident', ...(request.anonymous ? {} : { by: me.user.id, unit: me.unit.code }), requestId: request.id }, 'Хүсэлтээ буцаалаа');
   return request;
 }
 
@@ -273,7 +273,7 @@ async function vote(userId, pollId, optionId) {
     logs.news.warn({ by: userId, pollId: poll.id, optionId: optionId }, 'Буруу сонголтоор санал өгөх оролдлого');
     throw fail(400, 'Сонголт буруу байна');
   }
-  logs.news.info({ by: userId, pollId: poll.id, optionId: Number(optionId) }, 'Санал өглөө');
+  logs.news.info({ as: 'resident', by: userId, pollId: poll.id }, 'Санал өглөө');
   return { ...result, my_option_id: Number(optionId) };
 }
 

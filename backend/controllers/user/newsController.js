@@ -82,7 +82,7 @@ async function vote(req, res, next) {
       return res.status(400).json({ error: 'Сонголт буруу байна' });
     }
 
-    log.info({ by: req.user.id, pollId: poll.id, optionId: optionId }, 'Санал өглөө');
+    log.info({ as: 'resident', by: req.user.id, pollId: poll.id }, 'Санал өглөө');
     res.status(201).json({ ...result, my_option_id: optionId });
   } catch (err) {
     if (isDuplicate(err)) {

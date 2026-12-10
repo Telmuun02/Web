@@ -1,9 +1,8 @@
 /**
  * CallScreen — дэлгэц дүүрэн шууд хурал (дизайны WebMeetingRoom — оршин суугч, AdminMeetingRoom — хөтлөгч)
- * Дээр: гарчиг, "● Шууд · mm:ss" (бичиж байвал "Бичиж байна"), хэлэлцэх асуудлын шар мөр (оршин суугч — GET /api/resident/meeting),
- *   оролцогчийн тоо. Зүүн: хөтлөгчийн том дүрс (16:9, камергүй бол нэрийн үсэг), доор нь оролцогчид хэсгээр (өөрөө — шар хүрээтэй, 7-оос олон бол "+N").
- * Баруун цагаан самбар — табууд: Чат (MeetingChat), Оролцогчид, Асуудал (байвал). Доор том товчнууд: Мик (MicLevel), Камер ба Бичлэг
- *   (зөвхөн хөтлөгч — useMeetingRecorder), Чанар (зөвхөн оршин суугч — Авто → 360p → 180p, call.setQuality), Дуу (бусдын дууг хаах), Гарах / Дуусгах (хөтлөгчид баталгаажуулах цонх).
+ * Дээр: гарчиг, "● Шууд · mm:ss" (бичиж байвал "Бичиж байна"), оролцогчийн тоо. Зүүн: хөтлөгчийн том дүрс (16:9, камергүй бол нэрийн үсэг), доор нь оролцогчид хэсгээр (өөрөө — шар хүрээтэй, 7-оос олон бол "+N").
+ * Баруун цагаан самбар — табууд: Чат (MeetingChat), Оролцогчид. Доор том товчнууд: Мик (MicLevel), Камер ба Бичлэг
+ *   (зөвхөн хөтлөгч — useMeetingRecorder), Чанар (зөвхөн оршин суугч — Авто → 360p → 180p, call.setQuality), Дуу (бусдын дууг хаах), Гарах / Дуусгах (хөтлөгчид баталгаажуулах цонх; бичлэг хадгалагдаж дуустал хүлээнэ, хадгалагдаагүй бол алдаа харуулаад үлдэнэ — дахин дарвал гарна).
  * Props: title, media (useLocalMedia), call (useCall), host (би хөтлөгч эсэх), onLeave
  *
  * Avatar({ name, big }) - нэрийн эхний үсэгтэй дугуй, өнгө нь нэрээс (шар, ногоон, улаан, ягаан — дизайн шиг ялгаатай)
@@ -23,7 +22,6 @@ import VideocamOffOutlined from '@mui/icons-material/VideocamOffOutlined'
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord'
 import GroupOutlined from '@mui/icons-material/GroupOutlined'
 import HighQualityOutlined from '@mui/icons-material/HighQualityOutlined'
-import useApi from '../../hooks/useApi'
 import useMeetingRecorder from '../../hooks/useMeetingRecorder'
 import LocalVideo from './LocalVideo'
 import RemoteVideo from './RemoteVideo'
@@ -83,20 +81,19 @@ export default function CallScreen({ title, media, call, host, onLeave }) {
   const [confirm, setConfirm] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const rec = useMeetingRecorder({ title, media, call })
-  const { data } = useApi(host ? null : '/resident/meeting', null, { fallback: null })
-  const agenda = data?.meeting?.agenda ?? []
   const others = [...call.people].sort((a, b) => b.host - a.host)
   const chief = others.find((p) => p.host)
   const guests = others.filter((p) => !p.host)
-  const tabs = [['chat', 'Чат'], ['people', `Оролцогчид · ${others.length + 1}`], ...(agenda.length ? [['agenda', 'Асуудал']] : [])]
+  const tabs = [['chat', 'Чат'], ['people', `Оролцогчид · ${others.length + 1}`]]
 
   useEffect(() => {
     const t = setInterval(() => setSeconds((s) => s + 1), 1000)
     return () => clearInterval(t)
   }, [])
 
-  function leave() {
-    rec.stop()
+  async function leave() {
+    setConfirm(false)
+    if ((await rec.stop()) === false) return
     onLeave()
   }
 
@@ -105,11 +102,8 @@ export default function CallScreen({ title, media, call, host, onLeave }) {
       <header className="call-top">
         <span className="call-title">
           <b>{title}</b>
-          <span className="call-clock"><i className="call-dot" aria-hidden="true" />{rec.recording ? 'Бичиж байна' : 'Шууд'} · {mmss(seconds)}</span>
+          <span className="call-clock"><i className="call-dot" aria-hidden="true" />{rec.recording ? 'Бичиж байна' : rec.saving ? 'Бичлэг хадгалж байна…' : 'Шууд'} · {mmss(seconds)}</span>
         </span>
-        {agenda.length > 0 && (
-          <span className="call-agenda"><b>Асуудал 1/{agenda.length}</b>{agenda[0].title}</span>
-        )}
         <span className="call-count"><GroupOutlined aria-hidden="true" />{others.length + 1} оролцогч</span>
       </header>
 
@@ -153,16 +147,6 @@ export default function CallScreen({ title, media, call, host, onLeave }) {
               ))}
             </ul>
           )}
-          {tab === 'agenda' && (
-            <ol className="call-agenda-list">
-              {agenda.map((a, i) => (
-                <li key={a.id}>
-                  <span className={i === 0 ? 'call-agenda-n now' : 'call-agenda-n'}>{i + 1}</span>
-                  <span><b>{a.title}</b>{a.description && <small>{a.description}</small>}</span>
-                </li>
-              ))}
-            </ol>
-          )}
         </aside>
       </div>
 
@@ -171,7 +155,7 @@ export default function CallScreen({ title, media, call, host, onLeave }) {
           {media.audio && <MicLevel track={media.audio} />}
         </Tool>
         {host && <Tool icon={media.video ? <VideocamOutlined /> : <VideocamOffOutlined />} label={media.video ? 'Камер асаалттай' : 'Камер унтраалттай'} on={!!media.video} onClick={() => media.toggle('video')} />}
-        {host && (
+        {host && !rec.saving && (
           <Tool
             icon={<FiberManualRecord className={rec.recording ? 'call-rec-on' : undefined} />}
             label={rec.recording ? `Бичлэг · ${mmss(rec.seconds)}` : 'Бичиж эхлэх'}
@@ -185,6 +169,7 @@ export default function CallScreen({ title, media, call, host, onLeave }) {
         <Tool icon={muted ? <VolumeOffOutlined /> : <VolumeUpOutlined />} label={muted ? 'Дуу хаалттай' : 'Дуу нээлттэй'} on={!muted} onClick={() => setMuted(!muted)} />
         <Tool icon={<CallEndOutlined />} label={host ? 'Хурал дуусгах' : 'Хурлаас гарах'} danger onClick={host ? () => setConfirm(true) : leave} />
       </div>
+      {rec.saving && <p className="call-saving" role="status">Бичлэг хадгалж байна… Цонхоо хаахгүй байна уу</p>}
       {rec.error && <p className="meeting-error call-rec-error" role="alert">{rec.error}</p>}
 
       {confirm && (

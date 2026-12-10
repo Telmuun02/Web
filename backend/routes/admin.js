@@ -79,7 +79,6 @@ router.post('/transcribe', voiceController.transcribe);
 
 router.get('/recordings', recordingsController.index);
 router.post('/recordings', recordingsController.start);
-router.put('/recordings/:id(\\d+)/parts/:n(\\d+)', recordingsController.part);
 router.post('/recordings/:id(\\d+)/finish', recordingsController.finish);
 router.get('/recordings/:id(\\d+)', recordingsController.show);
 

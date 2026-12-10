@@ -1,6 +1,6 @@
 /**
  * LiveRoom({ host }) — шууд хурлын дэлгэц (дизайны MeetingRoom): бараан дэвсгэр, дээр гарчиг + "Шууд · mm:ss" + оролцогчийн тоо,
- * хэлэлцэх асуудал (оршин суугчид, GET /api/resident/meeting), том хэсэгт хөтлөгч (камертай бол дүрс), доор оролцогчид 3 баганаар
+ * том хэсэгт хөтлөгч (камертай бол дүрс), доор оролцогчид 3 баганаар
  * (өөрөө — шар хүрээтэй, 5-аас олон бол "+N"), доод талд товчнууд: Мик, Камер (зөвхөн host), Чанар (зөвхөн оршин суугч — Авто → 360p → 180p), Чат, Гарах.
  * Чат — BottomSheet дотор ChatThread. Нэгдэхээс өмнө: хурал явагдаж байвал "Нэгдэх" (host-д гарчиг бичээд "Хурал нээх").
  * useCall (lib/useCall.js) — react-native-webrtc тул Expo Go дээр ажиллахгүй, development build хэрэгтэй.
@@ -16,7 +16,6 @@ import { RTCView } from 'react-native-webrtc'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useAuth } from '../lib/auth'
 import { useTheme } from '../lib/theme'
-import useApi from '../lib/useApi'
 import useCall from '../lib/useCall'
 import ChatThread from './ChatThread'
 import { BottomSheet, Button, Notice, Text, TextField } from './UI'
@@ -64,7 +63,6 @@ export default function LiveRoom({ host }) {
   const { top, bottom } = useSafeAreaInsets()
   const { user } = useAuth()
   const call = useCall(host)
-  const meeting = useApi(host ? null : '/resident/meeting').data?.meeting
   const [topic, setTopic] = useState('Ээлжит хурал')
   const [chat, setChat] = useState(false)
   const [seconds, setSeconds] = useState(0)
@@ -99,7 +97,6 @@ export default function LiveRoom({ host }) {
 
   const speaker = host ? null : call.people.find((p) => p.host)
   const others = call.people.filter((p) => p !== speaker)
-  const agenda = meeting?.agenda ?? []
 
   return (
     <View style={page}>
@@ -116,13 +113,6 @@ export default function LiveRoom({ host }) {
           <Text weight="bold" color={c.callText}>{call.people.length + 1}</Text>
         </View>
       </View>
-
-      {agenda.length > 0 && (
-        <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderRadius: 12, backgroundColor: c.tintYellow }}>
-          <Text size={14} weight="bold" color={c.yellow}>Асуудал 1/{agenda.length}</Text>
-          <Text size={14} weight="bold" color={c.callText} numberOfLines={1} style={{ flex: 1 }}>{agenda[0].title}</Text>
-        </View>
-      )}
 
       <View style={{ height: 210, borderRadius: 20, overflow: 'hidden', backgroundColor: c.callTile, alignItems: 'center', justifyContent: 'center' }}>
         {host && call.self?.video && call.cam ? (

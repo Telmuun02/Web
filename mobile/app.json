@@ -27,6 +27,14 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.WAKE_LOCK",
+        "android.permission.BLUETOOTH",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.INTERNET",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WAKE_LOCK",
         "android.permission.BLUETOOTH"
       ]
     },
@@ -76,6 +84,12 @@
         "projectId": "ad5b52d7-8cdb-48f7-b47b-ea2f99d7c313"
       }
     },
-    "owner": "tishka"
+    "owner": "tishka",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ad5b52d7-8cdb-48f7-b47b-ea2f99d7c313"
+    }
   }
 }

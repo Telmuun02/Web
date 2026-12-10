@@ -1,23 +1,23 @@
 /**
  * useMeetingRecorder({ title, media, call }) — хурлыг бичнэ (зөвхөн хөтлөгч — СӨХ-ын дарга).
  * Нэг canvas-д голд даргын дүрс, зүүн талд оролцогчид, баруун талд хурлын чат зурж, бүх хүний дууг AudioContext-оор холиод
- * MediaRecorder (webm) → 5MB тутамд хэсгээр /api/admin/recordings руу (R2 multipart — сүүлчийнхээс бусад хэсэг ≥ 5MB байх ёстой).
+ * MediaRecorder (webm) → яг 5MB хэсгээр /api/admin/recordings руу (R2 multipart — сүүлчийнхээс бусад хэсэг бүр ИЖИЛ хэмжээтэй, ≥ 5MB байх ёстой).
+ *   Хэсэг илгээж чадахгүй бол 3 удаа оролдоно.
  * Бичиж эхэлсний дараа асаасан камер, микрофон, орж ирсэн (эсвэл микрофоноо асаасан) оролцогчийн дуу ч бичлэгт орно.
  * Камергүй үед голд нь даргын нэрийн үсэгтэй дугуй, "Камер асаагүй байна" гэж зурна.
  * Холигчид үргэлж чимээгүй ConstantSource холбоно: эх үүсвэргүй (микрофон унтраалттай, хэн ч дуугараагүй) дууны урсгал
  * дээж гаргадаггүй тул MediaRecorder түүнийг хүлээгээд нэг ч байт бичдэггүй байсан (0 байт файл).
- * Гүйлгэх: MediaRecorder-ын webm-д нийт урт (Duration) байдаггүй тул тоглуулагч гүйлгэж чаддаггүй.
- *   Эхний ≥ 5MB (толгой нь тэнд) санах ойд барина → бусад хэсэг 2, 3, ... дугаартай шууд явна → зогсоход
- *   fixWebmDuration толгойд уртыг бичиж, 1-р хэсэг болгон хамгийн сүүлд илгээнэ (R2 хэсгийг дугаараар нь нийлүүлдэг).
- * Буцаана: { recording, seconds, error, start(), stop() }
+ * Гүйлгэх: webm толгойд нийт уртыг нь нэмнэ (utils/webm). 1-р хэсгийг (толгой нь тэнд) санах ойд барьж, зогсоход уртыг бичээд хамгийн сүүлд илгээнэ.
+ * Буцаана: { recording, saving, seconds, error, start(), stop() }
+ *   stop() → Promise: true — хадгалагдсан, false — алдаа (error-д). Бичээгүй бол undefined. Бичиж/хадгалж байхад таб хаахад browser асууна
  *
  * draw(ctx, video, s) - нэг кадр (1280×720); s — { people, messages, cam, name }
  * plug(c, id, stream) - нэг дууны урсгалыг холигчид холбоно; урсгал солигдвол хуучныг салгана, дуугүй бол юу ч холбохгүй
  */
 
 import { useEffect, useRef, useState } from 'react'
-import fixWebmDuration from 'fix-webm-duration'
 import api from '../api/client'
+import { fill, reserve } from '../utils/webm'
 
 const W = 1280
 const H = 720
@@ -84,10 +84,12 @@ function draw(ctx, video, { people, messages, cam, name }) {
 
 export default function useMeetingRecorder({ title, media, call }) {
   const [recording, setRecording] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [error, setError] = useState('')
   const live = useRef({ people: [], messages: [] })
   const r = useRef(null)
+  const done = useRef(undefined)
 
   useEffect(() => {
     live.current = {
@@ -129,40 +131,59 @@ export default function useMeetingRecorder({ title, media, call }) {
 
       const stream = new MediaStream([...canvas.captureStream(25).getVideoTracks(), ...mix.stream.getAudioTracks()])
       const rec = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 1500000 })
-      const c = { id, rec, audio, mix, video, sources: {}, chunks: [], size: 0, first: null, next: 2, parts: [], queue: Promise.resolve(), began: Date.now() }
+      const c = { id, rec, audio, mix, video, sources: {}, at: -1, buf: new Blob(), first: null, next: 1, parts: [], queue: Promise.resolve(), began: Date.now() }
       r.current = c
 
       const put = async (n, blob) => {
-        c.parts.push(await api.put(`/admin/recordings/${id}/parts/${n}`, blob, { headers: { 'Content-Type': 'application/octet-stream' } }))
+        for (let i = 1; ; i++) {
+          try {
+            c.parts.push(await api.put(`/admin/recordings/${id}/parts/${n}`, blob, { headers: { 'Content-Type': 'application/octet-stream' } }))
+            return
+          } catch (err) {
+            if (i === 3) throw err
+          }
+        }
       }
-      const take = () => {
-        const blob = new Blob(c.chunks, { type: 'video/webm' })
-        c.chunks = []
-        c.size = 0
-        return blob
+      const flush = async (min) => {
+        while (c.buf.size >= min) {
+          const blob = c.buf.slice(0, PART)
+          c.buf = c.buf.slice(PART)
+          if (c.next === 1) c.first = blob
+          else await put(c.next, blob)
+          c.next++
+        }
       }
-      const upload = (blob) => {
-        const n = c.next++
-        c.queue = c.queue.then(() => put(n, blob))
+      const add = async (data) => {
+        if (c.at < 0) {
+          const head = reserve(new Uint8Array(await data.arrayBuffer()))
+          c.at = head.at
+          c.buf = new Blob([head.bytes])
+        } else c.buf = new Blob([c.buf, data])
+        await flush(PART)
       }
 
       rec.ondataavailable = (e) => {
-        if (!e.data.size) return
-        c.chunks.push(e.data)
-        c.size += e.data.size
-        if (c.size < PART) return
-        if (c.first) upload(take())
-        else c.first = take()
+        if (e.data.size) c.queue = c.queue.then(() => add(e.data))
       }
-      rec.onstop = () => {
-        const ms = Date.now() - c.began
-        if (!c.first) c.first = take()
-        else if (c.size > 0) upload(take())
-        c.queue = c.queue
-          .then(async () => put(1, await fixWebmDuration(c.first, ms, { logger: false })))
-          .then(() => api.post(`/admin/recordings/${id}/finish`, { parts: c.parts, duration: Math.round(ms / 1000) }))
-          .catch((err) => setError(err.message))
-      }
+      c.done = new Promise((resolve) => {
+        rec.onstop = () => {
+          const ms = Date.now() - c.began
+          c.queue
+            .then(() => flush(1))
+            .then(() => {
+              if (!c.first) throw new Error('видео бичигдээгүй')
+              return put(1, fill(c.first, c.at, ms))
+            })
+            .then(() => api.post(`/admin/recordings/${id}/finish`, { parts: c.parts, duration: Math.round(ms / 1000) }))
+            .then(() => resolve(true))
+            .catch((err) => {
+              setError(`Бичлэг хадгалагдсангүй: ${err.message}`)
+              done.current = undefined
+              resolve(false)
+            })
+            .finally(() => setSaving(false))
+        }
+      })
 
       c.paint = setInterval(() => draw(ctx, video, live.current), 40)
       c.tick = setInterval(() => setSeconds(Math.round((Date.now() - c.began) / 1000)), 1000)
@@ -176,16 +197,26 @@ export default function useMeetingRecorder({ title, media, call }) {
 
   function stop() {
     const c = r.current
-    if (!c) return
+    if (!c) return done.current
     clearInterval(c.paint)
     clearInterval(c.tick)
     c.rec.stop()
     c.audio.close()
     r.current = null
     setRecording(false)
+    setSaving(true)
+    done.current = c.done
+    return c.done
   }
 
-  useEffect(() => () => stop(), [])
+  useEffect(() => () => { stop() }, [])
 
-  return { recording, seconds, error, start, stop }
+  useEffect(() => {
+    if (!recording && !saving) return
+    const warn = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [recording, saving])
+
+  return { recording, saving, seconds, error, start, stop }
 }

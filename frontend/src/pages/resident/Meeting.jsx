@@ -1,7 +1,7 @@
 /**
  * Хурал — /meeting
  * Онлайн хурлын өрөө (CallRoom): ажилтан хурал нээсэн бол "Нэгдэх" дарж WebRTC-ээр орно.
- * Удахгүй болох хурал, хэлэлцэх асуудал, хуралд орох тохиргоо (камертай эсвэл аватараар нүүрээ нууцлах).
+ * Удахгүй болох хурал, хуралд орох тохиргоо (аватар, микрофон) — оршин суугч камер ашиглахгүй.
  * Доор нь өмнөх хурлын бичлэгүүд (RecordingList) — дарвал /meeting/recordings/:id.
  * GET /api/resident/meeting, GET /api/resident/recordings
  */
@@ -43,14 +43,12 @@ export default function Meeting() {
 
   const { data, error } = useApi('/resident/meeting', null, { fallback: null })
 
-  const [look, setLook] = useState({ mode: 'avatar', avatar: 0, micOff: true })
-  const { mode, avatar, micOff } = look
+  const [look, setLook] = useState({ avatar: 0, micOff: true })
+  const { avatar, micOff } = look
 
   const set = (key) => (value) => setLook((l) => ({ ...l, [key]: value }))
 
   const current = meetingAvatars[avatar]
-  const avatarMode = mode === 'avatar'
-  const modeText = avatarMode ? 'Бусдад аватар тань харагдана' : 'Бусдад нүүр тань харагдана'
 
   if (error) return <div className="res-meeting"><p role="alert">{error}</p></div>
   if (!data) return <div className="res-meeting"><p>Ачааллаж байна…</p></div>
@@ -82,65 +80,32 @@ export default function Meeting() {
             <CalendarMonthOutlined sx={{ fontSize: 18 }} /> Хуанлид нэмэх
           </button>
         </section>
-
-        <section className="mt-agenda" aria-labelledby="ag-title">
-          <h2 id="ag-title">Хэлэлцэх асуудал</h2>
-          {meeting.agenda.map((a) => (
-            <div key={a.id} className="mt-item">
-              <span className="mt-item-n">{a.position + 1}</span>
-              <span className="mt-item-text">
-                <span className="mt-item-title">{a.title}</span>
-                {a.description && <span className="mt-item-desc">{a.description}</span>}
-              </span>
-              {a.poll_id && <span className="mt-vote">Санал хураана</span>}
-            </div>
-          ))}
-        </section>
       </div>
 
       <section className="mt-look" aria-labelledby="look-title">
         <h2 id="look-title">Хуралд хэрхэн харагдах вэ?</h2>
 
-        <div className="mt-preview" role="img" aria-label={modeText}>
-          {avatarMode ? (
-            <span key={avatar} className="mt-preview-avatar" style={{ background: current.bg, color: current.fg }}>
-              <AvatarIcon d={current.d} size={52} />
-            </span>
-          ) : (
-            <span className="mt-preview-cam">[Камерын дүрс]</span>
-          )}
+        <div className="mt-preview" role="img" aria-label={`${current.name} аватар`}>
+          <span key={avatar} className="mt-preview-avatar" style={{ background: current.bg, color: current.fg }}>
+            <AvatarIcon d={current.d} size={52} />
+          </span>
           <span className="mt-preview-name">{user.name}</span>
         </div>
-        <span className="mt-mode-text">{modeText}</span>
-
-        <div className="mt-modes">
-          <button type="button" aria-pressed={!avatarMode} className={avatarMode ? 'mt-mode' : 'mt-mode on'} onClick={() => set('mode')('cam')}>
-            <span className="mt-mode-title">Камертай</span>
-            <span className="mt-mode-hint">Нүүр харагдана</span>
-          </button>
-          <button type="button" aria-pressed={avatarMode} className={avatarMode ? 'mt-mode on' : 'mt-mode'} onClick={() => set('mode')('avatar')}>
-            <span className="mt-mode-title">Аватартай</span>
-            <span className="mt-mode-hint">Нүүрээ нууцална</span>
-          </button>
+        <div className="mt-avatars">
+          {meetingAvatars.map((a, i) => (
+            <button
+              key={a.name}
+              type="button"
+              aria-pressed={i === avatar}
+              aria-label={`${a.name} аватар`}
+              className={i === avatar ? 'mt-avatar on' : 'mt-avatar'}
+              style={{ background: a.bg, color: a.fg }}
+              onClick={() => set('avatar')(i)}
+            >
+              <AvatarIcon d={a.d} size={24} />
+            </button>
+          ))}
         </div>
-
-        {avatarMode && (
-          <div className="mt-avatars">
-            {meetingAvatars.map((a, i) => (
-              <button
-                key={a.name}
-                type="button"
-                aria-pressed={i === avatar}
-                aria-label={`${a.name} аватар`}
-                className={i === avatar ? 'mt-avatar on' : 'mt-avatar'}
-                style={{ background: a.bg, color: a.fg }}
-                onClick={() => set('avatar')(i)}
-              >
-                <AvatarIcon d={a.d} size={24} />
-              </button>
-            ))}
-          </div>
-        )}
 
         <Switch label="Микрофон унтраалттай орох" checked={micOff} onChange={set('micOff')} />
       </section>

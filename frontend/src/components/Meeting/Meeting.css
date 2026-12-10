@@ -201,26 +201,6 @@
   animation: meeting-rec-blink 1.2s ease-in-out infinite;
 }
 
-.call-agenda {
-  flex: 1 1 280px;
-  min-width: 0;
-  display: flex;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--call-text);
-  background: var(--call-glass);
-}
-
-.call-agenda b {
-  color: var(--yellow);
-}
-
 .call-count {
   margin-left: auto;
   display: flex;
@@ -476,16 +456,14 @@
   display: none;
 }
 
-.call-people,
-.call-agenda-list {
+.call-people {
   margin: 0;
   padding: 8px 20px 16px;
   list-style: none;
   overflow-y: auto;
 }
 
-.call-people li,
-.call-agenda-list li {
+.call-people li {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -500,8 +478,7 @@
   font-size: 14px;
 }
 
-.call-people span:not(.call-avatar),
-.call-agenda-list span:last-child {
+.call-people span:not(.call-avatar) {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -510,8 +487,7 @@
   font-weight: 700;
 }
 
-.call-people small,
-.call-agenda-list small {
+.call-people small {
   font-size: 12px;
   font-weight: 400;
   color: var(--muted-text);
@@ -520,22 +496,6 @@
 .call-people svg {
   font-size: 20px;
   color: var(--muted-text);
-}
-
-.call-agenda-n {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  background: var(--tint-navy);
-}
-
-.call-agenda-n.now {
-  color: var(--navy);
-  background: var(--yellow);
 }
 
 .call-bar {
@@ -599,6 +559,12 @@
   transform: translateX(-50%);
 }
 
+.call-saving {
+  margin: 0;
+  color: var(--call-text);
+}
+
+.call-saving,
 .call-rec-error {
   text-align: center;
   padding-bottom: 12px;

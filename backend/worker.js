@@ -14,6 +14,8 @@
  *   Express-ээр дамжуулбал файлыг санах ойд уншдаг тул
  *   production-д Worker-ийн CPU хязгаараас хэтэрч видео гардаггүй байсан
  * video(key, type, request) - (дотоод) R2 объектыг Range толгойгоор нь (206) эсвэл бүтнээр (200) урсгана, байхгүй бол 404
+ * recordPart(request, pathname) - (дотоод) PUT /api/admin/recordings/:id/parts/:n — хурлын бичлэгийн нэг хэсгийг (бие нь видео байт)
+ *   Express-ээр биш R2 руу шууд урсгана → { partNumber, etag } (бусад зам бол null). Зөвхөн бичлэгийг эхлүүлсэн ажилтан
  * saveLogs() - (дотоод) logger-ийн дараалсан мөрүүдийг logs хүснэгтэд бичнэ. Хүсэлт, cron бүрийн дараа ctx.waitUntil-ээр
  *   (хариуг удаашруулахгүй). Алдаа гарвал зөвхөн console-д — logger-оор бичвэл дахин дараалалд орно
  * fetch(request, env, ctx) - Cloudflare-ийн хүсэлт бүр эндээс эхэлнэ
@@ -42,6 +44,8 @@ export { RealtimeHub } from './lib/realtime/durable.js';
 var PORT = 3000;
 var DAILY = '5 16 * * *';
 var MEDIA = /^\/api\/(?:resident\/cameras\/([\w-]+)\/video|(admin|resident)\/recordings\/(\d+)\/file)$/;
+var PART = /^\/api\/admin\/recordings\/(\d+)\/parts\/(\d+)$/;
+var MAX_PART = 20 * 1024 * 1024;
 
 Client_D1.use(env.DB);
 storage.use(env.FILES);
@@ -118,6 +122,26 @@ async function media(request, pathname) {
   return video(rec && rec.status === 'ready' && rec.file_key, 'video/webm', request);
 }
 
+async function recordPart(request, pathname) {
+  var m = PART.exec(pathname);
+  if (!m || request.method !== 'PUT') return null;
+  var client = await identify(tokenFrom(request.headers.get('Cookie'), request.url));
+  if (!client || client.role !== 'admin') return Response.json({ error: 'Нэвтрээгүй байна' }, { status: 401 });
+
+  var rec = await Recordings.find(m[1]);
+  if (!rec || rec.status !== 'recording' || rec.admin_id !== client.userId) return Response.json({ error: 'Бичлэг олдсонгүй' }, { status: 404 });
+  var size = Number(request.headers.get('Content-Length'));
+  if (!size || size > MAX_PART) return Response.json({ error: 'Хэсгийн хэмжээ буруу байна' }, { status: 400 });
+
+  try {
+    var done = await storage.part(rec.file_key, rec.upload_id, Number(m[2]), request.body);
+    return Response.json({ partNumber: done.partNumber, etag: done.etag });
+  } catch (err) {
+    log.error({ err: err, recording: rec.id, part: Number(m[2]), size: size }, 'Бичлэгийн хэсэг хадгалагдсангүй');
+    return Response.json({ error: 'Видео серверт хадгалагдсангүй' }, { status: 500 });
+  }
+}
+
 async function saveLogs() {
   try {
     await Logs.save(log.drain());
@@ -136,6 +160,11 @@ export default {
     if (pathname === '/api/app.apk') return downloadApk();
     var file = await media(request, pathname);
     if (file) return file;
+    var part = await recordPart(request, pathname);
+    if (part) {
+      ctx.waitUntil(saveLogs());
+      return part;
+    }
     var response = await express.fetch(request, env, ctx);
     if (request.method !== 'GET' && request.method !== 'HEAD') ctx.waitUntil(Promise.all([hub().kick(), push.run()]));
     ctx.waitUntil(saveLogs());

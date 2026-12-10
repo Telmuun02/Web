@@ -3,7 +3,9 @@
  * Хуудас: ажилтны бүх хуудсан дээрх чатбот цонх (ChatWidget)
  *
  * send - мессеж илгээж ботын хариу авна (services/adminChatService)
- *   POST /api/admin/chat - { text, history? } → { reply }
+ *   POST /api/admin/chat - { text, history? } → хариултын текст, бичигдэх тусам хэсэг хэсгээр (энгийн текст stream).
+ *   Content-Type нь text/event-stream — text/plain-ийг Cloudflare шахаж (gzip) бүтнээр нь нэг дор илгээдэг
+ *   Эхлэхээс өмнө алдаа гарвал 503 { error }; дундуур тасарвал текстийн төгсгөлд тайлбар нэмнэ
  *   history: сүүлийн мессежүүд [{ from: 'user' | 'bot', text }] — "тэр тоот" гэх мэт үргэлжлүүлсэн асуултад
  *   Асуулт, хариулт, дуудсан функцүүдийг chat_logs-д хадгална (ChatLogs)
  *
@@ -34,19 +36,27 @@ async function send(req, res, next) {
     var admin = await Admins.find(req.user.id);
     if (!admin) return res.status(401).json({ error: 'Нэвтрээгүй байна' });
 
+    var started = false;
+    var write = function (chunk) {
+      if (!started) res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' });
+      started = true;
+      res.write(chunk);
+    };
+
     var reply;
     try {
-      reply = await adminChatService.reply(text, history, adminContext(admin), admin.id);
+      reply = await adminChatService.reply(text, history, adminContext(admin), admin.id, write);
     } catch (err) {
       log.error({ id: admin.id, err: err }, 'Ажилтны чатбот хариулж чадсангүй');
-      return res.status(503).json({ error: 'Туслах түр ажиллахгүй байна. Дараа дахин оролдоно уу' });
+      if (!started) return res.status(503).json({ error: 'Туслах түр ажиллахгүй байна. Дараа дахин оролдоно уу' });
+      return res.end('\n\n(Хариулт тасарлаа. Дахин оролдоно уу)');
     }
 
     await ChatLogs.add('admin', admin.id, text, reply.text, reply.tools).catch(function (err) {
       log.error({ id: admin.id, err: err }, 'Чатын түүх хадгалж чадсангүй');
     });
     log.debug({ id: admin.id, length: text.length, history: history.length }, 'Ажилтны чатбот');
-    res.json({ reply: reply.text });
+    res.end();
   } catch (err) {
     next(err);
   }

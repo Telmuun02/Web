@@ -3,7 +3,8 @@
  * Хар хөх hero: огноо, мэндчилгээ, од (→ /room), чат товч, орцны байшин (төлсөн айл гэрэлтэй, дарвал /room).
  * Доор: энэ сарын төлбөрийн карт (→ /pay), удахгүй болох хурал (→ /meeting), сүүлийн зарлал, миний хүсэлтийн явц, камер.
  * GET /api/resident/home → { unit, entrance: { units: [{ id, floor, paid }] }, bill, news, meeting, request: { latest, done_count } }
- * Камерууд — жишээ өгөгдөл (lib/samples.js)
+ * GET /api/resident/cameras — эхний 2 камер (дарвал /cameras-д видеог нь үзнэ)
+ * "AI туслах" товч (ChatbotFab) → /assistant
  */
 import { View } from 'react-native'
 import { router } from 'expo-router'
@@ -14,9 +15,8 @@ import { useTheme } from '../../lib/theme'
 import useApi from '../../lib/useApi'
 import { money, monthDay, monthOf, relativeDay } from '../../lib/format'
 import { stageStep, steps, requestNote } from '../../lib/requests'
-import { cameras } from '../../lib/samples'
 import {
-  BuildingHero, Button, CameraTile, Card, EventCard, IconButton, Loading, Pill, ProgressBar, Screen, SectionTitle, Stepper, Text,
+  BuildingHero, Button, CameraTile, Card, ChatbotFab, EventCard, IconButton, Loading, Pill, ProgressBar, Screen, SectionTitle, Stepper, Text,
 } from '../../components/UI'
 
 const weekdays = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба']
@@ -26,7 +26,8 @@ export default function Home() {
   const c = useTheme()
   const { top } = useSafeAreaInsets()
   const { user } = useAuth()
-  const { data, error, loading, reload } = useApi('/resident/home')
+  const { data, error, loading, reload } = useApi('/resident/home', ['invoices', 'payments', 'announcements', 'requests', 'meetings'])
+  const cameras = useApi('/resident/cameras').data?.cameras ?? []
   if (!data) return <Loading error={error} onRetry={reload} />
 
   const { unit, entrance, bill, news, meeting, request } = data
@@ -62,7 +63,8 @@ export default function Home() {
   )
 
   return (
-    <Screen header={hero} onRefresh={reload} refreshing={loading} style={{ marginTop: -40 }}>
+    <View style={{ flex: 1 }}>
+    <Screen header={hero} onRefresh={reload} refreshing={loading} style={{ marginTop: -40, paddingBottom: 84 }}>
       <Card>
         {bill ? (
           <>
@@ -127,8 +129,10 @@ export default function Home() {
 
       <SectionTitle title="Камер" action={`Бүгдийг харах (${cameras.length})`} onPress={() => router.push('/cameras')} />
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        {cameras.slice(0, 2).map((cam) => <CameraTile key={cam.id} camera={cam} onPress={() => router.push('/cameras')} />)}
+        {cameras.slice(0, 2).map((cam) => <CameraTile key={cam.id} name={cam.name} onPress={() => router.push('/cameras')} />)}
       </View>
     </Screen>
+    <ChatbotFab onPress={() => router.push('/assistant')} />
+    </View>
   )
 }

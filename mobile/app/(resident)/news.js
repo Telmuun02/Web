@@ -78,7 +78,7 @@ function PollCard({ poll, onVoted }) {
 
 export default function News() {
   const c = useTheme()
-  const { data, error, loading, reload, setData } = useApi('/resident/news')
+  const { data, error, loading, reload, setData } = useApi('/resident/news', ['announcements', 'announcement_comments', 'polls', 'poll_votes', 'meetings'])
   const [tab, setTab] = useState('posts')
   if (!data) return <Loading error={error} onRetry={reload} />
 

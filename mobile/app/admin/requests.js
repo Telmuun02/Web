@@ -11,7 +11,6 @@ import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import api from '../../lib/api'
 import useApi from '../../lib/useApi'
-import { useTableChange } from '../../lib/realtime'
 import { relativeDay } from '../../lib/format'
 import { categories, positions, stages } from '../../lib/labels'
 import { stageStep, steps } from '../../lib/requests'
@@ -23,15 +22,11 @@ const stageLabel = { open: 'Нээлттэй', ...stages }
 export default function Requests() {
   const c = useTheme()
   const [stage, setStage] = useState('open')
-  const list = useApi(`/admin/requests?stage=${stage}`)
-  const counts = useApi('/admin/requests/counts')
+  const list = useApi(`/admin/requests?stage=${stage}`, ['requests'])
+  const counts = useApi('/admin/requests/counts', ['requests'])
   const staff = useApi('/admin/staff')
   const [openId, setOpenId] = useState(null)
   const [message, setMessage] = useState('')
-  useTableChange(['requests'], () => {
-    list.reload()
-    counts.reload()
-  })
 
   const rows = list.data?.rows ?? []
   const open = rows.find((r) => r.id === openId)

@@ -2,7 +2,9 @@
  * Чатбот — баруун доод буланд бөөрөнхий товч, дарахад чатын цонх гарна. Дуугаар асууж болно (useRecorder).
  * mode: 'resident' (ResidentLayout) | 'admin' (Layout) — өөр API, мэндчилгээтэй.
  * Ажилтны бот өмнөх 10 мессежийг хамт авч үргэлжилсэн асуултыг ойлгоно,
- * оршин суугчийнх зардал хэмнэхийн тулд зөвхөн одоогийн мессежийг авна
+ * оршин суугчийнх зардал хэмнэхийн тулд зөвхөн одоогийн мессежийг авна.
+ * Хариулт stream-ээр ирнэ (fetch + TextDecoderStream): ботын мессеж { streaming: true } үүсэж, ирсэн хэсэг бүрээр нэмэгдэнэ.
+ *   Эхний хэсэг ирэх хүртэл "..." харагдана; stream-ийн үеэр шинэ мессеж илгээхгүй (waiting)
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -40,7 +42,7 @@ function storageKey(mode, userId) {
 
 function loadMessages(mode, userId) {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey(mode, userId)))
+    const saved = JSON.parse(sessionStorage.getItem(storageKey(mode, userId)))?.filter((m) => m.text).map((m) => ({ ...m, streaming: undefined }))
     if (Array.isArray(saved) && saved.length) {
       if (saved[saved.length - 1].from === 'user') {
         return [...saved, { from: 'bot', text: 'Хариулт тасарсан. Дахин илгээнэ үү.', error: true }]
@@ -63,7 +65,9 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
   const recorder = useRecorder({ maxSeconds: 15, onLimit: () => finishVoice() })
   const left = recorder.maxSeconds - recorder.seconds
 
-  const waiting = messages[messages.length - 1].from === 'user'
+  const last = messages[messages.length - 1]
+  const thinking = last.from === 'user' || (last.streaming && !last.text)
+  const waiting = last.from === 'user' || last.streaming
 
   useEffect(() => {
     try {
@@ -160,10 +164,24 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
     setMessages((m) => [...m, { from: 'user', text }])
 
     try {
-      const { reply } = await api.post(config.chat, { text, history })
-      setMessages((m) => [...m, { from: 'bot', text: reply }])
+      const res = await fetch(`/api${config.chat}`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, history }),
+      })
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Сервертэй холбогдож чадсангүй')
+
+      setMessages((m) => [...m, { from: 'bot', text: '', streaming: true }])
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        setMessages((m) => [...m.slice(0, -1), { ...m[m.length - 1], text: m[m.length - 1].text + value }])
+      }
+      setMessages((m) => [...m.slice(0, -1), { from: 'bot', text: m[m.length - 1].text.trim() }])
     } catch (err) {
-      setMessages((m) => [...m, { from: 'bot', text: err.message, error: true }])
+      setMessages((m) => [...m.filter((x) => !(x.streaming && !x.text)).map((x) => ({ ...x, streaming: undefined })), { from: 'bot', text: err.message, error: true }])
     }
   }
 
@@ -183,12 +201,12 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
           </header>
 
           <div className="chat-list" ref={listRef}>
-            {messages.map((m, i) => (
+            {messages.filter((m) => m.text).map((m, i) => (
               <div key={i} className={`chat-msg chat-msg-${m.from}${m.error ? ' chat-msg-error' : ''}`}>
                 {m.text}
               </div>
             ))}
-            {waiting && <div className="chat-msg chat-msg-bot chat-typing">...</div>}
+            {thinking && <div className="chat-msg chat-msg-bot chat-typing">...</div>}
           </div>
 
           <form className="chat-form" onSubmit={send}>

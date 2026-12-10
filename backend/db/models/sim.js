@@ -105,7 +105,7 @@ async function polls() {
     .whereIn('id', sims)
     .orWhere(function (q) { q.where('starts_at', '<=', now()).where('ends_at', '>', now()); })
     .orderBy('id', 'desc');
-  var list = await Promise.all(rows.map(function (r) { return Polls.results(r.id); }));
+  var list = await Polls.results(rows.map(function (r) { return r.id; }));
   return list.map(function (p, i) { return { ...p, open: Boolean(rows[i].open), sim: sims.includes(p.id) }; });
 }
 

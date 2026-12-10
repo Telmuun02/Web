@@ -26,7 +26,7 @@ const avatars = [
 
 export default function Meeting() {
   const c = useTheme()
-  const { data, error, loading, reload } = useApi('/resident/meeting')
+  const { data, error, loading, reload } = useApi('/resident/meeting', ['meetings'])
   const [mode, setMode] = useState('avatar')
   const [avatar, setAvatar] = useState(0)
   const [micOff, setMicOff] = useState(true)

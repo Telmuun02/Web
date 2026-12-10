@@ -2,6 +2,7 @@
  * Самбар — /admin (вэбийн admin/Dashboard.jsx, дизайны AdminPhone)
  * Өнөөдрийн орлого, сарын төлөлт, нээлттэй хүсэлт; орц бүрийн төлөлтийн зураг; идэвхтэй санал хураалт;
  * сүүлийн төлбөр, шинэ хүсэлт, их өртэй айлууд.
+ * Доод буланд "AI туслах" товч (ChatbotFab) → /admin/assistant
  * GET /api/admin/dashboard → { today, month, openRequests, building: [{ number, perFloor, units: [{ code, paid }] }], payments, requests, poll, debtors }
  */
 import { View } from 'react-native'
@@ -10,17 +11,18 @@ import { useTheme } from '../../lib/theme'
 import useApi from '../../lib/useApi'
 import { money, relativeDay } from '../../lib/format'
 import { categories } from '../../lib/labels'
-import { BuildingHero, Card, Loading, MenuRow, ProgressBar, Screen, SectionTitle, StatGrid, Text } from '../../components/UI'
+import { BuildingHero, Card, ChatbotFab, Loading, MenuRow, ProgressBar, Screen, SectionTitle, StatGrid, Text } from '../../components/UI'
 
 export default function Dashboard() {
   const c = useTheme()
-  const { data, error, loading, reload } = useApi('/admin/dashboard')
+  const { data, error, loading, reload } = useApi('/admin/dashboard', ['payments', 'invoices', 'requests', 'polls', 'poll_votes'])
   if (!data) return <Loading error={error} onRetry={reload} />
 
   const { today, month, openRequests, building, payments, requests, poll, debtors } = data
 
   return (
-    <Screen onRefresh={reload} refreshing={loading}>
+    <View style={{ flex: 1 }}>
+    <Screen onRefresh={reload} refreshing={loading} style={{ paddingBottom: 84 }}>
       <StatGrid
         items={[
           { label: 'Өнөөдрийн орлого', value: money(today.amount) },
@@ -73,5 +75,7 @@ export default function Dashboard() {
         ))}
       </Card>
     </Screen>
+    <ChatbotFab onPress={() => router.push('/admin/assistant')} />
+    </View>
   )
 }

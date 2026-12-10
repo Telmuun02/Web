@@ -10,7 +10,7 @@ import { Card, Loading, MenuRow, Notice, Screen, Text } from '../../components/U
 
 export default function Settings() {
   const c = useTheme()
-  const { data, error, loading, reload } = useApi('/admin/staff')
+  const { data, error, loading, reload } = useApi('/admin/staff', ['admins'])
   if (!data) return <Loading error={error} onRetry={reload} />
 
   return (

@@ -11,7 +11,8 @@
  * team(superId) - супер админд харьяалагдах бүх ажилтан (хаагдсан нь ч), нэрээр
  * byAdmin(q, column, adminId) - (дотоод) adminId өгсөн бол query-г тэр ажилтнаар шүүнэ; массив бол тэдгээрээр (whereIn)
  * recentActions(limit, adminId) - сүүлийн үйлдлүүд: бүртгэсэн төлбөр, нийтэлсэн зарлал, үүсгэсэн санал хураалт, шинээс нь (adminId өгвөл зөвхөн тэр ажилтных)
- * monthCounts(adminId) - ажилтны энэ сард бүртгэсэн төлбөр, нийтэлсэн зарлал, үүсгэсэн санал хураалтын тоо
+ * monthCounts(adminId) - ажилтны энэ сард бүртгэсэн төлбөр, нийтэлсэн зарлал, үүсгэсэн санал хураалтын тоо { payments, announcements, polls }.
+ *   Массив өгвөл { [id]: {...} } — бүх ажилтныг 3 query-гээр (ажилтан бүрт 3 биш)
  */
 
 var db = require('..');
@@ -77,12 +78,20 @@ async function recentActions(limit, adminId) {
 
 async function monthCounts(adminId) {
   var from = monthStart();
-  var [payments, announcements, polls] = await Promise.all([
-    db('payments').where('recorded_by', adminId).where('paid_at', '>=', from).count({ n: '*' }).first(),
-    db('announcements').where('created_by', adminId).where('created_at', '>=', from).count({ n: '*' }).first(),
-    db('polls').where('created_by', adminId).where('created_at', '>=', from).count({ n: '*' }).first(),
+  var count = function (table, column, date) {
+    return byAdmin(db(table).select(column + ' as id').count({ n: '*' }).where(date, '>=', from).groupBy(column), column, adminId);
+  };
+  var rows = await Promise.all([
+    count('payments', 'recorded_by', 'paid_at'),
+    count('announcements', 'created_by', 'created_at'),
+    count('polls', 'created_by', 'created_at'),
   ]);
-  return { payments: Number(payments.n), announcements: Number(announcements.n), polls: Number(polls.n) };
+  var ids = [].concat(adminId);
+  var out = Object.fromEntries(ids.map(function (id) { return [id, { payments: 0, announcements: 0, polls: 0 }]; }));
+  ['payments', 'announcements', 'polls'].forEach(function (key, i) {
+    rows[i].forEach(function (r) { if (out[r.id]) out[r.id][key] = Number(r.n); });
+  });
+  return Array.isArray(adminId) ? out : out[adminId];
 }
 
 module.exports = { ...base, findForLogin, findWithPassword, list, team, recentActions, monthCounts };

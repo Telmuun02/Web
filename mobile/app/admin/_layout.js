@@ -1,7 +1,7 @@
 /**
  * Ажилтны хуудсууд (role 'admin', level 'admin' — супер админ /super) — вэбийн /admin/... замуудтай ижил.
  * Доод tab (дизайнтай ижил): Самбар, Төлбөр, Хүсэлт, Зарлал, Чат, Цэс; бусад нь Цэсээс орно
- *   (Профайл, Санал асуулга, Хурал, бичлэг, шууд хурал, Тоотууд, Тайлан, Тохиргоо)
+ *   (Профайл, Санал асуулга, Хурал, бичлэг, шууд хурал, Тоотууд, Тайлан, Тохиргоо); AI туслах — Самбарын товчоос
  */
 import RoleTabs from '../../components/RoleTabs'
 
@@ -20,6 +20,7 @@ const pages = [
   { name: 'units', title: 'Тоотууд' },
   { name: 'reports', title: 'Тайлан' },
   { name: 'settings', title: 'Тохиргоо' },
+  { name: 'assistant', title: 'AI туслах' },
 ]
 
 export default function AdminLayout() {

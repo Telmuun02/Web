@@ -6,12 +6,14 @@
  * POST /api/admin/invoices/:id/payments { amount, method }
  *
  * load(offset) - жагсаалт татна (0 бол шинээр, бусад үед араас нь залгана); pay() - төлбөр бүртгэнэ
+ * Нэхэмжлэл, төлбөр өөрчлөгдөхөд (realtime) жагсаалтыг эхнээс нь дахин татна
  */
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import api from '../../lib/api'
 import useApi from '../../lib/useApi'
+import { useTableChange } from '../../lib/realtime'
 import { money, monthDay, monthOf } from '../../lib/format'
 import { invoiceStatus, methods } from '../../lib/labels'
 import { BottomSheet, Button, Card, FilterPills, MenuRow, Notice, Pill, Screen, Segmented, Text, TextField } from '../../components/UI'
@@ -20,7 +22,7 @@ const statusTabs = ['all', 'overdue', 'unpaid', 'partial', 'paid']
 
 export default function Invoices() {
   const c = useTheme()
-  const counts = useApi('/admin/invoices/counts')
+  const counts = useApi('/admin/invoices/counts', ['invoices', 'payments'])
   const [status, setStatus] = useState('all')
   const [q, setQ] = useState('')
   const [list, setList] = useState({ rows: [], next: null, error: '', loading: true })
@@ -46,6 +48,8 @@ export default function Invoices() {
     const t = setTimeout(() => load(0), 300)
     return () => clearTimeout(t)
   }, [status, q])
+
+  useTableChange(['invoices', 'payments'], () => load(0))
 
   function start(inv) {
     setOpen(inv)

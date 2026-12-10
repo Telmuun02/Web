@@ -14,7 +14,7 @@ import { Loading, Notice, Segmented } from '../../components/UI'
 
 export default function Chat() {
   const { user } = useAuth()
-  const { data, error, reload } = useApi('/messages')
+  const { data, error, reload } = useApi('/messages', ['chat_messages'])
   const [key, setKey] = useState('entrance')
   const room = data?.rooms.find((r) => r.key === key) ?? data?.rooms[0]
   const chat = useChatRoom(room ? `/messages/${encodeURIComponent(room.room)}` : null)

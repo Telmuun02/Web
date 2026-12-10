@@ -4,11 +4,13 @@
  *
  * AuthProvider({ children }) - app/_layout.js-д бүх дэлгэцийг ороно
  * useAuth() → { user, setUser, login(token), logout() } — setUser: профайл засварласны дараа
- *   login(token) - token хадгалаад хэрэглэгчийг дахин татна; logout() - token устгана
+ *   login(token) - token хадгалаад хэрэглэгчийг дахин татна; logout() - push token-ыг backend-ээс хасаад token устгана
+ * Нэвтэрсэн үед push мэдэгдэлд бүртгэнэ (lib/push.js)
  */
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import api, { setToken } from './api'
+import { unregisterPush, usePush } from './push'
 
 const AuthContext = createContext(null)
 
@@ -24,7 +26,10 @@ export function AuthProvider({ children }) {
     setUser(await api.get('/auth/me'))
   }
 
+  usePush(user)
+
   async function logout() {
+    await unregisterPush()
     await setToken(null)
     setUser(null)
   }

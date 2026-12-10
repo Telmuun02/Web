@@ -118,11 +118,7 @@ async function getAnnouncements(me, input) {
 async function getPolls(me) {
   var [polls, myVotes] = await Promise.all([Polls.list(me.unit.entrance_id), Polls.votesOfUnit(me.unit.id)]);
 
-  var active = await Promise.all(
-    polls
-      .filter(function (p) { return p.status === 'active'; })
-      .map(function (p) { return Polls.results(p.id); })
-  );
+  var active = await Polls.results(polls.filter(function (p) { return p.status === 'active'; }).map(function (p) { return p.id; }));
 
   return {
     active: active.map(function (p) {

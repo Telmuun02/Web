@@ -1,7 +1,7 @@
 /**
  * RecordingList — хурлын хуудасны доорх "Хурлын бичлэгүүд": огноо, сэдэв, үргэлжлэх хугацаа, хэмжээ. Мөр дээр дарвал үзэх хуудас руу.
  * side — 'admin' (/admin/meeting) эсвэл 'resident' (/meeting): API ба үзэх хуудасны зам үүгээр солигдоно
- * GET /api/{side}/recordings → { recordings: [{ id, title, size, duration, created_at, admin_name }] } — 20 сек тутам шинэчилнэ (хурал дууссаны дараа шинэ бичлэг гарна)
+ * GET /api/{side}/recordings → { recordings: [{ id, title, size, duration, created_at, admin_name }] } — бичлэг бэлэн болоход realtime-аар шинэчилнэ (migration 0030)
  */
 
 import { Link } from 'react-router-dom'
@@ -12,7 +12,7 @@ import { duration } from '../../utils/format'
 import './Meeting.css'
 
 export default function RecordingList({ side = 'admin' }) {
-  const { data, error } = useApi(`/${side}/recordings`, null, { refreshEvery: 20 })
+  const { data, error } = useApi(`/${side}/recordings`, null, { live: ['recordings'] })
   const base = side === 'admin' ? '/admin/meeting' : '/meeting'
   const list = data?.recordings ?? []
 

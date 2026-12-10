@@ -3,7 +3,9 @@
  * Хуудас: оршин суугчийн бүх хуудсан дээрх чатбот цонх (ChatWidget)
  *
  * send - мессеж илгээж ботын хариу авна (services/chatService)
- *   POST /api/resident/chat - { text } → { reply }
+ *   POST /api/resident/chat - { text } → хариултын текст, бичигдэх тусам хэсэг хэсгээр (энгийн текст stream).
+ *   Content-Type нь text/event-stream — text/plain-ийг Cloudflare шахаж (gzip) бүтнээр нь нэг дор илгээдэг
+ *   Эхлэхээс өмнө алдаа гарвал 503 { error }; дундуур тасарвал текстийн төгсгөлд тайлбар нэмнэ
  *   Асуулт, хариулт, дуудсан функцүүдийг chat_logs-д хадгална (ChatLogs)
  *
  * residentContext(me) - (дотоод) ботод өгөх оршин суугчийн үндсэн мэдээлэл
@@ -35,19 +37,27 @@ async function send(req, res, next) {
 
     var context = residentContext(me);
 
+    var started = false;
+    var write = function (chunk) {
+      if (!started) res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' });
+      started = true;
+      res.write(chunk);
+    };
+
     var reply;
     try {
-      reply = await chatService.reply(text, context, me);
+      reply = await chatService.reply(text, context, me, write);
     } catch (err) {
       log.error({ id: me.user.id, err: err }, 'Чатбот хариулж чадсангүй');
-      return res.status(503).json({ error: 'Туслах түр ажиллахгүй байна. Дараа дахин оролдоно уу' });
+      if (!started) return res.status(503).json({ error: 'Туслах түр ажиллахгүй байна. Дараа дахин оролдоно уу' });
+      return res.end('\n\n(Хариулт тасарлаа. Дахин оролдоно уу)');
     }
 
     await ChatLogs.add('resident', me.user.id, text, reply.text, reply.tools).catch(function (err) {
       log.error({ id: me.user.id, err: err }, 'Чатын түүх хадгалж чадсангүй');
     });
     log.debug({ id: me.user.id, unit: me.unit.code, length: text.length }, 'Чатбот');
-    res.json({ reply: reply.text });
+    res.end();
   } catch (err) {
     next(err);
   }

@@ -16,13 +16,14 @@ async function show(req, res, next) {
     var admins = await Admins.team(req.user.id);
     var active = admins.filter(function (a) { return a.active; });
 
-    var [recent, team] = await Promise.all([
+    var [recent, counts] = await Promise.all([
       Admins.recentActions(10, admins.map(function (a) { return a.id; })),
-      Promise.all(active.map(async function (a) {
-        var c = await Admins.monthCounts(a.id);
-        return { id: a.id, name: a.name, position: a.position, month: c.payments + c.announcements + c.polls };
-      })),
+      Admins.monthCounts(active.map(function (a) { return a.id; })),
     ]);
+    var team = active.map(function (a) {
+      var c = counts[a.id];
+      return { id: a.id, name: a.name, position: a.position, month: c.payments + c.announcements + c.polls };
+    });
 
     res.json({
       counts: { total: admins.length, active: active.length, blocked: admins.length - active.length },

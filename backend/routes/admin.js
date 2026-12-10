@@ -82,7 +82,6 @@ router.post('/recordings', recordingsController.start);
 router.put('/recordings/:id(\\d+)/parts/:n(\\d+)', recordingsController.part);
 router.post('/recordings/:id(\\d+)/finish', recordingsController.finish);
 router.get('/recordings/:id(\\d+)', recordingsController.show);
-router.get('/recordings/:id(\\d+)/file', recordingsController.file);
 
 
 module.exports = router;

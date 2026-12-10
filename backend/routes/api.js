@@ -12,6 +12,7 @@ var superRoutes = require('./super');
 var simRoutes = require('./sim');
 var simKey = require('../middleware/simKey');
 var sfuController = require('../controllers/sfuController');
+var pushController = require('../controllers/pushController');
 
 var router = express.Router();
 
@@ -38,6 +39,9 @@ router.post('/messages/:room/read', auth, messagesController.read);
 
 router.get('/announcements/:id(\\d+)/comments', auth, commentsController.index);
 router.post('/announcements/:id(\\d+)/comments', auth, commentsController.store);
+
+router.post('/push', auth, pushController.save);
+router.delete('/push', auth, pushController.remove);
 
 router.get('/sfu/ice', auth, sfuController.ice);
 router.all('/sfu/sessions/*', auth, sfuController.proxy);

@@ -254,7 +254,7 @@ async function getEntrances() {
 async function getPolls() {
   var list = await Polls.list();
   var active = list.filter(function (p) { return p.status === 'active'; });
-  var results = await Promise.all(active.map(function (p) { return Polls.results(p.id); }));
+  var results = await Polls.results(active.map(function (p) { return p.id; }));
   return list.map(function (p) {
     var r = results.find(function (x) { return x && x.id === p.id; });
     return {

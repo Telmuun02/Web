@@ -19,10 +19,10 @@ import { BottomSheet, Button, Card, Loading, MenuRow, Notice, Pill, Screen, Text
 export default function Units() {
   const c = useTheme()
   const [q, setQ] = useState('')
-  const units = useApi(`/admin/units${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`)
-  const pending = useApi('/admin/units/pending')
+  const units = useApi(`/admin/units${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`, ['units', 'users'])
+  const pending = useApi('/admin/units/pending', ['users'])
   const [openId, setOpenId] = useState(null)
-  const detail = useApi(openId ? `/admin/units/${openId}` : null)
+  const detail = useApi(openId ? `/admin/units/${openId}` : null, ['units', 'users', 'invoices', 'payments'])
   const [phone, setPhone] = useState('')
   const [codes, setCodes] = useState({})
   const [message, setMessage] = useState('')

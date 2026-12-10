@@ -18,7 +18,7 @@ const empty = { title: '', body: '', audience: 'all', important: false }
 
 export default function Announcements() {
   const c = useTheme()
-  const { data, error, loading, reload } = useApi('/admin/announcements')
+  const { data, error, loading, reload } = useApi('/admin/announcements', ['announcements'])
   const units = useApi('/admin/units')
   const entrances = [...new Set((units.data ?? []).map((u) => u.entrance))].sort((a, b) => a - b)
   const audiences = [{ value: 'all', label: 'Бүх орц' }, ...entrances.map((n) => ({ value: String(n), label: `${n}-р орц` }))]

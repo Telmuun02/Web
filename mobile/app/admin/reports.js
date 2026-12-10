@@ -12,7 +12,7 @@ import { Card, Loading, ProgressBar, Screen, StatGrid, Text } from '../../compon
 
 export default function Reports() {
   const c = useTheme()
-  const { data, error, loading, reload } = useApi('/admin/reports')
+  const { data, error, loading, reload } = useApi('/admin/reports', ['payments', 'invoices', 'expenses', 'requests', 'published_reports'])
   if (!data) return <Loading error={error} onRetry={reload} />
 
   const { months, totals, overdue, reserve, avg_resolve_hours: hours } = data

@@ -8,14 +8,18 @@
  * const call = useCall(host)
  *   join(meeting?) — host: { title, entrance } (хурал нээнэ), оршин суугч: хуралд орно. Анх микрофон (host-д камер) зөвшөөрөл асууна
  *   leave(), toggle('audio' | 'video'), sendChat(body)
+ *   setQuality('f' | 'h' | 'q') — авах видеоны чанар ('f' = Авто), авсан видеог tracks/update-ээр шинэчилнэ (вэбтэй ижил)
  *   → { people ([{ id, name, unit, host, mic, cam, stream }] — өөрөөс бусад), self ({ stream, audio, video }), mic, cam,
- *       messages, me, live, joined, title, error }
+ *       messages, me, live, joined, title, error, quality }
  *
  * kindsOf(host) - илгээх track-ууд; sfu(path, data, method) - SFU proxy; connected(pc) - холбогдтол хүлээнэ
  * iceServers() - STUN + TURN (UDP хаалттай сүлжээнд TCP/TLS 443-аар), :53 порттойг хасна
  * announce(c, on) - асаалттай track-уудаа { type: 'publish' }-ээр зарлана; publish(c, media, on) - session үүсгэж track-уудаа нийтэлнэ
+ * remote(c, key, mid) - SFU-ээс авах track; видео бол c.rid давхаргаас эхэлнэ
+ * renegotiate(c, res) - SFU шаардвал SDP-г дахин тохируулна
  * pull(c) - бусдын хараахан аваагүй track-уудыг SFU-ээс авна, дахин оролдох track байвал true
- * Simulcast: host видеог 3 давхаргаар (LAYERS: 720/360/180p, 30 fps) илгээнэ; pull-д AUTO — 720-оос эхэлж сүлжээ муудвал SFU доош шилжүүлнэ.
+ * prefer(c) - авсан видеонуудын давхаргыг c.rid болгоно
+ * Simulcast: host видеог 3 давхаргаар (LAYERS: 720/360/180p, 30 fps) илгээнэ; pull — сонгосон давхаргаас эхэлж сүлжээ муудвал SFU доош шилжүүлнэ.
  */
 import { useEffect, useRef, useState } from 'react'
 import { MediaStream, RTCPeerConnection, mediaDevices } from 'react-native-webrtc'
@@ -29,7 +33,6 @@ const LAYERS = [
   { rid: 'h', scaleResolutionDownBy: 2, maxBitrate: 400_000, maxFramerate: 30 },
   { rid: 'q', scaleResolutionDownBy: 4, maxBitrate: 120_000, maxFramerate: 30 },
 ]
-const AUTO = { preferredRid: 'f', priorityOrdering: 'asciibetical', ridNotAvailable: 'asciibetical' }
 
 const notices = {
   closed: 'Хурал эхлээгүй байна. Ажилтан хурлыг эхлүүлсний дараа нэгдэнэ үү.',
@@ -80,6 +83,19 @@ async function publish(c, media, on) {
   announce(c, on.current)
 }
 
+function remote(c, key, mid) {
+  const [sessionId, trackName] = key.split('/')
+  const simulcast = { preferredRid: c.rid, priorityOrdering: 'asciibetical', ridNotAvailable: 'asciibetical' }
+  return { location: 'remote', sessionId, trackName, mid, ...(trackName === 'video' && { simulcast }) }
+}
+
+async function renegotiate(c, res) {
+  if (!res.requiresImmediateRenegotiation) return
+  await c.pc.setRemoteDescription(res.sessionDescription)
+  await c.pc.setLocalDescription(await c.pc.createAnswer())
+  await sfu(c.session + '/renegotiate', { sessionDescription: c.pc.localDescription }, 'put')
+}
+
 async function pull(c) {
   const want = c.list
     .filter((p) => p.session !== c.session)
@@ -91,23 +107,19 @@ async function pull(c) {
     c.pulled[key] = {}
     c.tries[key] = (c.tries[key] ?? 0) + 1
   })
-  const res = await sfu(c.session + '/tracks/new', {
-    tracks: want.map((key) => {
-      const [sessionId, trackName] = key.split('/')
-      return { location: 'remote', sessionId, trackName, ...(trackName === 'video' && { simulcast: AUTO }) }
-    }),
-  })
+  const res = await sfu(c.session + '/tracks/new', { tracks: want.map((key) => remote(c, key)) })
   res.tracks.forEach((t) => {
     const key = t.sessionId + '/' + t.trackName
     if (t.errorCode) delete c.pulled[key]
     else c.mids[t.mid] = key
   })
-  if (res.requiresImmediateRenegotiation) {
-    await c.pc.setRemoteDescription(res.sessionDescription)
-    await c.pc.setLocalDescription(await c.pc.createAnswer())
-    await sfu(c.session + '/renegotiate', { sessionDescription: c.pc.localDescription }, 'put')
-  }
+  await renegotiate(c, res)
   return res.tracks.some((t) => t.errorCode)
+}
+
+async function prefer(c) {
+  const tracks = Object.entries(c.mids).filter(([, key]) => key.endsWith('/video')).map(([mid, key]) => remote(c, key, mid))
+  if (tracks.length) await renegotiate(c, await sfu(c.session + '/tracks/update', { tracks }, 'put'))
 }
 
 export default function useCall(host) {
@@ -123,6 +135,8 @@ export default function useCall(host) {
   const [title, setTitle] = useState('')
   const [live, setLive] = useState(null)
   const [error, setError] = useState('')
+  const [quality, setQualityState] = useState('f')
+  const rid = useRef('f')
 
   function apply() {
     const m = media.current
@@ -173,7 +187,7 @@ export default function useCall(host) {
 
   function start() {
     stop()
-    const c = { pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), kinds: kindsOf(host), list: [], pulled: {}, tries: {}, mids: {}, streams: {}, queue: Promise.resolve() }
+    const c = { pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), kinds: kindsOf(host), list: [], pulled: {}, tries: {}, mids: {}, streams: {}, queue: Promise.resolve(), rid: rid.current }
     c.pc.addEventListener('track', (e) => {
       const pulled = c.pulled[c.mids[e.transceiver.mid]]
       if (!pulled) return
@@ -262,5 +276,13 @@ export default function useCall(host) {
     if (!send({ type: 'chat', body })) throw new Error(notices.offline)
   }
 
-  return { people, self, mic: flags.audio, cam: flags.video, messages, me, live, joined, title, error, join, leave, toggle, sendChat }
+  function setQuality(r) {
+    rid.current = r
+    setQualityState(r)
+    if (!call.current) return
+    call.current.rid = r
+    queue(prefer)
+  }
+
+  return { people, self, mic: flags.audio, cam: flags.video, messages, me, live, joined, title, error, quality, join, leave, toggle, sendChat, setQuality }
 }

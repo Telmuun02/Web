@@ -6,51 +6,52 @@
  * Супер админ: /super/... (ажилтны Layout + RequireRole role="admin" level="super"), цэс нь Navbar-ын superItems.
  * Оршин суугч: /... (ResidentLayout + RequireRole).
  * admin болон resident хуудсууд тус тусдаа өөр хуудас, layout-тай.
+ * Хуудас, layout бүр lazy — тухайн хүн орсон хуудсынхаа кодыг л татна (Suspense нь main.jsx-д)
  * logout() - POST /api/auth/logout, хэрэглэгчийг цэвэрлэнэ
  */
 
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import api from './api/client'
 import { homePath } from './utils/home'
 import RequireRole from './components/RequireRole'
 
-import Layout from './components/admin/Layout'
-import Dashboard from './pages/admin/Dashboard'
-import Invoices from './pages/admin/Invoices'
-import Profile from './pages/admin/Profile'
-import Requests from './pages/admin/Requests'
-import Announcements from './pages/admin/Announcements'
-import Polls from './pages/admin/Polls'
-import Units from './pages/admin/Units'
-import Reports from './pages/admin/Reports'
-import Settings from './pages/admin/Settings'
-import AdminChat from './pages/admin/Chat'
-import AdminMeeting from './pages/admin/Meeting'
-import AdminRecording from './pages/admin/Recording'
+const Layout = lazy(() => import('./components/admin/Layout'))
+const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
+const Invoices = lazy(() => import('./pages/admin/Invoices'))
+const Profile = lazy(() => import('./pages/admin/Profile'))
+const Requests = lazy(() => import('./pages/admin/Requests'))
+const Announcements = lazy(() => import('./pages/admin/Announcements'))
+const Polls = lazy(() => import('./pages/admin/Polls'))
+const Units = lazy(() => import('./pages/admin/Units'))
+const Reports = lazy(() => import('./pages/admin/Reports'))
+const Settings = lazy(() => import('./pages/admin/Settings'))
+const AdminChat = lazy(() => import('./pages/admin/Chat'))
+const AdminMeeting = lazy(() => import('./pages/admin/Meeting'))
+const AdminRecording = lazy(() => import('./pages/admin/Recording'))
 
-import SuperDashboard from './pages/super/Dashboard'
-import SuperAdmins from './pages/super/Admins'
-import SuperAudit from './pages/super/Audit'
-import SuperLogs from './pages/super/Logs'
-import SuperProfile from './pages/super/Profile'
+const SuperDashboard = lazy(() => import('./pages/super/Dashboard'))
+const SuperAdmins = lazy(() => import('./pages/super/Admins'))
+const SuperAudit = lazy(() => import('./pages/super/Audit'))
+const SuperLogs = lazy(() => import('./pages/super/Logs'))
+const SuperProfile = lazy(() => import('./pages/super/Profile'))
 
-import ResidentLayout from './components/resident/ResidentLayout'
-import Home from './pages/resident/Home'
-import ResidentPay from './pages/resident/Pay'
-import ResidentRequests from './pages/resident/Requests'
-import ResidentMeeting from './pages/resident/Meeting'
-import ResidentNews from './pages/resident/News'
-import ResidentCameras from './pages/resident/Cameras'
-import ResidentProfile from './pages/resident/Profile'
-import ResidentChat from './pages/resident/Chat'
-import ResidentRoom from './pages/resident/Room'
-import ResidentTransparency from './pages/resident/Transparency'
+const ResidentLayout = lazy(() => import('./components/resident/ResidentLayout'))
+const Home = lazy(() => import('./pages/resident/Home'))
+const ResidentPay = lazy(() => import('./pages/resident/Pay'))
+const ResidentRequests = lazy(() => import('./pages/resident/Requests'))
+const ResidentMeeting = lazy(() => import('./pages/resident/Meeting'))
+const ResidentNews = lazy(() => import('./pages/resident/News'))
+const ResidentCameras = lazy(() => import('./pages/resident/Cameras'))
+const ResidentProfile = lazy(() => import('./pages/resident/Profile'))
+const ResidentChat = lazy(() => import('./pages/resident/Chat'))
+const ResidentRoom = lazy(() => import('./pages/resident/Room'))
+const ResidentTransparency = lazy(() => import('./pages/resident/Transparency'))
 
-import Login from './pages/Login'
-import ForgotPassword from './pages/ForgotPassword'
-import NotFound from './pages/NotFound'
-import Landing from './pages/Landing'
+const Login = lazy(() => import('./pages/Login'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const Landing = lazy(() => import('./pages/Landing'))
 
 function App() {
   const [user, setUser] = useState(null)

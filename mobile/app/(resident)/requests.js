@@ -30,7 +30,7 @@ const emptyForm = { type: 'plumbing', title: '', body: '', anonymous: false }
 
 export default function Requests() {
   const c = useTheme()
-  const { data: list, error, loading, reload } = useApi('/resident/requests')
+  const { data: list, error, loading, reload } = useApi('/resident/requests', ['requests'])
   const [tab, setTab] = useState('list')
   const [form, setForm] = useState(emptyForm)
   const [sending, setSending] = useState(false)

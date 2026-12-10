@@ -4,7 +4,7 @@
  *
  * base: all, find, where, create, update, remove
  * active() - одоо явагдаж байгаа санал хураалтууд
- * results(id) - сонголт бүрийн санал, ирц, босгод хүрсэн эсэх
+ * results(id) - сонголт бүрийн санал, ирц, босгод хүрсэн эсэх. Массив өгвөл олныг нь зэрэг 3 query-гээр (тус бүрт 3 биш)
  * createWithOptions(data, labels) - санал хураалт сонголтуудтай нь хамт үүсгэнэ (db.batch — нэг transaction)
  * vote(pollId, optionId, userId) - санал өгөх, тоотыг оршин суугчаас авна. Тоот аль хэдийн өгсөн бол саналаа солино
  * voteStats(pollId) - нийт санал, сүүлийн 1 цагийнх
@@ -30,29 +30,37 @@ async function active() {
 }
 
 async function results(id) {
-  var poll = await base.find(id);
-  if (!poll) return null;
+  var ids = [].concat(id);
+  var [polls, options, unitsIn] = await Promise.all([
+    db('polls').whereIn('id', ids),
+    db('poll_options as o')
+      .leftJoin('poll_votes as v', 'v.option_id', 'o.id')
+      .select('o.id', 'o.poll_id', 'o.label')
+      .count({ votes: 'v.id' })
+      .whereIn('o.poll_id', ids)
+      .groupBy('o.id', 'o.poll_id', 'o.label', 'o.position')
+      .orderBy('o.position'),
+    unitCounts(),
+  ]);
 
-  var options = await db('poll_options as o')
-    .leftJoin('poll_votes as v', 'v.option_id', 'o.id')
-    .select('o.id', 'o.label')
-    .count({ votes: 'v.id' })
-    .where('o.poll_id', id)
-    .groupBy('o.id', 'o.label', 'o.position')
-    .orderBy('o.position');
-
-  var totalUnits = (await unitCounts())(poll.entrance_id);
-  var voted = 0;
-
-  poll.options = options.map(function (o) {
-    voted += Number(o.votes);
-    return { id: o.id, label: o.label, votes: Number(o.votes) };
+  var out = ids.map(function (pid) {
+    var poll = polls.find(function (p) { return p.id === Number(pid); });
+    if (!poll) return null;
+    var totalUnits = unitsIn(poll.entrance_id);
+    var voted = 0;
+    poll.options = options
+      .filter(function (o) { return o.poll_id === poll.id; })
+      .map(function (o) {
+        voted += Number(o.votes);
+        return { id: o.id, label: o.label, votes: Number(o.votes) };
+      });
+    poll.voted_units = voted;
+    poll.total_units = totalUnits;
+    poll.turnout_percent = totalUnits ? Math.round((voted / totalUnits) * 100) : 0;
+    poll.quorum_reached = poll.turnout_percent >= poll.threshold_percent;
+    return poll;
   });
-  poll.voted_units = voted;
-  poll.total_units = totalUnits;
-  poll.turnout_percent = totalUnits ? Math.round((voted / totalUnits) * 100) : 0;
-  poll.quorum_reached = poll.turnout_percent >= poll.threshold_percent;
-  return poll;
+  return Array.isArray(id) ? out.filter(Boolean) : out[0];
 }
 
 async function createWithOptions(data, labels) {

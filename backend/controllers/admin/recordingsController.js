@@ -1,5 +1,5 @@
 /**
- * Хурлын бичлэг - /api/admin/recordings (index, show, file нь /api/resident/recordings-д ч бас — зөвхөн үзэх)
+ * Хурлын бичлэг - /api/admin/recordings (index, show нь /api/resident/recordings-д ч бас — зөвхөн үзэх)
  * Хуудас: admin Meeting (/admin/meeting) — хөтлөгчийн "Бичих" товч (frontend hooks/useMeetingRecorder.js)
  * Видео файл нь R2-д (lib/storage.js, local дээр backend/.data/files/), мэдээлэл нь recordings хүснэгтэд.
  *
@@ -13,8 +13,7 @@
  *   POST /api/admin/recordings/:id/finish { parts: [{ partNumber, etag }], duration } → { recording }
  * show - нэг бичлэгийн мэдээлэл
  *   GET /api/admin/recordings/:id → { recording }
- * file - видеог R2-оос уншиж дамжуулна. Range толгой (bytes=a-b) ирвэл зөвхөн тэр хэсгийг 206-аар — тоглуулагч гүйлгэж чадна
- *   GET /api/admin/recordings/:id/file
+ * Видео (GET /api/{admin|resident}/recordings/:id/file) Express-ээр биш worker.js → media()-оор R2-оос шууд урсна
  *
  * readBody(req) - (дотоод) хүсэлтийн биеийг Buffer болгоно (MAX_PART-аас том бол алдаа)
  */
@@ -96,24 +95,4 @@ async function show(req, res, next) {
   }
 }
 
-async function file(req, res, next) {
-  try {
-    var rec = await Recordings.find(req.params.id);
-    if (!rec || rec.status !== 'ready' || !rec.size) return res.status(404).json({ error: 'Бичлэг олдсонгүй' });
-
-    var m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
-    var start = m && m[1] ? Number(m[1]) : m && m[2] ? Math.max(0, rec.size - Number(m[2])) : 0;
-    var end = m && m[1] && m[2] ? Math.min(Number(m[2]), rec.size - 1) : rec.size - 1;
-    if (start > end) return res.status(416).set('Content-Range', 'bytes */' + rec.size).end();
-
-    var obj = await storage.get(rec.file_key, m ? { offset: start, length: end - start + 1 } : undefined);
-    if (!obj) return res.status(404).json({ error: 'Бичлэг олдсонгүй' });
-    res.set({ 'Content-Type': TYPE, 'Accept-Ranges': 'bytes' });
-    if (m) res.status(206).set('Content-Range', 'bytes ' + start + '-' + end + '/' + rec.size);
-    res.send(Buffer.from(await new Response(obj.body).arrayBuffer()));
-  } catch (err) {
-    next(err);
-  }
-}
-
-module.exports = { index, start, part, finish, show, file };
+module.exports = { index, start, part, finish, show };

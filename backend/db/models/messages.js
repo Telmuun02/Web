@@ -13,7 +13,7 @@
  * unread(room, readerType, readerId) - уншаагүй мессежийн тоо (өөрийнхөө бичснийг тоолохгүй)
  * last(room) - сүүлийн мессеж
  * sohThreads(adminId) - СӨХ-тэй бичигдсэн бүх тоотын чат: тоот, утаснууд, сүүлийн мессеж, уншаагүй
- * entranceGroups() - орц бүрийн групп: айл, сүүлийн мессеж
+ * entranceGroups() - орц бүрийн групп: айл, сүүлийн мессеж (бүх орцныг 2 query-гээр)
  * residentsOf(entranceId) - орцны оршин суугчид (онлайн жагсаалтад)
  *
  * withSender() - (дотоод) мессеж + илгээгчийн нэр, тоот / албан тушаал
@@ -166,14 +166,19 @@ async function sohThreads(adminId) {
 }
 
 async function entranceGroups() {
-  var entrances = await db('entrances as e')
-    .select('e.id', 'e.number')
-    .select(db.raw('(SELECT COUNT(DISTINCT s.unit_id) FROM users s JOIN units u ON u.id = s.unit_id WHERE u.entrance_id = e.id) AS homes'))
-    .orderBy('e.number');
-  return Promise.all(entrances.map(async function (e) {
+  var lastIds = db('chat_messages').where('room', 'like', 'entrance:%').where('hidden', 0).max('id').groupBy('room');
+  var [entrances, lasts] = await Promise.all([
+    db('entrances as e')
+      .select('e.id', 'e.number')
+      .select(db.raw('(SELECT COUNT(DISTINCT s.unit_id) FROM users s JOIN units u ON u.id = s.unit_id WHERE u.entrance_id = e.id) AS homes'))
+      .orderBy('e.number'),
+    withSender().whereIn('m.id', lastIds),
+  ]);
+  return entrances.map(function (e) {
     var room = entranceRoom(e.id);
-    return { room: room, entrance: { id: e.id, number: e.number }, homes: Number(e.homes), last: await last(room) };
-  }));
+    var lastRow = lasts.find(function (x) { return x.room === room; });
+    return { room: room, entrance: { id: e.id, number: e.number }, homes: Number(e.homes), last: lastRow ? toMessage(lastRow) : null };
+  });
 }
 
 async function residentsOf(entranceId) {

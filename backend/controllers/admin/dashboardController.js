@@ -32,14 +32,14 @@ async function month() {
 
 async function building() {
   var entrances = await Entrances.list();
-  return Promise.all(entrances.map(async function (e) {
-    var units = await Invoices.entranceMonth(e.id);
+  var units = await Invoices.entranceMonth(entrances.map(function (e) { return e.id; }));
+  return entrances.map(function (e) {
     return {
       number: e.number,
       perFloor: e.units_per_floor || 4,
-      units: units.map(function (u) { return { code: u.code, paid: u.paid }; }),
+      units: units.filter(function (u) { return u.entrance_id === e.id; }).map(function (u) { return { code: u.code, paid: u.paid }; }),
     };
-  }));
+  });
 }
 
 async function payments() {

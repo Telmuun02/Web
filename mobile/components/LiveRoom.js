@@ -1,7 +1,7 @@
 /**
  * LiveRoom({ host }) — шууд хурлын дэлгэц (дизайны MeetingRoom): бараан дэвсгэр, дээр гарчиг + "Шууд · mm:ss" + оролцогчийн тоо,
  * хэлэлцэх асуудал (оршин суугчид, GET /api/resident/meeting), том хэсэгт хөтлөгч (камертай бол дүрс), доор оролцогчид 3 баганаар
- * (өөрөө — шар хүрээтэй, 5-аас олон бол "+N"), доод талд товчнууд: Мик, Камер (зөвхөн host), Чат, Гарах.
+ * (өөрөө — шар хүрээтэй, 5-аас олон бол "+N"), доод талд товчнууд: Мик, Камер (зөвхөн host), Чанар (зөвхөн оршин суугч — Авто → 360p → 180p), Чат, Гарах.
  * Чат — BottomSheet дотор ChatThread. Нэгдэхээс өмнө: хурал явагдаж байвал "Нэгдэх" (host-д гарчиг бичээд "Хурал нээх").
  * useCall (lib/useCall.js) — react-native-webrtc тул Expo Go дээр ажиллахгүй, development build хэрэгтэй.
  *
@@ -21,6 +21,8 @@ import useCall from '../lib/useCall'
 import ChatThread from './ChatThread'
 import { BottomSheet, Button, Notice, Text, TextField } from './UI'
 
+const QUALITY = { f: 'Авто', h: '360p', q: '180p' }
+const NEXT = { f: 'h', h: 'q', q: 'f' }
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
 function Tile({ name, sub, mic, stream, video, self }) {
@@ -152,6 +154,7 @@ export default function LiveRoom({ host }) {
       <View style={{ flexDirection: 'row', gap: 6 }}>
         <Control icon={call.mic ? 'mic' : 'mic-off'} label={call.mic ? 'Мик асаалттай' : 'Мик унтраалттай'} on={call.mic} onPress={() => call.toggle('audio')} />
         {host && <Control icon={call.cam ? 'videocam' : 'videocam-off'} label={call.cam ? 'Камер' : 'Камер унтраалттай'} on={call.cam} onPress={() => call.toggle('video')} />}
+        {!host && <Control icon="high-quality" label={QUALITY[call.quality]} on={call.quality === 'f'} onPress={() => call.setQuality(NEXT[call.quality])} />}
         <Control icon="chat-bubble-outline" label="Чат" onPress={() => setChat(true)} />
         <Control icon="call-end" label={host ? 'Дуусгах' : 'Гарах'} danger onPress={leave} />
       </View>

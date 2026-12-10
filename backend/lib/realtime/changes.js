@@ -6,12 +6,13 @@
  * latestId() - change_log-ийн хамгийн сүүлийн id (анх холбогдоход хуучин өөрчлөлтийг алгасна)
  * read(afterId) - afterId-аас хойшхи өөрчлөлтүүд
  * tablesFor(client, list) - client-д харагдах өөрчлөлт { tables, inserted }:
- *   ажилтан бүгдийг, оршин суугч нийтийнхийг болон өөрийн тоотынхыг л харна
+ *   ажилтан бүгдийг, оршин суугч нийтийнхийг болон өөрийн тоотынхыг л харна.
+ *   СӨХ-тэй хувийн чатын мессеж (chat_messages, unit_id-тай — migration 0029) зөвхөн тэр тоотод очно
  */
 
 var db = require('../../db');
 
-var PUBLIC_TABLES = ['announcements', 'announcement_comments', 'polls', 'poll_votes', 'meetings', 'chat_messages', 'expenses', 'published_reports'];
+var PUBLIC_TABLES = ['announcements', 'announcement_comments', 'polls', 'poll_votes', 'meetings', 'chat_messages', 'expenses', 'published_reports', 'recordings'];
 var UNIT_TABLES = ['invoices', 'payments', 'requests', 'users', 'units'];
 
 async function latestId() {
@@ -27,7 +28,9 @@ function tablesFor(client, list) {
   var tables = new Set();
   var inserted = new Set();
   list.forEach(function (c) {
-    if (client.role === 'admin' || PUBLIC_TABLES.includes(c.tbl) || (UNIT_TABLES.includes(c.tbl) && c.unit_id === client.unitId)) {
+    var unitOnly = UNIT_TABLES.includes(c.tbl) || (c.tbl === 'chat_messages' && c.unit_id != null);
+    var visible = unitOnly ? c.unit_id === client.unitId : PUBLIC_TABLES.includes(c.tbl);
+    if (client.role === 'admin' || visible) {
       tables.add(c.tbl);
       if (c.op === 'insert') inserted.add(c.tbl);
     }

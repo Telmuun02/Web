@@ -11,7 +11,7 @@ import { Card, MenuRow, Text } from './UI'
 
 export default function RecordingList({ side }) {
   const c = useTheme()
-  const { data, error } = useApi(`/${side}/recordings`)
+  const { data, error } = useApi(`/${side}/recordings`, ['recordings'])
   const list = data?.recordings ?? []
   const base = side === 'admin' ? '/admin/meeting' : '/meeting'
 

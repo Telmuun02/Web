@@ -26,11 +26,7 @@ async function index(req, res, next) {
       Meetings.next(me.unit.entrance_id),
     ]);
 
-    var active = await Promise.all(
-      polls
-        .filter(function (p) { return p.status === 'active'; })
-        .map(function (p) { return Polls.results(p.id); })
-    );
+    var active = await Polls.results(polls.filter(function (p) { return p.status === 'active'; }).map(function (p) { return p.id; }));
 
     var past = polls
       .filter(function (p) { return p.status === 'ended'; })

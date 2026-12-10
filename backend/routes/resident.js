@@ -39,7 +39,6 @@ router.get('/meeting', meetingController.show);
 
 router.get('/recordings', recordingsController.index);
 router.get('/recordings/:id(\\d+)', recordingsController.show);
-router.get('/recordings/:id(\\d+)/file', recordingsController.file);
 
 router.get('/cameras', camerasController.index);
 

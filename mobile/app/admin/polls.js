@@ -16,7 +16,7 @@ const inWeek = () => new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 
 
 export default function Polls() {
   const c = useTheme()
-  const { data, error, loading, reload } = useApi('/admin/polls')
+  const { data, error, loading, reload } = useApi('/admin/polls', ['polls', 'poll_votes'])
   const [form, setForm] = useState(null)
   const [message, setMessage] = useState('')
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))

@@ -10,13 +10,13 @@
  *   - Анализ шаарддаг тул effort 'medium'
  *   - cache_control: tools + system тогтмол тул давталт бүрт кэшээс уншина (хямд, хурдан)
  *
- * reply(text, history, context, adminId) - мессежид хариулна → { text, tools: [{ name, input }] (дуудсан функцүүд) }. adminId (token-оос) — record_payment, undo_payment түүний нэрээр
+ * reply(text, history, context, adminId, onText) - мессежид хариулна → { text, tools: [{ name, input }] (дуудсан функцүүд) }. adminId (token-оос) — record_payment, undo_payment түүний нэрээр
  *   history: [{ from: 'user' | 'bot', text }] — хуучнаас шинэ рүү, одоогийн мессежгүйгээр
+ *   Хариулт бичигдэх тусам onText(хэсэг)-ийг дуудна (streaming). text — onText-ээр илгээсэн бүгд (алхмуудын хооронд мөр шилжинэ)
  *
  * toMessages(history, text) - (дотоод) түүхийг Claude-ийн messages болгоно (user-ээр эхэлж, ээлжилнэ)
- * request(system, messages, toolChoice) - (дотоод) хүсэлт бүрийн нийтлэг тохиргоо
+ * request(system, messages, toolChoice, onText) - (дотоод) хүсэлт бүрийн нийтлэг тохиргоо, stream-ээр
  * runTools(response, adminId) - (дотоод) хүссэн функцүүдийг зэрэг ажиллуулж tool_result-ууд буцаана
- * extractText(response) - (дотоод) хариултын text блокуудыг нийлүүлнэ
  */
 
 var Anthropic = require('@anthropic-ai/sdk').default;
@@ -65,8 +65,8 @@ function toMessages(history, text) {
   return messages;
 }
 
-function request(system, messages, toolChoice) {
-  return client.beta.messages.create({
+function request(system, messages, toolChoice, onText) {
+  var stream = client.beta.messages.stream({
     model: MODEL,
     max_tokens: MAX_TOKENS,
     output_config: { effort: 'medium' },
@@ -78,6 +78,8 @@ function request(system, messages, toolChoice) {
     tool_choice: toolChoice,
     messages: messages,
   });
+  stream.on('text', onText);
+  return stream.finalMessage();
 }
 
 async function runTools(response, adminId) {
@@ -97,15 +99,24 @@ async function runTools(response, adminId) {
   );
 }
 
-async function reply(text, history, context, adminId) {
+async function reply(text, history, context, adminId, onText) {
   var system = SYSTEM + '\n\n' + context;
   var messages = toMessages(history, text);
+  var shown = '';
+  var gap = false;
+  var emit = function (d) {
+    if (gap && shown) d = '\n' + d;
+    gap = false;
+    shown += d;
+    onText(d);
+  };
 
   var response;
   var tools = [];
   for (var round = 1; round <= MAX_ROUNDS; round++) {
     var last = round === MAX_ROUNDS;
-    response = await request(system, messages, { type: last ? 'none' : 'auto' });
+    gap = true;
+    response = await request(system, messages, { type: last ? 'none' : 'auto' }, emit);
     log.debug({
       round: round,
       input: response.usage.input_tokens,
@@ -124,20 +135,13 @@ async function reply(text, history, context, adminId) {
 
   if (response.stop_reason === 'refusal') {
     log.warn({ category: response.stop_details && response.stop_details.category }, 'Claude татгалзсан');
-    return { text: 'Уучлаарай, энэ асуултад хариулж чадахгүй байна.', tools: tools };
+    emit((shown ? '\n' : '') + 'Уучлаарай, энэ асуултад хариулж чадахгүй байна.');
+  } else if (response.stop_reason === 'max_tokens') {
+    emit('\n\n(Хариулт хэт урт болж таслагдлаа — асуултаа нарийсгаж асууна уу.)');
+  } else if (!shown.trim()) {
+    emit('Уучлаарай, хариулт гаргаж чадсангүй. Дахин оролдоно уу.');
   }
-
-  var answer = extractText(response);
-  if (response.stop_reason === 'max_tokens') answer += '\n\n(Хариулт хэт урт болж таслагдлаа — асуултаа нарийсгаж асууна уу.)';
-  return { text: answer || 'Уучлаарай, хариулт гаргаж чадсангүй. Дахин оролдоно уу.', tools: tools };
-}
-
-function extractText(response) {
-  return response.content
-    .filter(function (b) { return b.type === 'text'; })
-    .map(function (b) { return b.text; })
-    .join('\n')
-    .trim();
+  return { text: shown.trim(), tools: tools };
 }
 
 module.exports = { reply };

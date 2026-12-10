@@ -4,7 +4,8 @@
  * buildingId өгвөл тухайн байраар шүүнэ, өгөхгүй бол бүх байр
  *
  * base: all, find, where, create, update, remove
- * paidPerInvoice() - (дотоод) нэхэмжлэл бүрийн төлөгдсөн дүн, join-д
+ * paidPerInvoice(unitId) - (дотоод) нэхэмжлэл бүрийн төлөгдсөн дүн, join-д. unitId өгвөл зөвхөн тэр тоотын төлбөрийг нэгтгэнэ
+ *   (бүх payments-ийг биш — тоот нэг бүрийн хуудас төлбөр нэмэгдэх тусам удаашрахгүй)
  * inScope(q, period, search) - (дотоод) list, counts-ын нийтлэг нөхцөл
  * searchUnit(q, search) - (дотоод) тоотын дугаар эсвэл оршин суугчийн нэрээр хайх (inScope, debtors)
  * thisMonth() - (дотоод) энэ сарын 1-ний өдөр
@@ -19,7 +20,7 @@
  *   мөр бүрт index-ээр (payments.invoice_id) хайна — бүх төлбөрийг нэгтгэх join-оос хэдэн арав дахин цөөн мөр уншина
  * monthProgress(buildingId) - энэ сарын нэхэмжлэлээс хэд нь бүрэн төлөгдсөн
  * currentForUnit(unitId) - тоотын энэ сарын нэхэмжлэл, төлсөн дүн, задаргааны мөрүүдтэй (lines)
- * entranceMonth(entranceId) - орцны тоот бүр энэ сард төлсөн эсэх ("орцны гэрэл")
+ * entranceMonth(entranceId) - орцны тоот бүр энэ сард төлсөн эсэх ("орцны гэрэл"). Массив өгвөл олон орцыг нэг query-гээр
  * onTimeCount(unitId) - сүүлийн 12 сард хугацаандаа төлсөн сарын тоо
  * ensureMonth() - энэ сарын нэхэмжлэлгүй тоот бүрт өмнөх сарын дүн, задаргааг хуулж үүсгэнэ (төлөх хугацаа өмнөхөөс 1 сарын дараа).
  *   Дахин дуудахад давхардахгүй. worker.js-ийн өдөр бүрийн cron дууддаг. Хариу: үүсгэсэн нэхэмжлэлийн тоо
@@ -35,13 +36,15 @@ var Units = require('./units');
 
 var base = createModel('invoices');
 
-function paidPerInvoice() {
-  return db('payments').select('invoice_id').sum({ paid: 'amount' }).groupBy('invoice_id').as('p');
+function paidPerInvoice(unitId) {
+  var q = db('payments').select('invoice_id').sum({ paid: 'amount' }).groupBy('invoice_id').as('p');
+  if (unitId) q.whereIn('invoice_id', db('invoices').select('id').where('unit_id', unitId));
+  return q;
 }
 
 async function forUnit(unitId) {
   return db('invoices as i')
-    .leftJoin(paidPerInvoice(), 'p.invoice_id', 'i.id')
+    .leftJoin(paidPerInvoice(unitId), 'p.invoice_id', 'i.id')
     .select('i.*', db.raw('COALESCE(p.paid, 0) AS paid'))
     .where('i.unit_id', unitId)
     .orderBy('i.period', 'desc');
@@ -220,7 +223,7 @@ function thisMonth() {
 
 async function currentForUnit(unitId) {
   var row = await db('invoices as i')
-    .leftJoin(paidPerInvoice(), 'p.invoice_id', 'i.id')
+    .leftJoin(paidPerInvoice(unitId), 'p.invoice_id', 'i.id')
     .select('i.*', db.raw('COALESCE(p.paid, 0) AS paid'))
     .where('i.unit_id', unitId)
     .where('i.period', thisMonth())
@@ -235,11 +238,11 @@ async function entranceMonth(entranceId) {
     .leftJoin('invoices as i', function () {
       this.on('i.unit_id', 'u.id').andOn('i.period', thisMonth());
     })
-    .select('u.id', 'u.code', 'u.floor', 'i.status')
-    .where('u.entrance_id', entranceId)
+    .select('u.id', 'u.entrance_id', 'u.code', 'u.floor', 'i.status')
+    .whereIn('u.entrance_id', [].concat(entranceId))
     .orderBy([{ column: 'u.floor', order: 'desc' }, { column: 'u.code' }]);
   return rows.map(function (r) {
-    return { id: r.id, code: r.code, floor: r.floor, paid: r.status === 'paid' };
+    return { id: r.id, entrance_id: r.entrance_id, code: r.code, floor: r.floor, paid: r.status === 'paid' };
   });
 }
 

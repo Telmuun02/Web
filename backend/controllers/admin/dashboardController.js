@@ -1,28 +1,7 @@
-/**
- * Самбар - /api/admin/dashboard
- * Хуудас: admin Dashboard (/admin) — canvas "Удирдлагын самбар — ажилтан (шууд)", Invoices-ийн "Өр ихтэй" таб
- *
- * show - самбарын бүх өгөгдөл нэг дор (alerts — хүлээж аваагүй анхааруулгууд)
- *   GET /api/admin/dashboard
- * resolveAlert - анхааруулгыг "Хүлээж авлаа" (олдохгүй / аль хэдийн авсан бол 404)
- *   PATCH /api/admin/alerts/:id
- * topDebtors - өр ихтэй тоотууд (q: тоот эсвэл оршин суугчийн нэрээр хайх)
- *   GET /api/admin/dashboard/debtors?limit=&q=
- *
- * Дотоод туслах (show дуудна):
- *   (огноо: lib/time.js — Монголын цагаар)
- *   month - энэ сарын төлөлт: төлсөн тоот, нэхэмжилсэн, цугласан
- *   building - байрны "гэрэл": орц бүрийн тоот бүр энэ сард төлсөн эсэх (дээд давхраас доош), perFloor — нэг давхрын айл
- *   payments - сүүлийн 6 төлбөр
- *   requests - шийдээгүй хүсэлтүүд: хариугүй (хариуцагчгүй) нь эхэндээ, хүлээж авсан ажилтны нэртэй
- *   poll - идэвхтэй санал хураалт: ирц, босго, дуусах огноо
- */
-
 var { Invoices, Payments, Requests, Polls, Units, Entrances, Alerts } = require('../../db/models');
 var log = require('../../lib/logger').child({ module: 'dashboard' });
 var time = require('../../lib/time');
-
-var methodLabel = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлэн', card: 'Карт' };
+var { methodNames } = require('../../lib/labels');
 
 async function month() {
   var [row] = await Invoices.monthlySummary(time.monthStart(0));
@@ -50,7 +29,7 @@ async function payments() {
       unit: p.code,
       name: p.name || '—',
       amount: p.amount,
-      via: methodLabel[p.method],
+      via: methodNames[p.method],
       paidAt: p.paid_at,
     };
   });
@@ -89,55 +68,43 @@ async function poll() {
   };
 }
 
-async function show(req, res, next) {
-  try {
-    var [today, monthStats, openRequests, buildingList, paymentList, requestList, pollStats, debtors, alerts] =
-      await Promise.all([
-        Payments.todayTotal(),
-        month(),
-        Requests.openCount(),
-        building(),
-        payments(),
-        requests(),
-        poll(),
-        Invoices.debtors(5),
-        Alerts.active(),
-      ]);
+async function show(req, res) {
+  var [today, monthStats, openRequests, buildingList, paymentList, requestList, pollStats, debtors, alerts] =
+    await Promise.all([
+      Payments.todayTotal(),
+      month(),
+      Requests.openCount(),
+      building(),
+      payments(),
+      requests(),
+      poll(),
+      Invoices.debtors(5),
+      Alerts.active(),
+    ]);
 
-    res.json({
-      today: today,
-      month: monthStats,
-      openRequests: openRequests,
-      building: buildingList,
-      payments: paymentList,
-      requests: requestList,
-      poll: pollStats,
-      debtors: debtors,
-      alerts: alerts,
-    });
-  } catch (err) {
-    next(err);
-  }
+  res.json({
+    today: today,
+    month: monthStats,
+    openRequests: openRequests,
+    building: buildingList,
+    payments: paymentList,
+    requests: requestList,
+    poll: pollStats,
+    debtors: debtors,
+    alerts: alerts,
+  });
 }
 
-async function topDebtors(req, res, next) {
-  try {
-    var q = String(req.query.q || '').trim();
-    res.json(await Invoices.debtors(Number(req.query.limit) || 6, null, q));
-  } catch (err) {
-    next(err);
-  }
+async function topDebtors(req, res) {
+  var q = String(req.query.q || '').trim();
+  res.json(await Invoices.debtors(Number(req.query.limit) || 6, q));
 }
 
-async function resolveAlert(req, res, next) {
-  try {
-    var alert = await Alerts.resolve(Number(req.params.id), req.user.id);
-    if (!alert) return res.status(404).json({ error: 'Анхааруулга олдсонгүй' });
-    log.info({ by: req.user.id, alert: alert.id, kind: alert.kind }, 'Анхааруулгыг хүлээж авлаа');
-    res.json(alert);
-  } catch (err) {
-    next(err);
-  }
+async function resolveAlert(req, res) {
+  var alert = await Alerts.resolve(Number(req.params.id), req.user.id);
+  if (!alert) return res.status(404).json({ error: 'Анхааруулга олдсонгүй' });
+  log.info({ by: req.user.id, alert: alert.id, kind: alert.kind }, 'Анхааруулгыг хүлээж авлаа');
+  res.json(alert);
 }
 
 module.exports = { show, topDebtors, resolveAlert };

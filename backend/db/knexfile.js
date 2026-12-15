@@ -1,8 +1,5 @@
 /**
- * Knex CLI-ийн тохиргоо — зөвхөн seed-д (npm run seed) хэрэглэнэ, компьютер дээрх .data/dev.sqlite руу бичнэ.
- * Хүснэгтүүдийг migrations/*.sql үүсгэнэ (npm run migrate), knex migration ашиглахаа больсон.
- *
- * Seed - өгөгдлийн сангийн хүснэгтүүдэд анхны өгөгдлийг оруулах
+ * knex командын тохиргоо: локал SQLite болон seeds хавтас.
  */
 
 var path = require('path');

@@ -1,5 +1,8 @@
 /**
- * Нууц үгийн талбар — нүдний товчоор харуулж / нууж болно
+ * Нууц үгийн талбар.
+ * Ашигладаг газрууд:
+ * pages/ForgotPassword
+ * pages/Login
  */
 
 import { useState } from 'react'

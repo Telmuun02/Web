@@ -1,5 +1,3 @@
--- Хурлын бичлэг: файл нь R2-д (file_key), энд зөвхөн мэдээлэл. status: 'recording' (бичиж байна) | 'ready'
-
 CREATE TABLE recordings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,

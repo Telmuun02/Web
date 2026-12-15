@@ -1,12 +1,3 @@
-/**
- * Утсаар бүртгүүлэх / нууц үг сэргээх — verify.mn (reverse SMS):
- *   1) утас → POST /api/auth/verify → код ба 144773 дугаар
- *   2) хэрэглэгч өөрийн утаснаас кодоо 144773 руу SMS-ээр илгээнэ, бид 3 сек тутам шалгана
- *   3) баталгаажмагц нууц үг тохируулна → POST /api/auth/verify/:id/complete
- *      тоотод холбогдсон бол шууд нэвтэрнэ, үгүй бол СӨХ тоотод холбохыг хүлээнэ (pending)
- * mode: 'register' (/register) | 'reset' (/forgot-password) — урсгал нь адилхан, бичиг нь өөр
- */
-
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
@@ -14,6 +5,7 @@ import SmsOutlined from '@mui/icons-material/SmsOutlined'
 import AuthLayout from '../components/Auth/AuthLayout'
 import PasswordInput from '../components/Auth/PasswordInput'
 import api from '../api/client'
+import useNow from '../hooks/useNow'
 import { homePath } from '../utils/home'
 import './styles/Auth.css'
 
@@ -36,11 +28,10 @@ export default function ForgotPassword({ mode = 'reset', onLogin }) {
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [now, setNow] = useState(() => Date.now())
+  const now = useNow()
 
   useEffect(() => {
     if (step !== 'sms' || !session) return
-    const tick = setInterval(() => setNow(Date.now()), 1000)
     const poll = setInterval(async () => {
       try {
         const { status, activated } = await api.get(`/auth/verify/${session.id}`)
@@ -55,10 +46,7 @@ export default function ForgotPassword({ mode = 'reset', onLogin }) {
       } catch {
       }
     }, POLL_MS)
-    return () => {
-      clearInterval(tick)
-      clearInterval(poll)
-    }
+    return () => clearInterval(poll)
   }, [step, session])
 
   async function start(e) {
@@ -68,7 +56,6 @@ export default function ForgotPassword({ mode = 'reset', onLogin }) {
     try {
       const created = await api.post('/auth/verify', { phone: phone.trim() })
       setSession(created)
-      setNow(Date.now())
       setStep('sms')
     } catch (err) {
       setError(err.message)
@@ -191,6 +178,7 @@ export default function ForgotPassword({ mode = 'reset', onLogin }) {
           </button>
         </form>
       )}
+
       {step === 'pending' && (
         <div className="auth-card">
           <div className="auth-head">

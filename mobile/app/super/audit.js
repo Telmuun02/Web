@@ -1,8 +1,3 @@
-/**
- * Үйлдлийн бүртгэл — /super/audit (вэбийн super/Audit.jsx)
- * Өөрийн ажилтнуудын сүүлийн 100 үйлдэл, ажилтнаар шүүнэ
- * GET /api/super/admins (шүүлтүүр), GET /api/super/audit?admin=:id
- */
 import { useState } from 'react'
 import useApi from '../../lib/useApi'
 import { dateTime } from '../../lib/format'

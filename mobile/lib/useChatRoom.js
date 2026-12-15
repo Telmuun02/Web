@@ -1,8 +1,3 @@
-/**
- * useChatRoom(path) — нэг чатын өрөөний мессежүүд (вэбийн hooks/useChatRoom.js-ийн товч хувилбар)
- *   const chat = useChatRoom('/messages/entrance:34')  →  chat.messages, chat.info, chat.error, chat.send(text)
- * chat_messages хүснэгт өөрчлөгдөхөд (WebSocket) дахин татаж, уншсан гэж тэмдэглэнэ. path null бол юу ч хийхгүй
- */
 import { useEffect, useState } from 'react'
 import api from './api'
 import { useTableChange } from './realtime'

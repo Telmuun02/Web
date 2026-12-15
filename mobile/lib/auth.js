@@ -1,13 +1,3 @@
-/**
- * Нэвтэрсэн хэрэглэгч (вэбийн App.jsx-ийн user шиг) — апп эхлэхэд GET /api/auth/me
- * user: undefined — шалгаж байна, null — нэвтрээгүй, { ...role: 'admin' | 'user' } — нэвтэрсэн
- *
- * AuthProvider({ children }) - app/_layout.js-д бүх дэлгэцийг ороно
- * useAuth() → { user, setUser, login(token), logout() } — setUser: профайл засварласны дараа
- *   login(token) - token хадгалаад хэрэглэгчийг дахин татна; logout() - push token-ыг backend-ээс хасаад token устгана
- * Нэвтэрсэн үед push мэдэгдэлд бүртгэнэ (lib/push.js)
- */
-
 import { createContext, useContext, useEffect, useState } from 'react'
 import api, { setToken } from './api'
 import { unregisterPush, usePush } from './push'

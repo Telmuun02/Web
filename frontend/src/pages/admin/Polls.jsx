@@ -1,12 +1,4 @@
-/**
- * Санал хураалт — /admin/polls
- * Шинэ санал хураалт үүсгэх (зөвхөн admin), идэвхтэй (зэрэг хэд хэдэн байж болно — ActivePoll карт тус бүрд) ба өмнөх санал хураалтууд: ирц, «Тийм» %, хүчинтэй эсэх. Санал хураалт бүх байрных эсвэл нэг орцных (Хэнд).
- * Хариултуудыг admin өөрөө бичнэ (2–10). Ирц босгод хүрээгүй бол хүчингүй, хүрсэн бол олонхи эхний хариултыг («Тийм») сонгосон эсэхээр шийднэ.
- * GET/POST /api/admin/polls, GET /api/admin/polls/:id (идэвхтэй бүрийн дүн), GET /api/admin/units ("Хэнд"-ийн орцууд), useLive('polls')
- */
-
 import { useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import api from '../../api/client'
 import Badge from '../../components/UI/Badge'
@@ -19,10 +11,7 @@ import Table from '../../components/UI/Table'
 import Toast from '../../components/UI/Toast'
 import LiveBar from '../../components/admin/LiveBar'
 import useApi from '../../hooks/useApi'
-import useLive from '../../hooks/useLive'
 import './styles/Polls.css'
-
-const defaultThreshold = 50
 
 const optionColors = ['var(--accent)', '#b42318', '#9aa3b5']
 
@@ -32,7 +21,6 @@ const columns = [
   { label: 'Ирц', align: 'right' },
   { label: 'Тийм', align: 'right' },
   { label: 'Шийдвэр' },
-  { label: 'Протокол', align: 'right' },
 ]
 
 const emptyForm = { question: '', endDate: '', audience: 'all', quorum: '50', options: ['Тийм', 'Үгүй'] }
@@ -53,7 +41,7 @@ function decision(p) {
   return p.yes > 50 ? { label: 'Батлагдсан', tone: 'green' } : { label: 'Татгалзсан', tone: 'red' }
 }
 
-function ActivePoll({ item, isAdmin, onToast }) {
+function ActivePoll({ item }) {
   const { data: poll } = useApi(`/admin/polls/${item.id}`, null, { fallback: null, live: ['polls', 'poll_votes'] })
   if (!poll) return null
   const threshold = poll.threshold_percent
@@ -61,7 +49,6 @@ function ActivePoll({ item, isAdmin, onToast }) {
   const units = poll.total_units
   const turnout = percent(voted, units)
   const need = Math.ceil((units * threshold) / 100) - voted
-  const notVoted = units - voted
   const titleId = `poll-title-${poll.id}`
 
   return (
@@ -72,14 +59,6 @@ function ActivePoll({ item, isAdmin, onToast }) {
           <h2 id={titleId}>{poll.title}{item.entrance_number && ` · ${item.entrance_number}-р орц`}</h2>
           {poll.description && <span className="polls-info">{poll.description}</span>}
         </div>
-        {isAdmin && (
-          <div className="polls-actions">
-            <Button>Хугацаа сунгах</Button>
-            <Button variant="dark" onClick={() => onToast(`${notVoted} тоотод апп ба SMS сануулга явлаа`)}>
-              Өгөөгүй {notVoted} тоотод сануулах
-            </Button>
-          </div>
-        )}
       </div>
 
       <div className="polls-body">
@@ -116,9 +95,6 @@ function ActivePoll({ item, isAdmin, onToast }) {
 }
 
 export default function Polls() {
-  const live = useLive('polls')
-  const { user } = useOutletContext()
-  const isAdmin = user.role === 'admin'
   const [showNew, setShowNew] = useState(false)
   const [form, setForm] = useState(emptyForm)
   const [toast, setToast] = useState('')
@@ -127,7 +103,7 @@ export default function Polls() {
   const { data: unitList } = useApi('/admin/units', null, { fallback: [], live: ['units'] })
   const entranceNumbers = [...new Set(unitList.map((u) => u.entrance))].sort((a, b) => a - b)
   const activeItems = list.filter((p) => p.status === 'active')
-  const threshold = activeItems[0]?.threshold_percent ?? defaultThreshold
+  const threshold = activeItems[0]?.threshold_percent ?? 50
 
   const past = list
     .filter((p) => p.status === 'ended')
@@ -157,6 +133,9 @@ export default function Polls() {
     setForm(emptyForm)
   }
 
+  const answers = form.options.map((o) => o.trim()).filter(Boolean)
+  const cantStart = !form.question.trim() || !form.endDate || answers.length < 2 || new Set(answers).size !== answers.length
+
   async function start() {
     try {
       await api.post('/admin/polls', {
@@ -174,19 +153,14 @@ export default function Polls() {
     }
   }
 
-  const answers = form.options.map((o) => o.trim()).filter(Boolean)
-  const cantStart = !form.question.trim() || !form.endDate || answers.length < 2 || new Set(answers).size !== answers.length
-
   return (
     <div className="polls">
-      <LiveBar stats={live.stats} events={live.events} />
+      <LiveBar page="polls" />
 
       <PageHeader sub={`Шийдвэр хүчинтэй болох босго: ирц ${threshold}%, олонхи «Тийм»`} title="Санал хураалт">
-        {isAdmin && (
-          <Button variant="primary" onClick={() => setShowNew(!showNew)} aria-expanded={showNew}>
-            <AddOutlined sx={{ fontSize: 18 }} /> Шинэ санал хураалт
-          </Button>
-        )}
+        <Button variant="primary" onClick={() => setShowNew(!showNew)} aria-expanded={showNew}>
+          <AddOutlined sx={{ fontSize: 18 }} /> Шинэ санал хураалт
+        </Button>
       </PageHeader>
 
       {showNew && (
@@ -248,10 +222,10 @@ export default function Polls() {
       <Toast>{toast}</Toast>
 
       {activeItems.length ? (
-        activeItems.map((p) => <ActivePoll key={p.id} item={p} isAdmin={isAdmin} onToast={setToast} />)
+        activeItems.map((p) => <ActivePoll key={p.id} item={p} />)
       ) : (
         <Card>
-          <p className="polls-info">Идэвхтэй санал хураалт алга{isAdmin && ' · «Шинэ санал хураалт» товчоор эхлүүлнэ үү'}</p>
+          <p className="polls-info">Идэвхтэй санал хураалт алга · «Шинэ санал хураалт» товчоор эхлүүлнэ үү</p>
         </Card>
       )}
 
@@ -266,10 +240,6 @@ export default function Polls() {
                 <td className="num">{p.turnout}%</td>
                 <td className="num">{p.yes}%</td>
                 <td><Badge tone={d.tone}>{d.label}</Badge></td>
-                <td className="num">
-
-                  <Button size="small">PDF татах</Button>
-                </td>
               </tr>
             )
           })}

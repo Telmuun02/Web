@@ -6,7 +6,6 @@
   gap: 20px;
 }
 
-/* Сар сонгох */
 .reports-month {
   height: 44px;
   padding: 0 14px;
@@ -38,7 +37,6 @@
   gap: 16px;
 }
 
-/* Зарлага ба орцоор төлөлт — нарийн дэлгэцэнд доошоо орно */
 .reports-columns {
   display: flex;
   flex-wrap: wrap;
@@ -78,7 +76,6 @@
   font-size: 14px;
 }
 
-/* Татах тайлангийн нэр, тайлбар */
 .reports-doc {
   display: flex;
   flex-direction: column;
@@ -94,7 +91,6 @@
   color: var(--muted-text);
 }
 
-/* Зарлага нэмэх маягт — нарийн дэлгэцэнд мөр шилжинэ */
 .reports-add {
   display: flex;
   flex-wrap: wrap;

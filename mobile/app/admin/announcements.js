@@ -1,11 +1,3 @@
-/**
- * Зарлал — /admin/announcements (вэбийн admin/Announcements.jsx, дизайны AdminPhoneNews)
- * Зарлалын жагсаалт (устгах), "Шинэ зарлал" — гарчиг, агуулга, хэнд (бүх орц / нэг орц), чухал эсэх.
- * GET /api/admin/announcements; GET /api/admin/units — орцны дугаарууд (хэнд); POST /api/admin/announcements { title, body, audience, important, sms: false, meeting: null }
- * DELETE /api/admin/announcements/:id
- *
- * save() - нийтэлнэ; remove(id) - устгана
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'

@@ -1,15 +1,3 @@
-/**
- * Realtime-ийн логик — change_log-оос шинэ өөрчлөлтийг уншиж, хэн аль хүснэгтийг харахыг шийднэ.
- * Client руу зөвхөн { type: 'change', tables: [...], inserted: [...] } очно — хуудас тухайн хүснэгтээс хамаарвал API-аас дахин татна.
- * inserted — шинэ мөр нэмэгдсэн хүснэгтүүд (жишээ нь төлбөр орж ирэхэд ажилтанд дуу гаргана)
- *
- * latestId() - change_log-ийн хамгийн сүүлийн id (анх холбогдоход хуучин өөрчлөлтийг алгасна)
- * read(afterId) - afterId-аас хойшхи өөрчлөлтүүд
- * tablesFor(client, list) - client-д харагдах өөрчлөлт { tables, inserted }:
- *   ажилтан бүгдийг, оршин суугч нийтийнхийг болон өөрийн тоотынхыг л харна.
- *   СӨХ-тэй хувийн чатын мессеж (chat_messages, unit_id-тай — migration 0029) зөвхөн тэр тоотод очно
- */
-
 var db = require('../../db');
 
 var PUBLIC_TABLES = ['announcements', 'announcement_comments', 'polls', 'poll_votes', 'meetings', 'chat_messages', 'expenses', 'published_reports', 'recordings'];

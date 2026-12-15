@@ -1,24 +1,12 @@
-/**
- * Тоот ба оршин суугч — /admin/units
- * Орцоор таб (?tab=), тоот бүрийн үлдэгдэл, баруун талд сонгосон тоотын дэлгэрэнгүй.
- * Тоотод утас нэмэх / хасах, өөрөө бүртгүүлсэн хүнийг тоотод холбох / татгалзах.
- * Бүх тоотыг нэг удаа татаад (120 орчим) таб, хайлтыг frontend дээр шүүнэ. Орцны табууд тоотуудаас гарна.
- * Тоот нэмэх (табуудын хажууд): орц (байгаа эсвэл дараагийн шинэ орц), тоот — хоосон бол дараагийн дугаар, давхар, талбай.
- * Excel-ээс оруулах: "Загвар" — бүх тоот бичигдсэн CSV ("1-01 тоот" — "1-01"-ийг Excel огноо болгодог), утсыг бөглөөд CSV-ээр хадгалж оруулна.
- *   Гарчиг, утасгүй мөрийг алгасна; тусгаарлагч , ; таб аль нь ч болно.
- * GET /api/admin/units, /admin/units/pending
- * POST /api/admin/units, POST/DELETE /api/admin/units/:id/phones, POST /api/admin/units/phones/import, POST/DELETE /api/admin/units/pending/:id, useLive('units')
- */
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import CloseOutlined from '@mui/icons-material/CloseOutlined'
-import Field from '../../components/UI/Field'
 import FileDownloadOutlined from '@mui/icons-material/FileDownloadOutlined'
 import FileUploadOutlined from '@mui/icons-material/FileUploadOutlined'
 import Button from '../../components/UI/Button'
 import Card from '../../components/UI/Card'
+import Field from '../../components/UI/Field'
 import ListItem from '../../components/UI/ListItem'
 import PageHeader from '../../components/UI/PageHeader'
 import SearchInput from '../../components/UI/SearchInput'
@@ -29,8 +17,8 @@ import Toast from '../../components/UI/Toast'
 import LiveBar from '../../components/admin/LiveBar'
 import api from '../../api/client'
 import { downloadCsv } from '../../utils/export'
+import { money } from '../../utils/format'
 import useApi from '../../hooks/useApi'
-import useLive from '../../hooks/useLive'
 import useTabParam from '../../hooks/useTabParam'
 import './styles/Units.css'
 
@@ -45,22 +33,32 @@ const columns = [
 
 const bigDebt = 170000
 
-function money(n) {
-  return `${n.toLocaleString('en-US')}₮`
-}
-
 function debtTone(debt) {
   if (debt >= bigDebt) return 'bad'
   return debt ? '' : 'ok'
 }
 
+async function run(setState, action) {
+  setState({ error: '', busy: true })
+  try {
+    setState({ error: '', busy: false, done: await action() })
+  } catch (err) {
+    setState({ error: err.message, busy: false })
+  }
+}
+
 export default function Units() {
-  const live = useLive('units')
   const [tab, setTab] = useTabParam('all')
   const [query, setQuery] = useState('')
   const [selId, setSelId] = useState(null)
+  const [linkState, setLinkState] = useState({})
+  const [phoneState, setPhoneState] = useState({})
+  const [unitState, setUnitState] = useState({})
+  const [unitForm, setUnitForm] = useState(null)
+  const [imported, setImported] = useState({ result: null, error: '' })
 
   const { data: units, loading, error } = useApi('/admin/units', null, { fallback: [], live: ['units', 'users', 'invoices', 'payments'] })
+  const { data: pending, reload: reloadPending } = useApi('/admin/units/pending', null, { fallback: [], live: ['users'] })
 
   const q = query.trim().toLowerCase()
   const rows = units.filter((u) =>
@@ -69,64 +67,56 @@ export default function Units() {
   const sel = rows.find((u) => u.id === selId) ?? rows[0]
 
   const { data: detail, reload: reloadDetail } = useApi(sel ? `/admin/units/${sel.id}` : null, null, { fallback: null, live: ['units', 'users', 'invoices', 'payments'] })
+  const people = detail && detail.id === sel?.id ? detail.residents : []
 
-  const { data: pending, reload: reloadPending } = useApi('/admin/units/pending', null, { fallback: [], live: ['users'] })
-  const [linkState, setLinkState] = useState({ error: '', busy: false })
+  const entranceNumbers = [...new Set(units.map((u) => u.entrance))].sort((a, b) => a - b)
+  const tabs = [{ key: 'all', label: 'Бүгд' }, ...entranceNumbers.map((n) => ({ key: String(n), label: `${n}-р орц` }))]
+  const newEntrance = (entranceNumbers.at(-1) ?? 0) + 1
+  const nextNo = units.reduce((max, u) => Math.max(max, Number(u.code.split('-')[1]) || 0), 0) + 1
+  const suggested = unitForm && `${unitForm.entrance}-${String(nextNo).padStart(2, '0')}`
 
-  async function linkRegistration(e, reg) {
+  const withApp = units.filter((u) => u.residents > 0).length
+  const stats = [
+    { label: 'Оршин суугч', value: units.reduce((sum, u) => sum + u.residents, 0) },
+    { label: 'Апп-д бүртгэлтэй тоот', value: withApp, suffix: `/ ${units.length}` },
+    { label: 'Өртэй тоот', value: units.filter((u) => u.debt > 0).length },
+    { label: 'Хоосон тоот', value: units.length - withApp },
+  ]
+
+  function linkRegistration(e, reg) {
     e.preventDefault()
-    const unitId = new FormData(e.currentTarget).get('unit')
-    setLinkState({ error: '', busy: true })
-    try {
-      await api.post(`/admin/units/pending/${reg.id}`, { unitId: Number(unitId) })
-      setLinkState({ error: '', busy: false })
+    const unitId = Number(new FormData(e.currentTarget).get('unit'))
+    run(setLinkState, async () => {
+      await api.post(`/admin/units/pending/${reg.id}`, { unitId })
       reloadPending()
-    } catch (err) {
-      setLinkState({ error: err.message, busy: false })
-    }
+    })
   }
 
-  async function rejectRegistration(reg) {
+  function rejectRegistration(reg) {
     if (!window.confirm(`${reg.phone} бүртгэлийг устгах уу?`)) return
-    setLinkState({ error: '', busy: true })
-    try {
+    run(setLinkState, async () => {
       await api.delete(`/admin/units/pending/${reg.id}`)
-      setLinkState({ error: '', busy: false })
       reloadPending()
-    } catch (err) {
-      setLinkState({ error: err.message, busy: false })
-    }
+    })
   }
 
-  const [phoneState, setPhoneState] = useState({ error: '', busy: false })
-
-  async function addPhone(e) {
+  function addPhone(e) {
     e.preventDefault()
     const form = e.currentTarget
-    const phone = new FormData(form).get('phone')
-    setPhoneState({ error: '', busy: true })
-    try {
-      await api.post(`/admin/units/${sel.id}/phones`, { phone })
+    run(setPhoneState, async () => {
+      await api.post(`/admin/units/${sel.id}/phones`, { phone: new FormData(form).get('phone') })
       form.reset()
-      setPhoneState({ error: '', busy: false })
       reloadDetail()
-    } catch (err) {
-      setPhoneState({ error: err.message, busy: false })
-    }
+    })
   }
 
-  async function removePhone(p) {
+  function removePhone(p) {
     if (!window.confirm(`${p.phone} дугаарыг ${sel.code} тоотоос хасах уу? Энэ утсаар нэвтрэх боломжгүй болно.`)) return
-    setPhoneState({ error: '', busy: true })
-    try {
+    run(setPhoneState, async () => {
       await api.delete(`/admin/units/${sel.id}/phones/${p.id}`)
-      setPhoneState({ error: '', busy: false })
       reloadDetail()
-    } catch (err) {
-      setPhoneState({ error: err.message, busy: false })
-    }
+    })
   }
-  const [imported, setImported] = useState({ result: null, error: '' })
 
   async function importCsv(e) {
     const file = e.target.files[0]
@@ -145,50 +135,26 @@ export default function Units() {
     }
   }
 
-  const entranceNumbers = [...new Set(units.map((u) => u.entrance))].sort((a, b) => a - b)
-  const tabs = [{ key: 'all', label: 'Бүгд' }, ...entranceNumbers.map((n) => ({ key: String(n), label: `${n}-р орц` }))]
-  const newEntrance = (entranceNumbers.at(-1) ?? 0) + 1
-  const nextNo = units.reduce((max, u) => Math.max(max, Number(u.code.split('-')[1]) || 0), 0) + 1
-
-  const [unitForm, setUnitForm] = useState(null)
-  const [unitState, setUnitState] = useState({ error: '', done: '', busy: false })
-  const suggested = unitForm && `${unitForm.entrance}-${String(nextNo).padStart(2, '0')}`
-
   function toggleUnitForm() {
     setUnitForm(unitForm ? null : { entrance: tab === 'all' ? String(entranceNumbers.at(-1) ?? 1) : tab, code: '', floor: '1', area: '' })
-    setUnitState({ error: '', done: '', busy: false })
+    setUnitState({})
   }
 
-  async function addUnit(e) {
+  function addUnit(e) {
     e.preventDefault()
     const code = unitForm.code.trim() || suggested
-    setUnitState({ error: '', done: '', busy: true })
-    try {
+    run(setUnitState, async () => {
       await api.post('/admin/units', { entrance: Number(unitForm.entrance), code, floor: Number(unitForm.floor), area_m2: Number(unitForm.area) })
       setUnitForm({ ...unitForm, code: '' })
-      setUnitState({ error: '', done: `${code} тоот нэмэгдлээ`, busy: false })
-    } catch (err) {
-      setUnitState({ error: err.message, done: '', busy: false })
-    }
+      return `${code} тоот нэмэгдлээ`
+    })
   }
-
-  const people = detail && detail.id === sel?.id ? detail.residents : []
-
-  const residents = units.reduce((sum, u) => sum + u.residents, 0)
-  const withApp = units.filter((u) => u.residents > 0).length
-  const stats = [
-    { label: 'Оршин суугч', value: residents },
-    { label: 'Апп-д бүртгэлтэй тоот', value: withApp, suffix: `/ ${units.length}` },
-    { label: 'Өртэй тоот', value: units.filter((u) => u.debt > 0).length },
-    { label: 'Хоосон тоот', value: units.length - withApp },
-  ]
-  const entrances = new Set(units.map((u) => u.entrance)).size
 
   return (
     <div className="units">
-      <LiveBar stats={live.stats} events={live.events} />
+      <LiveBar page="units" />
 
-      <PageHeader sub={`${entrances} орц · ${units.length} тоот`} title="Тоот ба оршин суугч">
+      <PageHeader sub={`${entranceNumbers.length} орц · ${units.length} тоот`} title="Тоот ба оршин суугч">
         <Button onClick={() => downloadCsv('Утасны загвар', ['Тоот', 'Утас'], units.map((u) => [`${u.code} тоот`, '']))}>
           <FileDownloadOutlined sx={{ fontSize: 18 }} /> Загвар
         </Button>

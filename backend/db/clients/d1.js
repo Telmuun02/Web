@@ -1,13 +1,5 @@
 /**
- * Knex ↔ Cloudflare D1 driver. Knex-ийн SQLite dialect SQL-ээ бичнэ, энэ нь D1 дээр ажиллуулна
- * D1-ийн binding: wrangler.jsonc → d1_databases → "DB". worker.js эхлэхдээ Client_D1.use(env.DB) гэж өгнө
- * (cloudflare:workers модулийг require-ээр ачаалж болдоггүй тул)
- *
- * use(binding) - D1 binding-ийг тохируулна
- *
- * acquireConnection() - D1-д холболтын pool хэрэггүй, хоосон объект буцаана
- * _query(conn, obj) - нэг SQL-ийг ажиллуулж knex-ийн хүлээдэг хэлбэрээр хариуг тавина
- * batch(queries) - хэд хэдэн SQL-ийг нэг transaction-д ажиллуулна (D1 BEGIN/COMMIT дэмжихгүй)
+ * Knex-ийн SQL-ийг Cloudflare D1 руу илгээдэг client. D1 холболтыг worker.js дахь Client_D1.use(env.DB)-ээс авна.
  */
 
 var Client_SQLite3 = require('knex/lib/dialects/sqlite3');

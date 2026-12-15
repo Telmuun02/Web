@@ -1,9 +1,3 @@
-/**
- * BuildingHero({ windows, columns, label, onPress }) — Нүүрний байшин: орцны айлууд цонх болж (давхар бүр нэг мөр),
- *   төлсөн нь шар гэрэлтэй, өөрийн цонх шар хүрээтэй, дээр нь "Таны цонх". windows: [{ id, lit, mine }] — дээд давхраас эхэлнэ
- * columns — давхар дахь айлын тоо; label — дэлгэц уншигчид; onPress — дарвал (Миний өрөө)
- * Байшингийн өнгө нь зураг тул theme биш, энд тогтмол (RoomScene шиг)
- */
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

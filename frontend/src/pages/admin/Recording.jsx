@@ -1,10 +1,3 @@
-/**
- * Хурлын бичлэг үзэх — /admin/meeting/recordings/:id (ажилтан), /meeting/recordings/:id (оршин суугч, side="resident")
- * Хурлын хуудасны "Хурлын бичлэгүүд"-ээс орно. Видео нь R2-оос (backend Range дэмждэг тул гүйлгэж болно).
- * Гар: ← / → — 5 секунд ухрах / урагшлах (бичих талбарт байхад ажиллахгүй).
- * GET /api/{side}/recordings/:id → { recording }; видео: /api/{side}/recordings/:id/file
- */
-
 import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import PageHeader from '../../components/UI/PageHeader'

@@ -1,7 +1,3 @@
-/**
- * Симуляторын толгой — DEV тэмдэг, 3 хуудасны цэс, баруун талд хуудас бүрийн мэдээлэл (children)
- */
-
 const pages = [
   ['/', '/dev/simulator'],
   ['/camera-sim', '/dev/camera-sim'],

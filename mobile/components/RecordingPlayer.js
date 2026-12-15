@@ -1,8 +1,3 @@
-/**
- * RecordingPlayer({ side }) — хурлын бичлэг үзэх (expo-video). id-г замаас (useLocalSearchParams) авна.
- * Видео нь /api/{side}/recordings/:id/file — Authorization толгойтой (backend Range дэмждэг тул гүйлгэж болно)
- * GET /api/{side}/recordings/:id → { recording: { title, duration, created_at } }
- */
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { useVideoPlayer, VideoView } from 'expo-video'

@@ -10,11 +10,6 @@
   font-weight: 800;
 }
 
-.nw-muted {
-  font-size: 13px;
-  color: var(--muted-text);
-}
-
 .nw-columns {
   display: flex;
   flex-wrap: wrap;
@@ -23,7 +18,6 @@
   align-items: flex-start;
 }
 
-/* ---------- Зарлалууд ---------- */
 .nw-posts {
   flex: 3 1 480px;
   min-width: 0;
@@ -33,15 +27,6 @@
   gap: 14px;
 }
 
-.nw-link {
-  padding: 6px 0;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-/* ---------- Хажуу тал ---------- */
 .nw-side {
   flex: 2 1 360px;
   min-width: 0;
@@ -112,7 +97,6 @@
   font-weight: 700;
 }
 
-/* Дүнгийн зурвас зүүнээс баруун тийш "ургана" */
 @keyframes nw-grow {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -156,7 +140,6 @@
   }
 }
 
-/* "Саналаа өөрчлөх" — тунгалаг товч */
 .nw-change {
   align-self: flex-start;
   height: 40px;

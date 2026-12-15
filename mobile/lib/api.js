@@ -1,14 +1,3 @@
-/**
- * Backend-тэй ярих fetch — вэбийн src/api/client.js-тэй ижил: api.get('/resident/home') → өгөгдөл.
- * Утсанд cookie биш token: SecureStore-д хадгалаад Authorization: Bearer <token> толгойгоор илгээнэ (backend middleware/auth.js).
- * Хаяг: EXPO_PUBLIC_API_URL (.env, жишээ нь компьютерийн http://192.168.x.x:3000), байхгүй бол Cloudflare дээрх сервер.
- * Алдаа гарвал backend-ийн { error } мессежтэй Error шиднэ (err.message, err.status)
- *
- * BASE — API-ийн хаяг (видео гэх мэт fetch-гүй хүсэлтэд)
- * getToken() / setToken(token) - token унших / хадгалах (null бол устгана — гарах)
- * request(method, path, body) - (дотоод) нэг хүсэлт
- */
-
 import * as SecureStore from 'expo-secure-store'
 
 export const BASE = (process.env.EXPO_PUBLIC_API_URL || 'https://sukh-hub.b-telmuun0325.workers.dev') + '/api'

@@ -1,23 +1,40 @@
 /**
- * Ажилтны хуудсуудын дээд талын "ШУУД" мөр — цаг, 3 үзүүлэлт, сүүлийн үйл явдал (6 сек тутам солигдоно).
- * stats:  [{ label: 'Өнөөдөр орсон', value: '1,275,000₮', tone: 'yellow' | 'green' }]
- * events: ['QPay: 2-22 тоот 85,000₮ төлөв', ...]
- * Өгөгдлийг хуудас өөрөө useLive(...)-аар татаад prop-оор өгнө — энэ component зөвхөн зурна
+ * Хуудасны дээд талын «ШУУД» мөр.
+ * Ашигладаг газрууд:
+ * pages/admin/Announcements
+ * pages/admin/Invoices
+ * pages/admin/Polls
+ * pages/admin/Profile
+ * pages/admin/Reports
+ * pages/admin/Requests
+ * pages/admin/Settings
+ * pages/admin/Units
  */
 
 import { useState } from 'react'
+import useApi from '../../hooks/useApi'
 import useNow from '../../hooks/useNow'
 import './LiveBar.css'
 
-const eventEvery = 6
+const EVENT_MS = 6000
 
-export default function LiveBar({ stats, events }) {
+const tables = {
+  invoices: ['invoices', 'payments'],
+  requests: ['requests'],
+  polls: ['polls', 'poll_votes'],
+  units: ['units', 'users'],
+  announcements: ['announcements'],
+  reports: ['payments', 'expenses', 'invoices'],
+  settings: ['admins'],
+  profile: ['payments', 'announcements', 'polls'],
+}
+
+export default function LiveBar({ page }) {
+  const { data } = useApi(`/admin/live/${page}`, null, { fallback: { stats: [], events: [] }, live: tables[page] })
+  const { stats, events } = data
   const [start] = useState(() => Date.now())
   const now = useNow()
-
-  const seconds = Math.floor((now - start) / 1000)
-  const index = events.length ? Math.floor(seconds / eventEvery) % events.length : 0
-  const age = seconds % eventEvery
+  const index = events.length ? Math.floor((now - start) / EVENT_MS) % events.length : 0
 
   return (
     <section className="live-bar" aria-label="Шууд мэдээлэл">
@@ -33,11 +50,7 @@ export default function LiveBar({ stats, events }) {
         </span>
       ))}
 
-      {events.length > 0 && (
-        <span key={index} className="live-bar-event">
-          {events[index]} · {age < 2 ? 'дөнгөж сая' : `${age} сек өмнө`}
-        </span>
-      )}
+      {events.length > 0 && <span key={index} className="live-bar-event">{events[index]}</span>}
     </section>
   )
 }

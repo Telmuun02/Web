@@ -1,5 +1,3 @@
--- sim_rows-ийн хүснэгтийн CHECK-ийг авна (шинэ төрөл нэмэх бүрд migration бичихгүй) — зөвшөөрөгдөх нэрсийг db/models/sim.js-ийн TABLES шалгана.
--- Энэ удаа 'polls' нэмэгдэнэ (simulator-ийн /dev/poll-sim үүсгэсэн санал хураалтууд)
 CREATE TABLE sim_rows_new (
   tbl TEXT NOT NULL,
   row_id INTEGER NOT NULL,

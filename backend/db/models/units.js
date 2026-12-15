@@ -1,18 +1,5 @@
 /**
- * Units - тоот (units хүснэгт)
- * Тоот орцонд, орц байранд холбогдоно: buildings ──< entrances ──< units
- *
- * base: create, update, remove (all, find-ийг доор дахин тодорхойлсон)
- * withEntrance() - (дотоод) тоот + орцны дугаар, байртай query
- *
- * inBuilding(q, buildingId, unitColumn) - бусад model-ийн query-г байраар шүүнэ
- * residentName(unitColumn) - select дотор тоотын эхний оршин суугчийн нэр
- * all(buildingId) - бүх тоот, орц, тоотоор эрэмбэлсэн
- * byEntrance(entrance, buildingId) - нэг орцны тоотууд
- * find(id) - нэг тоот, орцны дугаартай
- * withResidents(id) - тоот + бүртгэлтэй утаснууд (activated — оршин суугч баталгаажуулж нууц үгээ тохируулсан эсэх)
- * occupancy(buildingId) - нийт тоот, оршин суугчтай тоот
- * list(filters, buildingId) - тоотын жагсаалт, оршин суугч, өртэй { entrance, q }
+ * Тоот (units): орцтой нь, оршин суугчидтай нь унших, дүүргэлт.
  */
 
 var db = require('..');
@@ -20,31 +7,14 @@ var createModel = require('./base');
 
 var base = createModel('units');
 
-function inBuilding(q, buildingId, unitColumn) {
-  if (buildingId) {
-    q.whereIn(unitColumn, db('units as bu')
-      .join('entrances as be', 'be.id', 'bu.entrance_id')
-      .select('bu.id')
-      .where('be.building_id', buildingId));
-  }
-  return q;
-}
-
 function withEntrance() {
   return db('units as u')
     .join('entrances as e', 'e.id', 'u.entrance_id')
     .select('u.*', 'e.number as entrance', 'e.building_id');
 }
 
-async function all(buildingId) {
+async function all() {
   var q = withEntrance().orderBy(['e.number', 'u.code']);
-  if (buildingId) q.where('e.building_id', buildingId);
-  return q;
-}
-
-async function byEntrance(entrance, buildingId) {
-  var q = withEntrance().where('e.number', entrance).orderBy('u.code');
-  if (buildingId) q.where('e.building_id', buildingId);
   return q;
 }
 
@@ -64,10 +34,10 @@ async function withResidents(id) {
   return unit;
 }
 
-async function occupancy(buildingId) {
+async function occupancy() {
   var [total, occupied] = await Promise.all([
-    inBuilding(db('units').count({ n: '*' }).first(), buildingId, 'id'),
-    inBuilding(db('users').whereNotNull('unit_id').countDistinct({ n: 'unit_id' }).first(), buildingId, 'unit_id'),
+    db('units').count({ n: '*' }).first(),
+    db('users').whereNotNull('unit_id').countDistinct({ n: 'unit_id' }).first(),
   ]);
   return { total: Number(total.n), occupied: Number(occupied.n) };
 }
@@ -79,7 +49,7 @@ function residentName(unitColumn) {
   );
 }
 
-async function list(filters, buildingId) {
+async function list(filters) {
   filters = filters || {};
   var residents = db('users')
     .select('unit_id')
@@ -97,8 +67,6 @@ async function list(filters, buildingId) {
     .leftJoin(residents, 'r.unit_id', 'u.id')
     .select(residentName('u.id'), db.raw('COALESCE(r.residents, 0) AS residents'), debt)
     .orderBy([{ column: 'e.number' }, { column: 'u.code' }]);
-
-  if (buildingId) q.where('e.building_id', buildingId);
   if (filters.entrance) q.where('e.number', filters.entrance);
   if (filters.q) {
     var like = '%' + filters.q + '%';
@@ -115,4 +83,4 @@ async function list(filters, buildingId) {
   });
 }
 
-module.exports = { ...base, inBuilding, all, byEntrance, find, withResidents, occupancy, residentName, list };
+module.exports = { ...base, all, find, withResidents, occupancy, residentName, list };

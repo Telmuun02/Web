@@ -1,29 +1,10 @@
 /**
- * Requests - засварын хүсэлт (requests хүснэгт)
- * Таб (stage) DB-д байхгүй, status болон assigned_to-оос гаргана:
- *   open (шийдээгүй бүгд), new, assigned, progress, done
- *
- * base: all, find, where, create, update, remove
- * categories - ангиллууд (DB-ийн enum-тэй ижил)
- * stages - табуудын жагсаалт
- * whereStage(q, stage) - (дотоод) query-д табын нөхцөл нэмнэ
- *
- * stageOf(r) - мөр аль табынх вэ
- * list(filters, buildingId) - хүсэлтүүд { stage, period, limit, offset }, шинэ нь эхэндээ
- * stageCounts(buildingId) - таб бүрийн тоо
- * openCount(buildingId) - шийдвэрлэгдээгүй хүсэлтийн тоо
- * countByCategory(from, buildingId) - ангилал бүрээр хэдэн хүсэлт (Dashboard)
- * avgResolveHours(from, buildingId) - дунджаар хэдэн цагт шийддэг
- * setStatus(id, status) - төлөв солих, шийдсэн бол resolved_at тэмдэглэнэ
- * resolvedToday(buildingId) - өнөөдөр шийдсэн тоо
- * recent(limit, buildingId) - сүүлд өөрчлөгдсөн хүсэлтүүд
- * forUser(userId, limit) - оршин суугчийн өөрийн хүсэлтүүд
+ * Засварын хүсэлт (requests): шатаар шүүх, тоолох, stageOf, оршин суугчийн хүсэлтүүд.
  */
 
 var db = require('..');
 var { now, today } = require('../sql');
 var createModel = require('./base');
-var Units = require('./units');
 
 var base = createModel('requests');
 
@@ -47,7 +28,7 @@ function stageOf(r) {
   return 'done';
 }
 
-async function list(filters, buildingId) {
+async function list(filters) {
   filters = filters || {};
   var q = db('requests as r')
     .leftJoin('units as u', 'u.id', 'r.unit_id')
@@ -58,7 +39,6 @@ async function list(filters, buildingId) {
 
   if (filters.stage) whereStage(q, filters.stage);
   if (filters.period) q.where('r.created_at', '>=', filters.period).whereRaw("r.created_at < date(?, '+1 month')", [filters.period]);
-  Units.inBuilding(q, buildingId, 'r.unit_id');
   if (filters.limit) q.limit(filters.limit).offset(filters.offset || 0);
 
   var rows = await q;
@@ -67,7 +47,7 @@ async function list(filters, buildingId) {
   });
 }
 
-async function stageCounts(buildingId) {
+async function stageCounts() {
   var q = db('requests')
     .select(
       db.raw("SUM(status IN ('open', 'in_progress')) AS `open`"),
@@ -77,7 +57,7 @@ async function stageCounts(buildingId) {
       db.raw("SUM(status IN ('resolved', 'rejected')) AS `done`")
     )
     .first();
-  var row = await Units.inBuilding(q, buildingId, 'unit_id');
+  var row = await q;
 
   var counts = {};
   stages.forEach(function (s) {
@@ -86,33 +66,33 @@ async function stageCounts(buildingId) {
   return counts;
 }
 
-async function openCount(buildingId) {
+async function openCount() {
   var q = db('requests').whereIn('status', openStatuses).count({ c: '*' }).first();
-  var row = await Units.inBuilding(q, buildingId, 'unit_id');
+  var row = await q;
   return Number(row.c);
 }
 
-async function countByCategory(from, buildingId) {
+async function countByCategory(from) {
   var q = db('requests')
     .select('category')
     .count({ count: '*' })
     .where('created_at', '>=', from)
     .groupBy('category')
     .orderBy('count', 'desc');
-  var rows = await Units.inBuilding(q, buildingId, 'unit_id');
+  var rows = await q;
 
   return rows.map(function (r) {
     return { category: r.category, count: Number(r.count) };
   });
 }
 
-async function avgResolveHours(from, buildingId) {
+async function avgResolveHours(from) {
   var q = db('requests')
     .select(db.raw('AVG(CAST((julianday(resolved_at) - julianday(created_at)) * 24 AS INTEGER)) AS hours'))
     .whereNotNull('resolved_at')
     .where('created_at', '>=', from)
     .first();
-  var row = await Units.inBuilding(q, buildingId, 'unit_id');
+  var row = await q;
 
   return row.hours == null ? null : Math.round(Number(row.hours));
 }
@@ -124,23 +104,23 @@ async function setStatus(id, status) {
   });
 }
 
-async function resolvedToday(buildingId) {
+async function resolvedToday() {
   var q = db('requests')
     .where('status', 'resolved')
     .where('resolved_at', '>=', today())
     .count({ n: '*' })
     .first();
-  var row = await Units.inBuilding(q, buildingId, 'unit_id');
+  var row = await q;
   return Number(row.n);
 }
 
-async function recent(limit, buildingId) {
+async function recent(limit) {
   var q = db('requests as r')
     .leftJoin('units as u', 'u.id', 'r.unit_id')
     .select('u.code', 'r.title', 'r.status', 'r.updated_at')
     .orderBy('r.updated_at', 'desc')
     .limit(limit);
-  return Units.inBuilding(q, buildingId, 'r.unit_id');
+  return q;
 }
 
 async function forUser(userId, limit) {

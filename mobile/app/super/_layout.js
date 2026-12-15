@@ -1,7 +1,3 @@
-/**
- * Супер админы хуудсууд (role 'admin', level 'super') — вэбийн /super/... замуудтай ижил.
- * Доод tab: Самбар, Админууд, Бүртгэл, Лог, Профайл
- */
 import RoleTabs from '../../components/RoleTabs'
 
 const pages = [

@@ -1,4 +1,3 @@
-/* Бүтэн дэлгэц, голлуулсан */
 .notfound {
   min-height: 100vh;
   padding: 32px 16px;
@@ -16,13 +15,12 @@
 
 .notfound-code {
   font-family: 'Unbounded', sans-serif;
-  font-size: clamp(72px, 18vw, 120px); /* утсан дээр жижгэрнэ */
+  font-size: clamp(72px, 18vw, 120px);
   font-weight: 700;
   line-height: 1;
   color: var(--yellow);
 }
 
-/* index.css-ийн том h1-ийг дарна */
 .notfound h1 {
   margin: 0;
   font-family: 'Unbounded', sans-serif;

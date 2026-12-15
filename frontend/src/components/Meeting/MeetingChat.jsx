@@ -1,7 +1,7 @@
 /**
- * MeetingChat — хурлын чат (CallScreen-ий баруун самбарын "Чат" таб). ChatThread-ийг дахин ашиглана; мессежүүд WebSocket-оор ирж,
- * chat_messages-д хадгалагдана (meeting.js).
- * Props: messages (хуучнаас шинэ рүү), me ({ type, id }), onSend(body)
+ * Хурлын чат.
+ * Ашигладаг газрууд:
+ * components/Meeting/CallScreen
  */
 
 import ChatThread from '../Chat/ChatThread'

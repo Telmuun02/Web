@@ -1,10 +1,3 @@
-/**
- * Тайлан татах — frontend дээр үүсгэнэ, backend зөвхөн JSON өгнө.
- * printReport(title, sub, tables) - шинэ цонхонд хүснэгтүүдийг гаргаж хэвлэнэ → "Save as PDF".
- *   tables: [{ title, columns, rows }] эсвэл түүнийг буцаах Promise (цонхыг товч дармагц нээж popup blocker-оос сэргийлнэ)
- * downloadCsv(name, columns, rows) - .csv татна, BOM-тэй тул Excel кирилл зөв уншина
- */
-
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 const table = (t) => `<h2>${esc(t.title)}</h2><table>

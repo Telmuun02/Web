@@ -1,14 +1,5 @@
 /**
- * Knex ↔ Node.js-ийн суурин SQLite (node:sqlite). Зөвхөн Node скриптүүдэд (seed, user:create, db:check, export)
- * Файл: wrangler dev-ийн локал D1 (.wrangler/state/.../*.sqlite, npm run migrate үүсгэнэ) — сервер ч мөн үүнийг хэрэглэнэ.
- * SQLITE_PATH-аар өөр файл заана. D1-тэй ижил SQLite тул SQL нь адилхан
- *
- * d1File() - (дотоод) локал D1-ийн sqlite файлын зам эсвэл null
- * open() - файлыг нэг удаа нээж, foreign key шалгалтыг асаана
- * run(sql, bindings) - (дотоод) нэг SQL ажиллуулна, мөр буцаадаг эсэхийг SQL-ээс нь таньна
- * acquireConnection() - нээлттэй файлыг буцаана
- * _query(conn, obj) - нэг SQL-ийг ажиллуулж knex-ийн хүлээдэг хэлбэрээр хариуг тавина
- * batch(queries) - хэд хэдэн SQL-ийг нэг transaction-д ажиллуулна (D1-ийн batch-тай адил)
+ * Knex-ийн SQL-ийг .wrangler доторх локал .sqlite файл руу node:sqlite-аар илгээдэг client.
  */
 
 var fs = require('fs');

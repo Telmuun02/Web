@@ -1,13 +1,4 @@
-/**
- * Супер админ — Серверийн лог (/super/logs)
- * lib/logger.js-ийн info, warn, error мөрүүд (logs хүснэгт), шинээс нь 300.
- * Зөвхөн өөрийн болон өөрт харьяалагдах ажилтнуудын (admins.super_id) лог, мөн оршин суугчийн үйлдэл (хүсэлт, төлбөр, санал) — мөр бүрт нэр (нэргүй хүсэлт бол "—").
- * Ачаалж байхад "Уншиж байна…", мөр байхгүй бол "Лог байхгүй" гэж харуулна
- * Түвшин, хэсэг (module), текстээр шүүнэ. "Цэвэрлэх" — бүх логийг устгана (асуугаад)
- * API: GET /api/super/logs?level=&module=&q=, DELETE /api/super/logs
- */
-
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import api from '../../api/client'
 import PageHeader from '../../components/UI/PageHeader'
 import Card from '../../components/UI/Card'
@@ -17,6 +8,7 @@ import Button from '../../components/UI/Button'
 import Segmented from '../../components/UI/Segmented'
 import Field from '../../components/UI/Field'
 import SearchInput from '../../components/UI/SearchInput'
+import useApi from '../../hooks/useApi'
 import { dateTime } from '../../utils/format'
 import './styles/Super.css'
 
@@ -42,42 +34,27 @@ export default function SuperLogs() {
   const [level, setLevel] = useState('')
   const [module, setModule] = useState('')
   const [q, setQ] = useState('')
-  const [data, setData] = useState({ rows: [], modules: [] })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const load = useCallback(() => {
-    const params = new URLSearchParams({ level, module, q })
-    setLoading(true)
-    return api.get(`/super/logs?${params}`)
-      .then(setData)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
-  }, [level, module, q])
-
-  useEffect(() => {
-    const timer = setTimeout(load, 300)
-    return () => clearTimeout(timer)
-  }, [load])
+  const { data, loading, error, reload } = useApi('/super/logs', { level, module, q }, { fallback: { rows: [], modules: [] }, delay: 300 })
+  const [clearError, setClearError] = useState('')
 
   async function clear() {
     if (!window.confirm('Бүх логийг устгах уу? Буцаах боломжгүй.')) return
-    setError('')
+    setClearError('')
     try {
       await api.delete('/super/logs')
-      await load()
+      reload()
     } catch (err) {
-      setError(err.message)
+      setClearError(err.message)
     }
   }
 
   return (
     <div className="super">
       <PageHeader sub="Серверийн бүртгэл: нэвтрэлт, алдаа, эрхгүй хандалт…" title="Лог">
-        <Button onClick={load}>Шинэчлэх</Button>
+        <Button onClick={reload}>Шинэчлэх</Button>
         <Button variant="danger" onClick={clear}>Цэвэрлэх</Button>
       </PageHeader>
-      {error && <p role="alert">{error}</p>}
+      {(error || clearError) && <p role="alert">{error || clearError}</p>}
 
       <div className="super-filters">
         <Segmented label="Түвшин" variant="pills" options={levels} value={level} onChange={setLevel} />
@@ -93,18 +70,20 @@ export default function SuperLogs() {
       <Card title={loading ? 'Лог' : `${data.rows.length} мөр`}>
         {loading && <p className="super-empty" role="status">Уншиж байна…</p>}
         {!loading && data.rows.length === 0 && <p className="super-empty">Лог байхгүй.</p>}
-        {!loading && data.rows.length > 0 && <Table columns={columns} minWidth={1000}>
-          {data.rows.map((r) => (
-            <tr key={r.id}>
-              <td className="dim">{dateTime(r.at)}</td>
-              <td><Badge tone={tones[r.level] || 'gray'} small>{r.level}</Badge></td>
-              <td>{r.admin || '—'}</td>
-              <td className="dim">{r.module}</td>
-              <td className="bold">{r.msg}</td>
-              <td><span className="super-log-data">{r.data}</span></td>
-            </tr>
-          ))}
-        </Table>}
+        {data.rows.length > 0 && (
+          <Table columns={columns} minWidth={1000}>
+            {data.rows.map((r) => (
+              <tr key={r.id}>
+                <td className="dim">{dateTime(r.at)}</td>
+                <td><Badge tone={tones[r.level] || 'gray'} small>{r.level}</Badge></td>
+                <td>{r.admin || '—'}</td>
+                <td className="dim">{r.module}</td>
+                <td className="bold">{r.msg}</td>
+                <td><span className="super-log-data">{r.data}</span></td>
+              </tr>
+            ))}
+          </Table>
+        )}
       </Card>
     </div>
   )

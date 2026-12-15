@@ -1,24 +1,3 @@
-/**
- * Ажилтны чатбот — СӨХ-ийн бүх өгөгдлөөс (adminChatTools) асуултад Claude-оор хариулт бичүүлнэ
- * Хэн дууддаг: controllers/admin/chatController.js (POST /api/admin/chat)
- * Хуудас: ажилтны бүх хуудсан дээрх чатбот цонх (ChatWidget)
- *
- * Оршин суугчийн chatService-ээс ялгаа:
- *   - Олон алхам: функцийн үр дүнг хараад дахин функц дуудаж болно (MAX_ROUNDS хүртэл),
- *     жишээ нь өртэй тоотуудыг олоод → тэдгээрийн нэгнийх нь дэлгэрэнгүйг авна
- *   - Ярианы түүх: сүүлийн HISTORY мессежийг (зөвхөн текст) өгнө — "тэр тоотын утас?" гэж үргэлжлүүлж болно
- *   - Анализ шаарддаг тул effort 'medium'
- *   - cache_control: tools + system тогтмол тул давталт бүрт кэшээс уншина (хямд, хурдан)
- *
- * reply(text, history, context, adminId, onText) - мессежид хариулна → { text, tools: [{ name, input }] (дуудсан функцүүд) }. adminId (token-оос) — record_payment, undo_payment түүний нэрээр
- *   history: [{ from: 'user' | 'bot', text }] — хуучнаас шинэ рүү, одоогийн мессежгүйгээр
- *   Хариулт бичигдэх тусам onText(хэсэг)-ийг дуудна (streaming). text — onText-ээр илгээсэн бүгд (алхмуудын хооронд мөр шилжинэ)
- *
- * toMessages(history, text) - (дотоод) түүхийг Claude-ийн messages болгоно (user-ээр эхэлж, ээлжилнэ)
- * request(system, messages, toolChoice, onText) - (дотоод) хүсэлт бүрийн нийтлэг тохиргоо, stream-ээр
- * runTools(response, adminId) - (дотоод) хүссэн функцүүдийг зэрэг ажиллуулж tool_result-ууд буцаана
- */
-
 var Anthropic = require('@anthropic-ai/sdk').default;
 var adminChatTools = require('./adminChatTools');
 var log = require('../lib/logger').child({ module: 'adminChat' });

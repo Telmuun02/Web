@@ -1,28 +1,15 @@
-/**
- * Супер админ — Хяналтын самбар (/super)
- * Өөрт харьяалагдах ажилтнуудын тоо (нийт, идэвхтэй, хаасан), сүүлийн 10 үйлдэл, ажилтан бүрийн энэ сарын үйлдэл.
- * Үйлдэл = бүртгэсэн төлбөр, нийтэлсэн зарлал, үүсгэсэн санал хураалт
- * API: GET /api/super/dashboard
- */
-
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import api from '../../api/client'
 import PageHeader from '../../components/UI/PageHeader'
 import Card from '../../components/UI/Card'
 import StatCard from '../../components/UI/StatCard'
 import ListItem from '../../components/UI/ListItem'
 import Button from '../../components/UI/Button'
+import useApi from '../../hooks/useApi'
 import { positionNames, dateTime } from '../../utils/format'
 import './styles/Super.css'
 
 export default function SuperDashboard() {
-  const [data, setData] = useState(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    api.get('/super/dashboard').then(setData).catch((err) => setError(err.message))
-  }, [])
+  const { data, error } = useApi('/super/dashboard', null, { fallback: null })
 
   if (error) return <p role="alert">{error}</p>
   if (!data) return null

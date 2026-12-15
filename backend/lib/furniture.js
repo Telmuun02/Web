@@ -1,12 +1,3 @@
-/**
- * 3D өрөөний тавилгын жагсаалт (дэлгүүр). DB-д зөвхөн room_items.item-д түлхүүр, color-д сонгосон өнгө хадгалагдана.
- * Тавилга бүр: key, name, category (дэлгүүрийн таб), price (од), w × d — шалан дээр эзлэх нүд (x, z чиглэлд).
- * COLORS — айлын сонгож болох өнгөнүүд (тавилгын үндсэн хэсэгт). Зураг нь frontend-ийн components/Room/Furniture.jsx-д түлхүүрээрээ.
- *
- * find(key) - түлхүүрээр нэг тавилга
- * validColor(color) - COLORS-д байгаа эсэх
- */
-
 var CATALOG = [
   { key: 'stool', name: 'Сандал (жижиг)', category: 'Суудал', price: 1, w: 1, d: 1 },
   { key: 'chair', name: 'Сандал', category: 'Суудал', price: 1, w: 1, d: 1 },

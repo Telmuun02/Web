@@ -1,4 +1,3 @@
-var express = require('express');
 var dashboardController = require('../controllers/admin/dashboardController');
 var invoicesController = require('../controllers/admin/invoicesController');
 var requestsController = require('../controllers/admin/requestsController');
@@ -16,24 +15,19 @@ var voiceController = require('../controllers/user/voiceController');
 var recordingsController = require('../controllers/admin/recordingsController');
 var bankController = require('../controllers/admin/bankController');
 
-/**
- * admin хуудастай холбоотой api ууд ба доор байдлаар харагдана.
- * Зөвхөн энгийн ажилтан (level = 'admin'), супер админ орохгүй (routes/api.js: requireRole('admin', 'admin'))
- */
-
-var router = express.Router();
+var router = require('../lib/router')();
 
 router.get('/dashboard', dashboardController.show);
-router.get('/dashboard/debtors', dashboardController.topDebtors); 
+router.get('/dashboard/debtors', dashboardController.topDebtors);
 router.patch('/alerts/:id(\\d+)', dashboardController.resolveAlert);
 
 router.get('/invoices', invoicesController.index);
 router.get('/invoices/counts', invoicesController.counts);
-router.post('/invoices/:id(\\d+)/payments', invoicesController.pay); 
+router.post('/invoices/:id(\\d+)/payments', invoicesController.pay);
 
 router.get('/requests', requestsController.index);
 router.get('/requests/counts', requestsController.counts);
-router.patch('/requests/:id(\\d+)', requestsController.update); 
+router.patch('/requests/:id(\\d+)', requestsController.update);
 
 router.get('/units', unitsController.index);
 router.get('/units/:id(\\d+)', unitsController.show);
@@ -81,6 +75,5 @@ router.get('/recordings', recordingsController.index);
 router.post('/recordings', recordingsController.start);
 router.post('/recordings/:id(\\d+)/finish', recordingsController.finish);
 router.get('/recordings/:id(\\d+)', recordingsController.show);
-
 
 module.exports = router;

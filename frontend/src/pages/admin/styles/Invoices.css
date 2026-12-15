@@ -6,17 +6,6 @@
   gap: 20px;
 }
 
-/* Толгой дахь "автоматаар үүссэн" бичиг */
-.inv-auto {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--on-green);
-}
-
-/* Таб ба хайлт */
 .inv-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -25,7 +14,6 @@
   gap: 12px;
 }
 
-/* Өр ихтэй таб */
 .inv-debtors-total {
   font-size: 14px;
   color: var(--muted-text);

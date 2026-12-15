@@ -1,10 +1,3 @@
-/**
- * Төлбөрийн баримт PDF (вэбийн resident/Pay.jsx-ийн printReceipt-тэй ижил агуулга) — expo-print HTML-ээс PDF үүсгэж,
- * expo-sharing-ээр хуваалцах цонх нээнэ (хадгалах, Messenger, имэйл…). Цаасан баримт тул өнгө нь theme биш, тогтмол.
- *
- * shareReceipt(payment, unit, user) - payment: { id, period, amount, method, paid_at }
- * escapeHtml(text) - (дотоод) HTML-д аюулгүй болгоно
- */
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
 import { money, monthOf } from './format'

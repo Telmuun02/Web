@@ -11,7 +11,6 @@
   align-items: flex-start;
 }
 
-/* ---------- Том дүрс ---------- */
 .cm-main {
   flex: 3 1 560px;
   min-width: 0;
@@ -51,25 +50,8 @@
   font-weight: 700;
 }
 
-/* Бүтэн дэлгэцэнд булан бөөрөнхий биш */
 .cm-view:fullscreen {
   border-radius: 0;
-}
-
-/* Дүрсийг доош гүйх цайвар зурвас — шууд дүрс мэт */
-@keyframes cm-scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(520px); }
-}
-
-.cm-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 60px;
-  background: rgba(255, 255, 255, 0.04);
-  animation: cm-scan 5s linear infinite;
 }
 
 .cm-live,
@@ -137,7 +119,6 @@
   color: var(--muted-text);
 }
 
-/* ---------- Жагсаалт ---------- */
 .cm-list {
   flex: 1 1 280px;
   min-width: 0;
@@ -187,7 +168,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cm-view,
-  .cm-scan,
   .cm-dot {
     animation: none;
   }

@@ -1,21 +1,12 @@
 /**
- * useLocalMedia — өөрийн камер, микрофон
- * Нэг MediaStream-д track нэмж/хасна. toggle('audio' | 'video'): асаалттай бол track-ийг зогсоож хасна, үгүй бол getUserMedia-аар шинээр авна.
- * Камер 720p30-аар нээгдэнэ. contentHint 'motion' — сүлжээ муудахад browser fps биш resolution-ийг бууруулна.
- * stop(): бүх track-ийг унтраана (урьдчилан харахаас буцахад).
- * Буцаана: { stream, audio, video (track эсвэл null), error, toggle, stop }. Компонент устахад бүх track унтарна.
- * Хэрэглээ: const media = useLocalMedia(); <LocalVideo stream={media.stream} on={!!media.video} />
+ * Өөрийн камер, микрофоныг асааж унтраана.
+ * Ашигладаг газрууд:
+ * components/Meeting/CallRoom
  */
 
 import { useEffect, useState } from 'react'
 
 const HD = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }
-
-const errors = {
-  NotAllowedError: 'Зөвшөөрөл өгөөгүй байна. Browser-ийн хаягийн мөрөн дэх дүрс дээр дарж зөвшөөрнө үү.',
-  NotFoundError: 'Төхөөрөмж олдсонгүй.',
-  NotReadableError: 'Төхөөрөмжийг өөр програм ашиглаж байна.',
-}
 
 export default function useLocalMedia() {
   const [stream] = useState(() => new MediaStream())
@@ -24,29 +15,27 @@ export default function useLocalMedia() {
 
   async function toggle(kind) {
     setError('')
-    const track = tracks[kind]
-    try {
-      if (track) {
-        track.stop()
-        stream.removeTrack(track)
-        setTracks((t) => ({ ...t, [kind]: null }))
-      } else {
-        const [got] = (await navigator.mediaDevices.getUserMedia({ [kind]: kind === 'video' ? HD : true })).getTracks()
-        if (kind === 'video') got.contentHint = 'motion'
-        stream.addTrack(got)
-        setTracks((t) => ({ ...t, [kind]: got }))
+    let track = null
+
+    if (tracks[kind]) {
+      tracks[kind].stop()
+      stream.removeTrack(tracks[kind])
+    } else {
+      try {
+        const media = await navigator.mediaDevices.getUserMedia({ [kind]: kind === 'video' ? HD : true })
+        track = media.getTracks()[0]
+        if (kind === 'video') track.contentHint = 'motion'
+        stream.addTrack(track)
+      } catch {
+        return setError('Камер, микрофон нээгдсэнгүй. Browser-ийн зөвшөөрлөө шалгана уу.')
       }
-    } catch (err) {
-      setError(errors[err.name] ?? err.message)
     }
+    setTracks((t) => ({ ...t, [kind]: track }))
   }
 
   function stop() {
-    stream.getTracks().forEach((t) => {
-      t.stop()
-      stream.removeTrack(t)
-    })
-    setTracks({ audio: null, video: null })
+    if (tracks.audio) toggle('audio')
+    if (tracks.video) toggle('video')
   }
 
   useEffect(() => () => stream.getTracks().forEach((t) => t.stop()), [stream])

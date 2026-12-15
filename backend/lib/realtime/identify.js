@@ -1,11 +1,3 @@
-/**
- * WebSocket-оор холбогдож буй хүнийг таних — нэвтрэлтийн JWT-ээр (cookie эсвэл ?token=)
- * Ажилтан идэвхтэй (admins.active), оршин суугч тоотод бүртгэлтэй байх ёстой.
- *
- * tokenFrom(cookieHeader, url) - cookie-ийн token, байхгүй бол ?token= (mobile)
- * identify(token) - { role, userId, name, unitId, unit (тоотын код, жишээ '1-09'), entrance (оршин суугчийн орцны дугаар) } эсвэл null (token буруу, эрх хаагдсан)
- */
-
 var jwt = require('jsonwebtoken');
 var db = require('../../db');
 

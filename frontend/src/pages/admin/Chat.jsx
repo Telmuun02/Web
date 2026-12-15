@@ -1,12 +1,3 @@
-/**
- * Чат (ажилтан) — /admin/chat. API: /api/messages (оршин суугчтай нэг controller)
- *
- * Оршин суугчдын СӨХ-тэй хувийн чатууд ба орцны группүүд — хоёуланд нь бичнэ, группт мессеж нууна.
- * Тоот хайж (/api/admin/units?q=) шинэ чат эхлүүлнэ. Бэлэн хариултууд дарахад шууд илгээгдэнэ.
- * canvas: AdminPhoneChat (вэб хэлбэрт). Шинэ мессеж ирэхэд WebSocket-оор шууд дахин татна.
- * URL: ?tab=groups — групп таб, ?room=soh:613 — нээлттэй чат
- */
-
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded'
@@ -36,7 +27,7 @@ export default function Chat() {
   const room = params.get('room')
 
   const { data, error } = useApi('/messages', null, { fallback: null, live: ['chat_messages'] })
-  const chat = useChatRoom(room ? `/messages/${encodeURIComponent(room)}` : null)
+  const chat = useChatRoom(room)
 
   const [q, setQ] = useState('')
   const { data: found } = useApi(q.trim() ? '/admin/units' : null, { q: q.trim() }, { fallback: [], delay: 300 })
@@ -66,15 +57,7 @@ export default function Chat() {
   }
 
   const head = chat.info?.header
-  let title = ''
-  let sub = ''
-  if (head?.kind === 'soh') {
-    title = head.title
-    sub = (head.phones ?? []).join(' · ')
-  } else if (head?.kind === 'entrance') {
-    title = head.title
-    sub = 'Орцны бүх оршин суугч харна · зүй бус мессежийг нууж болно'
-  }
+  const sub = isGroup ? 'Орцны бүх оршин суугч харна · зүй бус мессежийг нууж болно' : (head?.phones ?? []).join(' · ')
 
   return (
     <div className="admin-chat">
@@ -179,7 +162,7 @@ export default function Chat() {
                   {head?.kind === 'entrance' ? head.entrance : head?.unit?.split('-')[0]}
                 </span>
                 <span className="admin-chat-head-text">
-                  <strong>{title}</strong>
+                  <strong>{head?.title}</strong>
                   <small>{sub}</small>
                 </span>
               </header>

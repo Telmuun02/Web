@@ -1,17 +1,9 @@
 /**
- * Comments - зарлалын сэтгэгдэл (announcement_comments хүснэгт)
- * Бичсэн хүн: author_type 'user' (оршин суугч, тоотой) эсвэл 'admin' (ажилтан, албан тушаалтай)
- *
- * list(announcementId) - зарлалын сэтгэгдлүүд хуучнаас шинэ рүү, бичсэн хүний нэртэй
- * create(announcementId, authorType, authorId, body) - сэтгэгдэл нэмээд frontend-ийн хэлбэрээр буцаана
- *
- * withAuthor() - (дотоод) сэтгэгдэл + бичсэн хүний нэр, тоот / албан тушаал
- * toComment(row) - (дотоод) мөрийг frontend-ийн хэлбэрт
+ * Зарлалын сэтгэгдэл (announcement_comments): жагсаах, бичих.
  */
 
 var db = require('..');
-
-var positionLabel = { chairman: 'СӨХ-ийн дарга', accountant: 'Нягтлан', technician: 'Засварчин', staff: 'Ажилтан' };
+var { positionNames } = require('../../lib/labels');
 
 function withAuthor() {
   return db('announcement_comments as c')
@@ -35,7 +27,7 @@ function toComment(row) {
       type: row.author_type,
       id: row.author_id,
       name: (admin ? row.admin_name : row.user_name) || 'Хэрэглэгч',
-      sub: admin ? positionLabel[row.position] || 'Ажилтан' : row.unit_code ? row.unit_code + ' тоот' : '',
+      sub: admin ? positionNames[row.position] || 'Ажилтан' : row.unit_code ? row.unit_code + ' тоот' : '',
     },
   };
 }

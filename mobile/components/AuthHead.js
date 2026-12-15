@@ -1,6 +1,3 @@
-/**
- * AuthHead({ title, lead }) — нэвтрэх картын гарчиг ба доор нь саарал тайлбар
- */
 import { View } from 'react-native'
 import { useTheme } from '../lib/theme'
 import { Text } from './UI'

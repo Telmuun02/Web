@@ -1,6 +1,16 @@
 /**
- * Амжилттай болсон үйлдлийн ногоон мэдэгдэл.
- * Текст хоосон (эсвэл false) бол юу ч харуулахгүй — хуудас дээр {toast && …} гэж шалгах шаардлагагүй
+ * Түр гарч алга болох мэдэгдэл.
+ * Ашигладаг газрууд:
+ * pages/admin/Announcements
+ * pages/admin/Invoices
+ * pages/admin/Polls
+ * pages/admin/Profile
+ * pages/admin/Requests
+ * pages/admin/Units
+ * pages/resident/News
+ * pages/resident/Pay
+ * pages/resident/Requests
+ * pages/super/Profile
  */
 
 import CheckOutlined from '@mui/icons-material/CheckOutlined'

@@ -1,5 +1,3 @@
-/* Төлбөр бүртгэх цонх — PayDrawer.jsx */
-
 .pay-muted {
   font-size: 13px;
   color: var(--muted-text);
@@ -8,7 +6,7 @@
 .pay-overlay {
   position: fixed;
   inset: 0;
-  z-index: 30; /* цэснээс (z-index: 10) дээгүүр */
+  z-index: 30;
   display: flex;
   justify-content: flex-end;
   background: rgba(18, 21, 28, 0.45);
@@ -83,7 +81,6 @@
   color: var(--muted-text);
 }
 
-/* Товчнуудыг цонхны доод талд шахна; "Бүртгэх" нь 2 дахин өргөн */
 .pay-actions {
   margin-top: auto;
   display: flex;

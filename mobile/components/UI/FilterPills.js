@@ -1,7 +1,3 @@
-/**
- * FilterPills({ options, value, onChange, label }) — хэвтээ гүйдэг дугуй шүүлтүүр (admin хүсэлт: Бүгд, Шинэ, Хийгдэж буй ...)
- * options: [{ value, label, count? }]
- */
 import { Pressable, ScrollView } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

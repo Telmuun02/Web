@@ -1,6 +1,8 @@
 /**
- * MicLevel — микрофоны дууны хүчийг 4 зураасаар харуулна
- * Props: track (аудио MediaStreamTrack). AnalyserNode-оос requestAnimationFrame бүрт уншиж зураасны өндрийг ref-ээр шууд өөрчилнө (React дахин зурахгүй).
+ * Микрофоны дууны түвшин.
+ * Ашигладаг газрууд:
+ * components/Meeting/CallScreen
+ * components/Meeting/MeetingControls
  */
 
 import { useEffect, useRef } from 'react'

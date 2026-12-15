@@ -1,6 +1,3 @@
-/**
- * Badge({ count, style }) — шар дугуй тоо (шинэ мессеж, мэдэгдэл). 99-өөс их бол "99+"
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

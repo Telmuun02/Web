@@ -1,11 +1,3 @@
-/**
- * Chimege STT - ярианаас монгол текст. Токен .env-ийн CHIMEGE_TOKEN-оос
- * Хэн дууддаг: controllers/user/voiceController.js (POST /api/resident/transcribe)
- * Хуудас: чатбот цонхны микрофон (ChatWidget)
- *
- * transcribe(wav) - WAV (16kHz, mono, 16-bit) Buffer-ийг текст болгоно → string
- */
-
 var log = require('../lib/logger').child({ module: 'chimege' });
 
 var URL = 'https://api.chimege.com/v1.2/transcribe';

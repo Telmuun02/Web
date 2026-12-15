@@ -1,15 +1,3 @@
-/**
- * Төлбөр - /api/resident/pay
- * Хуудас: resident Pay (/pay)
- *
- * summary(me) - (дотоод) энэ сарын нэхэмжлэл, өр, орцны гэрэл, сүүлийн 12 төлбөр,
- *   шилжүүлэх данс bank { name, account, receiver, reference: 'гүйлгээний утга' } (тохируулаагүй бол null)
- * show - энэ сарын нэхэмжлэл, өр, орцны гэрэл, сүүлийн 12 төлбөр
- *   GET /api/resident/pay
- * pay - энэ сарын үлдэгдлийг QPay-ээр төлсөн мэт бүртгэнэ (демо, жинхэнэ QPay холбогдох хүртэл)
- *   POST /api/resident/pay → summary + { stars (одоо байгаа), starsAdded (энэ төлбөрөөр нэмэгдсэн, ихэвчлэн 5 эсвэл 0) }
- */
-
 var { Invoices, Payments, Units, Buildings } = require('../../db/models');
 var { currentResident, noUnit } = require('./helpers');
 var log = require('../../lib/logger').child({ module: 'user/pay' });
@@ -42,47 +30,39 @@ async function summary(me) {
   };
 }
 
-async function show(req, res, next) {
-  try {
-    var me = await currentResident(req);
-    if (!me || !me.unit) return noUnit(req, res);
+async function show(req, res) {
+  var me = await currentResident(req);
+  if (!me || !me.unit) return noUnit(req, res);
 
-    var data = await summary(me);
-    if (!data.invoice) log.warn({ id: me.user.id, unit: me.unit.code }, 'Энэ сарын нэхэмжлэл үүсээгүй байна');
-    log.debug({ id: me.user.id, unit: me.unit.code, debt: data.debt }, 'Төлбөр хуудас');
+  var data = await summary(me);
+  if (!data.invoice) log.warn({ id: me.user.id, unit: me.unit.code }, 'Энэ сарын нэхэмжлэл үүсээгүй байна');
+  log.debug({ id: me.user.id, unit: me.unit.code, debt: data.debt }, 'Төлбөр хуудас');
 
-    res.json(data);
-  } catch (err) {
-    next(err);
-  }
+  res.json(data);
 }
 
-async function pay(req, res, next) {
-  try {
-    var me = await currentResident(req);
-    if (!me || !me.unit) return noUnit(req, res);
+async function pay(req, res) {
+  var me = await currentResident(req);
+  if (!me || !me.unit) return noUnit(req, res);
 
-    var invoice = await Invoices.currentForUnit(me.unit.id);
-    if (!invoice) return res.status(404).json({ error: 'Энэ сарын нэхэмжлэл үүсээгүй байна' });
+  var invoice = await Invoices.currentForUnit(me.unit.id);
+  if (!invoice) return res.status(404).json({ error: 'Энэ сарын нэхэмжлэл үүсээгүй байна' });
 
-    var left = invoice.amount - invoice.paid;
-    if (left <= 0) return res.status(409).json({ error: 'Энэ сарын төлбөр аль хэдийн төлөгдсөн байна' });
+  var left = invoice.amount - invoice.paid;
+  if (left <= 0) return res.status(409).json({ error: 'Энэ сарын төлбөр аль хэдийн төлөгдсөн байна' });
 
-    await Payments.record(invoice.id, {
-      amount: left,
-      method: 'qpay',
-      paid_at: new Date(),
-      note: 'Демо QPay төлбөр (оршин суугч өөрөө)',
-      recorded_by: null,
-    });
+  await Payments.record(invoice.id, {
+    amount: left,
+    method: 'qpay',
+    paid_at: new Date(),
+    note: 'Демо QPay төлбөр (оршин суугч өөрөө)',
+    recorded_by: null,
+  });
 
-    log.info({ as: 'resident', by: me.user.id, unit: me.unit.code, invoiceId: invoice.id, amount: left }, 'Демо QPay төлбөр');
-    var after = await Units.find(me.unit.id);
-    var data = await summary(me);
-    res.status(201).json({ ...data, stars: after.stars, starsAdded: after.stars - me.unit.stars });
-  } catch (err) {
-    next(err);
-  }
+  log.info({ as: 'resident', by: me.user.id, unit: me.unit.code, invoiceId: invoice.id, amount: left }, 'Демо QPay төлбөр');
+  var after = await Units.find(me.unit.id);
+  var data = await summary(me);
+  res.status(201).json({ ...data, stars: after.stars, starsAdded: after.stars - me.unit.stars });
 }
 
 module.exports = { show, pay };

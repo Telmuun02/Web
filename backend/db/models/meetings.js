@@ -1,10 +1,5 @@
 /**
- * Meetings - СӨХ-ийн хурал (meetings хүснэгт) ба хэлэлцэх асуудал (meeting_agenda хүснэгт)
- * Хэлэлцэх асуудал poll_id-аар хурал дээр хураах санал хураалттай холбогдоно
- *
- * base: all, find, where, create, update, remove
- * agendaOf(meetingId) - хурлын хэлэлцэх асуудлууд дарааллаар, холбогдсон санал хураалтын гарчигтай
- * next(entranceId) - одоо явагдаж буй эсвэл хамгийн ойрын удахгүй болох хурал (бүх байрных эсвэл тухайн орцных), хэлэлцэх асуудалтай нь (байхгүй бол null)
+ * Хурал (meetings): удахгүй болох хурлууд, дараагийн хурал.
  */
 
 var db = require('..');
@@ -21,17 +16,20 @@ async function agendaOf(meetingId) {
     .orderBy('a.position');
 }
 
-async function next(entranceId) {
-  var meeting = await db('meetings')
+async function upcoming(entranceId) {
+  return db('meetings')
     .where('ends_at', '>', now())
     .where(function () {
       this.whereNull('entrance_id');
       if (entranceId) this.orWhere('entrance_id', entranceId);
     })
-    .orderBy('starts_at')
-    .first();
+    .orderBy('starts_at');
+}
+
+async function next(entranceId) {
+  var [meeting] = await upcoming(entranceId);
   if (!meeting) return null;
   return { ...meeting, online: Boolean(meeting.online), agenda: await agendaOf(meeting.id) };
 }
 
-module.exports = { ...base, agendaOf, next };
+module.exports = { ...base, upcoming, next };

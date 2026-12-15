@@ -1,7 +1,3 @@
-/**
- * PayQR({ size }) — QPay QR кодын жишээ дүрс (21×21 нүд, 3 буланд тэмдэг) — QPay холбогдох хүртэл жинхэнэ код биш
- * Вэбийн Pay.jsx-ийн buildQr-тэй ижил загвар
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 

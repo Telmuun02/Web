@@ -1,11 +1,3 @@
--- Чат: орцны групп ба оршин суугч ↔ СӨХ хувийн чат
--- room:
---   'entrance:<entrances.id>' — тухайн орцны оршин суугчид + ажилтнууд (уншина, нууна)
---   'soh:<users.id>'          — нэг оршин суугч ба СӨХ-ийн бүх ажилтан
--- sender_type: 'user' (оршин суугч) | 'admin' (ажилтан). hidden = 1 — ажилтан нуусан (зүй бус)
--- chat_reads: хүн бүр өрөө бүрт хаана хүртэл уншсан (уншаагүйн тоонд)
--- Realtime: шинэ/нуусан мессеж change_log-оор дамжиж WebSocket-оор шууд хүрнэ (lib/realtime/changes.js)
-
 CREATE TABLE chat_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   room TEXT NOT NULL,

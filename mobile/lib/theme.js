@@ -1,11 +1,3 @@
-/**
- * Апп-ын өнгөнүүд — вэбийн frontend/src/theme/theme.css-ийн хуулбар (нэр нь camelCase: --page-bg → pageBg).
- * Утасны горимоор (useColorScheme) light эсвэл dark сонгогдоно. Өнгийг шууд (#fff) бичихгүй, эндээс авна.
- *   const c = useTheme()  →  c.surface, c.text, c.yellow ...
- * fonts — Onest (бичиг, жин бүр тусдаа фонт) ба Unbounded (том тоо, мөнгөн дүн); app/_layout.js-д ачаална.
- *   RN-д fontWeight биш fontFamily-аар жинг сонгоно: fonts.bold, fonts.display ...
- */
-
 import { useColorScheme } from 'react-native'
 
 export const fonts = {

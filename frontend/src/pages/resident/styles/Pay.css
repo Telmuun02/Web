@@ -17,7 +17,6 @@
   align-items: flex-start;
 }
 
-/* ---------- Задаргаа ---------- */
 .pay-breakdown {
   flex: 2 1 340px;
   min-width: 0;
@@ -84,7 +83,6 @@
   color: var(--text);
 }
 
-/* ---------- QPay ---------- */
 .pay-qpay {
   flex: 3 1 460px;
   min-width: 0;
@@ -171,7 +169,6 @@
   cursor: pointer;
 }
 
-/* Төлсний дараа */
 @keyframes pay-switch {
   0% { transform: scale(0.6); opacity: 0; }
   60% { transform: scale(1.1); opacity: 1; }
@@ -237,20 +234,6 @@
   gap: 10px;
 }
 
-.pay-ghost {
-  height: 44px;
-  padding: 0 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 12px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* ---------- Түүх ---------- */
 .pay-history {
   padding: 24px 28px 16px;
   display: flex;
@@ -275,7 +258,6 @@
   }
 }
 
-/* Төлбөрийн түүхийн "PDF" баримт */
 .pay-receipt {
   height: 32px;
   padding: 0 12px;

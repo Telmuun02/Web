@@ -1,9 +1,5 @@
 /**
- * ChatLogs - чатботын яриа (chat_logs хүснэгт, migrations/0027_chat_logs.sql). Асуулт, хариулт хос бүр нэг мөр
- *
- * base: all, find, where, create, update, remove
- * add(role, userId, question, answer, tools) - нэг ярилцлага хадгална. role: 'admin' | 'resident',
- *   tools: ботын дуудсан функцүүд [{ name, input }] (хоосон бол NULL)
+ * Чатботын ярианы бүртгэл (chat_logs) хадгална.
  */
 
 var db = require('..');

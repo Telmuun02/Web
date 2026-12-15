@@ -1,7 +1,3 @@
-/**
- * BottomSheet({ visible, title, onClose, children }) — доороос гарах цонх (admin хүсэлтийн дэлгэрэнгүй, Select-ийн сонголтууд)
- * Ард нь бараан дэвсгэр — дарвал хаагдана. Android-ийн буцах товч ч хаана
- */
 import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../lib/theme'

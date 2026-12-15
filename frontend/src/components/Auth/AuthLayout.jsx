@@ -1,5 +1,8 @@
 /**
- * Нэвтрэх, нууц үг сэргээх хуудсуудын нийтлэг хүрээ — зүүн талд navy хэсэг, баруун талд form
+ * Нэвтрэх, нууц үг сэргээх хуудсуудын хүрээ.
+ * Ашигладаг газрууд:
+ * pages/ForgotPassword
+ * pages/Login
  */
 
 import BuildOutlined from '@mui/icons-material/BuildOutlined'

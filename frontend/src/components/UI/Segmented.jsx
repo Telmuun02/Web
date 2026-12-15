@@ -1,8 +1,12 @@
 /**
- * Хэд хэдэн сонголтоос нэгийг сонгох (radio).
- * options: [{ value: 'all', label: 'Бүх орц', note: '120 тоот' }], value, onChange(value)
- * label — бүлгийн нэр (дэлгэц уншигчид)
- * variant: 'fill' — саарал дэвсгэр дээр тэнцүү өргөнтэй, 'pills' — тус тусдаа хүрээтэй товчнууд
+ * Хэд хэдэн сонголтоос нэгийг сонгох товчнууд.
+ * Ашигладаг газрууд:
+ * components/Meeting/HostStart
+ * pages/Login
+ * pages/admin/Announcements
+ * pages/resident/Room
+ * pages/super/Audit
+ * pages/super/Logs
  */
 
 import './Segmented.css'

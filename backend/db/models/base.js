@@ -1,18 +1,5 @@
 /**
- * Бүх model-д нийтлэг CRUD — хүснэгт бүр үүнийг ашиглаад өөрийн функцээ нэмнэ
- *   var base = createModel('units', { columns, timestamps });
- *   module.exports = { ...base, myFn };
- *
- * createModel(table, options) - доорх функцүүдтэй объект буцаана
- *   options.columns    - select хийх баганууд (нууц багана нуух бол), анхдагч '*'
- *   options.timestamps - false бол update-д updated_at тавихгүй
- *
- * all() - бүх мөр, id-аар эрэмбэлсэн
- * find(id) - id-аар нэг мөр, олдохгүй бол undefined
- * where(conditions) - нөхцөлөөр шүүх: where({ entrance_id: 1 })
- * create(data) - мөр нэмээд нэмэгдсэн мөрийг буцаана
- * update(id, data) - мөр засаад шинэчлэгдсэн мөрийг буцаана
- * remove(id) - мөр устгаад устгасан тоог (0 эсвэл 1) буцаана
+ * Хүснэгт бүрт нийтлэг all, find, where, create, update, remove функцуудыг үүсгэдэг createModel.
  */
 
 var db = require('..');

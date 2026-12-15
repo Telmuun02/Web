@@ -1,27 +1,13 @@
-/**
- * Ажилтны профайл — /admin/profile
- * Хувийн мэдээлэл засах, нууцлал, мэдэгдлийн тохиргоо, эрх, сүүлийн үйлдлүүд.
- * GET /api/admin/activity, PUT /api/profile, useLive('profile')
- */
-
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import CheckOutlined from '@mui/icons-material/CheckOutlined'
-import CloseOutlined from '@mui/icons-material/CloseOutlined'
-import ComputerOutlined from '@mui/icons-material/ComputerOutlined'
-import PhotoCameraOutlined from '@mui/icons-material/PhotoCameraOutlined'
-import SmartphoneOutlined from '@mui/icons-material/SmartphoneOutlined'
 import api from '../../api/client'
-import Badge from '../../components/UI/Badge'
 import Button from '../../components/UI/Button'
 import Card from '../../components/UI/Card'
 import Field from '../../components/UI/Field'
-import ListItem from '../../components/UI/ListItem'
-import Switch from '../../components/UI/Switch'
 import Toast from '../../components/UI/Toast'
 import LiveBar from '../../components/admin/LiveBar'
 import useApi from '../../hooks/useApi'
-import useLive from '../../hooks/useLive'
+import { dateTime, positionNames } from '../../utils/format'
 import './styles/Profile.css'
 
 const statItems = [
@@ -30,51 +16,15 @@ const statItems = [
   { key: 'polls', label: 'Энэ сард үүсгэсэн санал хураалт' },
 ]
 
-const sampleSessions = [
-  { id: 1, name: 'Chrome · Windows', where: 'Улаанбаатар · одоо идэвхтэй', current: true, phone: false },
-  { id: 2, name: 'СӨХ Hub апп · iPhone', where: 'Улаанбаатар · 2 цагийн өмнө', current: false, phone: true },
-  { id: 3, name: 'Edge · Windows', where: 'СӨХ-ийн оффис · 3 хоногийн өмнө', current: false, phone: false },
-]
-
-const notificationItems = [
-  { key: 'pay', label: 'Төлбөр орж ирэхэд', hint: 'QPay ба дансны гүйлгээ бүрт' },
-  { key: 'debt', label: 'Өр хугацаа хэтрэхэд', hint: 'Өдөр бүрийн 09:00-д нэгтгэж' },
-  { key: 'poll', label: 'Санал хураалт дуусахад', hint: 'Дүн ба протокол бэлэн болоход' },
-  { key: 'request', label: 'Шинэ засварын хүсэлт', hint: 'Засварчдад очдог; нягтланд заавал биш' },
-]
-
-const permissions = [
-  { label: 'Нэхэмжлэл үүсгэх, засах', roles: ['admin'] },
-  { label: 'Бэлэн төлбөр бүртгэх', roles: ['admin'] },
-  { label: 'Тайлан татах', roles: ['admin', 'user'] },
-  { label: 'Зарлал нийтлэх', roles: ['admin'] },
-  { label: 'Засварын хүсэлт илгээх', roles: ['admin', 'user'] },
-  { label: 'Ажилтан нэмэх, эрх өгөх', roles: [] },
-]
-
 export default function Profile() {
-  const live = useLive('profile')
-
-  const { data: activity } = useApi('/admin/activity', null, { fallback: { counts: {}, recent: [] }, live: ['payments', 'announcements', 'polls'] })
   const { user, onLogout, onUserChange } = useOutletContext()
-
-  const [form, setForm] = useState({
-    name: user.name ?? '',
-    phone: user.phone ?? '',
-    email: user.email ?? '',
-    password: '',
-  })
-
-  const [prefs, setPrefs] = useState({ twofa: true, pay: true, debt: true, poll: true, request: false })
-  const [sessions, setSessions] = useState(sampleSessions)
+  const { data: activity } = useApi('/admin/activity', null, { fallback: { counts: {}, recent: [] }, live: ['payments', 'announcements', 'polls'] })
+  const [form, setForm] = useState({ name: user.name ?? '', phone: user.phone ?? '', email: user.email ?? '', password: '' })
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
 
-  const roleLabel = user.role === 'admin' ? 'Админ' : 'Оршин суугч'
-
+  const roleLabel = positionNames[user.position] ?? 'Ажилтан'
   const edit = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
-
-  const toggle = (key) => (value) => setPrefs((p) => ({ ...p, [key]: value }))
 
   async function saveInfo() {
     setError('')
@@ -88,32 +38,16 @@ export default function Profile() {
     }
   }
 
-  function endSession(s) {
-    setSessions(sessions.filter((x) => x.id !== s.id))
-    setToast(`${s.name} төхөөрөмжөөс гаргалаа`)
-  }
-
   return (
     <div className="profile">
-
-      <LiveBar stats={live.stats} events={live.events} />
+      <LiveBar page="profile" />
 
       <section className="profile-hero" aria-label="Профайлын тойм">
-        <span className="profile-avatar">
-
-          {form.name[0]?.toUpperCase()}
-          <button className="profile-photo" aria-label="Зураг солих">
-            <PhotoCameraOutlined sx={{ fontSize: 16 }} />
-          </button>
-        </span>
+        <span className="profile-avatar">{form.name[0]?.toUpperCase()}</span>
 
         <div className="profile-who">
           <h1>{form.name}</h1>
-          <span className="profile-sub">{roleLabel} · Нарны хотхоны СӨХ</span>
-          <span className="profile-pills">
-            {user.role === 'admin' && <Badge tone="green">Санхүүгийн эрх</Badge>}
-            <Badge tone="yellow">2 алхамт баталгаажуулалт {prefs.twofa ? 'идэвхтэй' : 'унтраалттай'}</Badge>
-          </span>
+          <span className="profile-sub">{roleLabel}</span>
         </div>
 
         <div className="profile-stats">
@@ -160,73 +94,10 @@ export default function Profile() {
             {error && <p className="profile-error" role="alert">{error}</p>}
             <span className="profile-muted">Албан тушаал ба эрхийг зөвхөн СӨХ-ийн дарга өөрчилнө.</span>
           </Card>
-
-          <Card title="Нууцлал ба нэвтрэлт">
-
-            <div>
-              <ListItem title="Нууц үг" hint="Сүүлд 64 хоногийн өмнө сольсон">
-                <Button size="small">Солих</Button>
-              </ListItem>
-              <Switch
-                label="2 алхамт баталгаажуулалт"
-                hint="Нэвтрэх бүрт SMS код · санхүүгийн эрхтэй ажилтанд зөвлөнө"
-                checked={prefs.twofa}
-                onChange={toggle('twofa')}
-              />
-
-              <span className="profile-subhead">Идэвхтэй төхөөрөмж</span>
-              {sessions.map((s) => (
-                <ListItem
-                  key={s.id}
-                  icon={(
-                    <span className="profile-device">
-                      {s.phone ? <SmartphoneOutlined sx={{ fontSize: 20 }} /> : <ComputerOutlined sx={{ fontSize: 20 }} />}
-                    </span>
-                  )}
-                  title={s.name}
-                  hint={s.where}
-                >
-                  {s.current
-                    ? <Badge tone="green">Энэ төхөөрөмж</Badge>
-                    : <Button size="small" variant="danger" onClick={() => endSession(s)}>Гаргах</Button>}
-                </ListItem>
-              ))}
-            </div>
-          </Card>
         </div>
 
         <div className="profile-col">
-          <Card title="Надад мэдэгдэх">
-            <div>
-              {notificationItems.map((n) => (
-                <Switch
-                  key={n.key}
-                  label={n.label}
-                  hint={n.hint}
-                  checked={prefs[n.key]}
-                  onChange={toggle(n.key)}
-                />
-              ))}
-            </div>
-          </Card>
-
-          <Card title="Миний эрх">
-            <div className="profile-perms">
-              {permissions.map((p) => {
-                const on = p.roles.includes(user.role)
-                return (
-                  <div key={p.label} className={on ? 'profile-perm on' : 'profile-perm'}>
-                    <span className="profile-perm-icon">
-                      {on ? <CheckOutlined sx={{ fontSize: 14 }} /> : <CloseOutlined sx={{ fontSize: 12 }} />}
-                    </span>
-                    {p.label}
-                  </div>
-                )
-              })}
-            </div>
-          </Card>
-
-          <Card title="Сүүлийн үйлдэл" action={<Link to="/admin/reports" className="profile-link">Аудит лог →</Link>}>
+          <Card title="Сүүлийн үйлдэл" action={<Link to="/admin/reports" className="profile-link">Тайлан →</Link>}>
             <div>
               {activity.recent.length === 0 && <span className="profile-muted small">Бүртгэсэн үйлдэл алга</span>}
               {activity.recent.map((a) => (
@@ -234,14 +105,14 @@ export default function Profile() {
                   <span className="profile-dot" aria-hidden="true" />
                   <span className="profile-activity-text">
                     <span>{a.what}</span>
-                    <span className="profile-muted small">{new Date(a.at).toLocaleString('en-GB', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="profile-muted small">{dateTime(a.at)}</span>
                   </span>
                 </div>
               ))}
             </div>
           </Card>
 
-          <button className="profile-logout" onClick={onLogout}>Системээс гарах</button>
+          <button type="button" className="profile-logout" onClick={onLogout}>Системээс гарах</button>
         </div>
       </div>
     </div>

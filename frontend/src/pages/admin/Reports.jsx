@@ -1,18 +1,3 @@
-/**
- * Тайлан — /admin/reports
- * Сарын санхүү: орлого, зарлагын бүтэц, төлөлт орцоор, зарлагын жагсаалт, татаж авах тайлан.
- * Зарлагын жагсаалт — GET /api/admin/expenses?period=, нэмэх POST, устгах DELETE /api/admin/expenses/:id (дарга, нягтлан)
- * Шилэн данс — "Оршин суугчдад нийтлэх": PUT / DELETE /api/admin/reports/:period/publish (зөвхөн дарга)
- * Татах тайланг frontend үүсгэнэ (utils/export): PDF — хэвлэх цонх → "Save as PDF", Excel — CSV.
- *   Сарын санхүү (PDF) — хуудсанд ачаалсан өгөгдөл
- *   Төлбөрийн бүртгэл (Excel) — GET /api/admin/invoices?period= (100-аар хуудаслаж бүгдийг)
- *   Өрийн жагсаалт (Excel) — GET /api/admin/dashboard/debtors?limit=
- *   Засварын хүсэлт (PDF) — GET /api/admin/requests?period=
- * pages(url, params) - хуудаслалттай API-аас бүх мөрийг татна
- * lastDay(period) - сарын сүүлийн өдөр, энэ сар бол өнөөдөр (зарлагын огнооны дээд хязгаар)
- * GET /api/admin/reports, useLive('reports')
- */
-
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import FileDownloadOutlined from '@mui/icons-material/FileDownloadOutlined'
@@ -26,16 +11,13 @@ import StatCard from '../../components/UI/StatCard'
 import Switch from '../../components/UI/Switch'
 import Table from '../../components/UI/Table'
 import LiveBar from '../../components/admin/LiveBar'
-import useLive from '../../hooks/useLive'
 import useApi from '../../hooks/useApi'
 import api from '../../api/client'
-import { expenseNames, million, money, monthDay, monthLabel } from '../../utils/format'
+import { categoryNames, expenseNames, methodNames, million, money, monthDay, monthLabel } from '../../utils/format'
 import { printReport, downloadCsv } from '../../utils/export'
 import './styles/Reports.css'
 
 const statusNames = { paid: 'Төлсөн', partial: 'Дутуу', unpaid: 'Төлөөгүй', overdue: 'Хэтэрсэн' }
-const methodNames = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлнээр', card: 'Картаар' }
-const categoryNames = { plumbing: 'Сантехник', electrical: 'Цахилгаан', cleaning: 'Цэвэрлэгээ', elevator: 'Лифт', other: 'Бусад' }
 const requestStatus = { open: 'Шинэ', in_progress: 'Хийгдэж байна', resolved: 'Шийдсэн', rejected: 'Татгалзсан' }
 
 function dateTime(value) {
@@ -75,7 +57,6 @@ const columns = [
 ]
 
 export default function Reports() {
-  const live = useLive('reports')
   const { user } = useOutletContext()
   const isChairman = user.position === 'chairman'
   const canEdit = isChairman || user.position === 'accountant'
@@ -220,8 +201,7 @@ export default function Reports() {
 
   return (
     <div className="reports">
-
-      <LiveBar stats={live.stats} events={live.events} />
+      <LiveBar page="reports" />
 
       <PageHeader sub="Сарын санхүү, шилэн данс" title="Тайлан">
         <label className="reports-month">

@@ -1,6 +1,3 @@
-/**
- * ChatbotFab({ onPress }) — зүүн доод буланд хөвөх "AI туслах" товч (дизайнд бүх хуудсанд)
- */
 import { Pressable } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

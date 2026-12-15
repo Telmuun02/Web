@@ -1,7 +1,8 @@
 /**
- * Санал хураалтын дүн — feed-ийн пост дотор (FeedPost children): "Тийм" хувь, ирц, босго, шийдвэр.
- *   <PollSummary yes={62} turnout={48} threshold={50} note="58/120 айл" result="passed" />
- * result — 'passed' | 'failed' | null (явагдаж байгаа бол null)
+ * Санал хураалтын үр дүн.
+ * Ашигладаг газрууд:
+ * pages/admin/Announcements
+ * pages/resident/News
  */
 
 import Badge from '../UI/Badge'

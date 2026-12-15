@@ -1,13 +1,5 @@
 /**
- * SQL дотор хэрэглэх огнооны туслахууд (Монголын цаг, UTC+8)
- * MySQL-ийн NOW(), CURDATE(), DATE_FORMAT(..., '%Y-%m-01')-ийн SQLite орлуулга
- *   var { now, today, monthStart } = require('../sql');
- *   db('polls').where('ends_at', '>', now())
- *
- * now() - одоо: 'YYYY-MM-DD HH:MM:SS'
- * today() - өнөөдөр: 'YYYY-MM-DD'
- * monthStart(monthsAgo) - n сарын өмнөх сарын 1-ний огноо, анхдагч нь энэ сар
- * hoursAgo(n) - n цагийн өмнөх цаг
+ * Монголын цагаар (+8) огноо гаргах SQL хэсгүүд: now, today, monthStart, hoursAgo.
  */
 
 var db = require('.');

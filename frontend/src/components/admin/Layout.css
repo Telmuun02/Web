@@ -21,24 +21,21 @@
   color: var(--text);
 }
 
-/* index.css-ийн dark mode h2-ийг бараг цагаан болгодог — цагаан карт дээр үл харагдана */
 .content h2 {
   color: var(--text);
 }
 
-
-/* Navbar дээр hover хийхэд үндсэн хуудсыг бага зэрэг бараан болгоно */
 .content::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 5; /* .sidebar (z-index: 10)-ийн доор, контентын дээр */
-  background: rgba(10, 20, 40, 0.2); /* бага зэрэг бараан өнгө */
-  backdrop-filter: blur(4px); /* ард байгаа хуудсыг бүдгэрүүлнэ */
-  -webkit-backdrop-filter: blur(4px); /* Safari */
+  z-index: 5;
+  background: rgba(10, 20, 40, 0.2);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   opacity: 0;
-  pointer-events: none; /* хуудсан дээрх товч, линкийг хаахгүй */
-  transition: opacity 0.25s ease; /* sidebar дэлгэгдэхтэй ижил хурдтай */
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
 
 .sidebar:hover + .content::after {

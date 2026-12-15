@@ -1,9 +1,3 @@
-/**
- * Зарлал ба санал хураалт — /news
- * СӨХ-ийн зарлалууд, идэвхтэй ба дууссан санал хураалтууд нэг feed-д огноогоор пост хэлбэрээр (FeedPost; зарлалд сэтгэгдэлтэй, хурал зарласан бол "Хуралд орох" → /meeting), идэвхтэй санал хураалтад санал өгөх.
- * GET /api/resident/news, POST /api/resident/polls/:id/vote
- */
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/UI/PageHeader'

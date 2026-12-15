@@ -1,9 +1,3 @@
-/**
- * Үндсэн навигаци (Stack), бүгдийг AuthProvider ороно. Фонт (Onest, Unbounded) ачаалж дуустал юу ч харуулахгүй.
- *   index — role-оор нь чиглүүлнэ
- *   (resident) — оршин суугч, admin — ажилтан: хуудсуудыг тус тусын _layout.js-ээс харна
- *   login, register, forgot-password — нэвтрээгүй үед
- */
 import { Stack } from 'expo-router'
 import { useFonts } from 'expo-font'
 import { Onest_400Regular, Onest_500Medium, Onest_600SemiBold, Onest_700Bold, Onest_800ExtraBold } from '@expo-google-fonts/onest'

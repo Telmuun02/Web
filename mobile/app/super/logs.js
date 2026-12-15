@@ -1,10 +1,3 @@
-/**
- * Лог — /super/logs (вэбийн super/Logs.jsx)
- * Өөр болон өөрийн ажилтнуудын лог (сүүлийн 300), түвшингээр шүүнэ; Цэвэрлэх
- * GET /api/super/logs?level=, DELETE /api/super/logs
- *
- * clear() - баталгаажуулаад өөрийн хүрээний логийг устгана
- */
 import { useState } from 'react'
 import { Alert } from 'react-native'
 import api from '../../lib/api'

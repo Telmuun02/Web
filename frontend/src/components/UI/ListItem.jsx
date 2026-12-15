@@ -1,6 +1,10 @@
 /**
- * Жагсаалтын мөр: зүүн талд дүрс (icon), дунд нь нэр ба тайлбар, баруун талд children (шошго, товч, утас…)
- * Мөр бүрийн дээр нимгэн зураас байна
+ * Icon, гарчиг, тайлбартай мөр.
+ * Ашигладаг газрууд:
+ * components/UI/Switch
+ * pages/admin/Settings
+ * pages/admin/Units
+ * pages/super/Dashboard
  */
 
 import './ListItem.css'

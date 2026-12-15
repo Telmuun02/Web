@@ -1,13 +1,3 @@
-/**
- * LiveRoom({ host }) — шууд хурлын дэлгэц (дизайны MeetingRoom): бараан дэвсгэр, дээр гарчиг + "Шууд · mm:ss" + оролцогчийн тоо,
- * том хэсэгт хөтлөгч (камертай бол дүрс), доор оролцогчид 3 баганаар
- * (өөрөө — шар хүрээтэй, 5-аас олон бол "+N"), доод талд товчнууд: Мик, Камер (зөвхөн host), Чанар (зөвхөн оршин суугч — Авто → 360p → 180p), Чат, Гарах.
- * Чат — BottomSheet дотор ChatThread. Нэгдэхээс өмнө: хурал явагдаж байвал "Нэгдэх" (host-д гарчиг бичээд "Хурал нээх").
- * useCall (lib/useCall.js) — react-native-webrtc тул Expo Go дээр ажиллахгүй, development build хэрэгтэй.
- *
- * Tile({ name, sub, mic, stream, video, self }) - оролцогчийн жижиг хэсэг: дүрс эсвэл нэрийн эхний үсэг, доор нэр · тоот
- * Control({ icon, label, on, danger, onPress }) - доод товч (72 өндөр)
- */
 import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { router } from 'expo-router'

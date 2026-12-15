@@ -1,8 +1,3 @@
-/**
- * Text({ weight, size, color, display, style, ...props }) — апп-ын бичиг: Onest фонт, theme-ийн өнгө
- * weight: regular | medium | semibold | bold | black (анхдагч regular); display — Unbounded (том тоо, мөнгөн дүн)
- * color — анхдагч нь c.text
- */
 import { Text as RNText } from 'react-native'
 import { fonts, useTheme } from '../../lib/theme'
 

@@ -1,7 +1,3 @@
-/**
- * Stepper({ steps, current }) — хүсэлтийн явц: цэгүүд зураасаар холбогдоно, current хүртэлх нь бөглөгдсөн
- * steps: ['Илгээсэн', 'Хүлээн авсан', 'Хийгдэж байна', 'Шийдэгдсэн'], current — индекс
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

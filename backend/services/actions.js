@@ -1,31 +1,3 @@
-/**
- * Чатботын өгөгдөл өөрчлөх үйлдлүүд — adminChatTools, chatTools дуудна. Хуудасны controller-ууд өөрсдийн кодтой хэвээр,
- * энд тэдгээрийн шалгалт, логийг (модулийн нэр, мессеж, талбар) яг адилхан давтсан — controller-т дүрэм өөрчлөгдвөл энд ч өөрчил:
- *   recordPayment ↔ admin/invoicesController.pay, createAnnouncement ↔ admin/announcementsController.store,
- *   createPoll ↔ admin/pollsController.store, updateRequest ↔ admin/requestsController.update,
- *   createRequest ↔ user/requestsController.store, vote ↔ user/newsController.vote
- * Алдаа: Error, err.status = 400/404/409 (мессежийг хэрэглэгчид харуулж болно).
- * Буцаах (undo) нь ID авахгүй — "миний хамгийн сүүлийнх"-ийг олно: хүн бүр зөвхөн өөрийнхөө үйлдлийг буцаана.
- *
- * Ажилтан (admin):
- * recordPayment(adminId, invoiceId, { amount, method, note }) - төлбөр бүртгэнэ (үлдэгдлээс их болохгүй) → payment
- * undoPayment(adminId) - энэ ажилтны сүүлийн 24 цагт бүртгэсэн хамгийн сүүлийн төлбөрийг устгана → устгасан payment
- * createAnnouncement(adminId, { title, body, audience, sms, important, meeting }) - зарлал (meeting өгвөл хурал үүсгэж холбоно) → post
- * undoAnnouncement(adminId) - сүүлийн 24 цагт нийтэлсэн хамгийн сүүлийн зарлал (ба түүний хурал)-ыг устгана
- * createPoll(adminId, { title, description, ends_at, threshold_percent, options, audience }) - санал хураалт → poll
- * undoPoll(adminId) - сүүлийн 24 цагт үүсгэсэн хамгийн сүүлийн санал хураалтыг устгана (санал өгөөгүй бол)
- * updateRequest(adminId, id, { status?, assigned_to? }) - хүсэлтийн төлөв солих, засварчин томилох → { before, updated }.
- *   Буцаахдаа before-ийн утгаар дахин дуудна
- *
- * Оршин суугч (resident):
- * createRequest(me, { category, title, description, anonymous }) - оршин суугчийн хүсэлт → request
- * undoRequest(me) - оршин суугчийн хамгийн сүүлийн, хариуцагч оноогоогүй хүсэлтийг устгана → устгасан request
- * vote(userId, pollId, optionId) - санал өгөх / өгсөн саналаа солих (тоот нэг санал). Буцаах нь — өөр сонголтоор дахин өгөх
- *
- * fail(status, message) - (дотоод) status-тай алдаа
- * entranceOf(audience) - (дотоод) 'all' | орцны дугаар → entrance | null
- */
-
 var db = require('../db');
 var { hoursAgo } = require('../db/sql');
 var { isDuplicate } = require('../db/errors');
@@ -49,6 +21,7 @@ var UNDO_HOURS = 24;
 function fail(status, message) {
   var err = new Error(message);
   err.status = status;
+  err.expose = true;
   return err;
 }
 
@@ -126,7 +99,7 @@ async function undoRequest(me) {
 
 async function entranceOf(audience) {
   if (audience === undefined || audience === null || String(audience) === 'all') return null;
-  var entrance = (await Entrances.list()).find(function (e) { return String(e.number) === String(audience); });
+  var entrance = await Entrances.byNumber(audience);
   if (!entrance) throw fail(400, 'Ийм орц алга');
   return entrance;
 }
@@ -266,8 +239,9 @@ async function vote(userId, pollId, optionId) {
   try {
     result = await Polls.vote(poll.id, Number(optionId), userId);
   } catch (err) {
-    if (isDuplicate(err)) throw fail(409, 'Танай тоот аль хэдийн санал өгсөн байна');
-    throw err;
+    if (!isDuplicate(err)) throw err;
+    logs.news.warn({ by: userId, pollId: poll.id }, 'Давхар санал өгөх оролдлого');
+    throw fail(409, 'Танай тоот аль хэдийн санал өгсөн байна');
   }
   if (!result) {
     logs.news.warn({ by: userId, pollId: poll.id, optionId: optionId }, 'Буруу сонголтоор санал өгөх оролдлого');

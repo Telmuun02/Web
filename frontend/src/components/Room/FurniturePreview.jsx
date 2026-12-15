@@ -1,6 +1,7 @@
 /**
- * FurniturePreview({ item, w, d, color }) — дэлгүүрийн картад нэг тавилгын хөдөлгөөнгүй 3D зураг.
- * frameloop="demand" — нэг л удаа зурна, CPU/GPU ачаалахгүй. Том тавилга (w × d) жижгэрч багтана.
+ * Дэлгүүр дэх жижиг 3D тавилга.
+ * Ашигладаг газрууд:
+ * pages/resident/Room
  */
 
 import { Canvas } from '@react-three/fiber'

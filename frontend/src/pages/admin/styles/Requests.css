@@ -21,7 +21,6 @@
   font-weight: 600;
 }
 
-/* Жагсаалт ба дэлгэрэнгүй — жижиг дэлгэц дээр доош бууна */
 .requests-columns {
   display: flex;
   flex-wrap: wrap;
@@ -67,7 +66,6 @@
   color: var(--text);
 }
 
-/* Шошго баруун тийш — доорх цагтай нэг баганад */
 .requests-row-status {
   justify-self: end;
 }
@@ -91,7 +89,6 @@
   color: var(--muted-text);
 }
 
-/* Баруун талын дэлгэрэнгүй — цагаан картын загвар Card-аас ирнэ */
 .requests-detail {
   flex: 2 1 340px;
 }
@@ -150,20 +147,6 @@
   color: var(--text-soft);
 }
 
-.requests-photo {
-  height: 140px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px dashed var(--field-border);
-  border-radius: 14px;
-  background: var(--line-soft);
-  font-size: 13px;
-  color: var(--muted-text);
-}
-
-/* Явцын алхмууд */
 .requests-steps {
   margin: 0;
   padding: 0;

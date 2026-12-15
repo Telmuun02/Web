@@ -1,7 +1,3 @@
-/**
- * Санал хураалтын симулятор — админы багана, 3 утасны дэлгэц, event урсгал. Өнгө Simulator.css-ийн token-оос
- */
-
 .poll-kicker { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--muted-text); }
 .poll-right { flex: 2 1 880px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .poll-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }

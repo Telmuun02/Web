@@ -1,31 +1,5 @@
 /**
- * Invoices - сарын нэхэмжлэл (invoices хүснэгт), тоот бүрт сар бүр нэг
- * status (unpaid/partial/paid) DB-д, 'overdue' нь due_date-ээс тооцогдоно
- * buildingId өгвөл тухайн байраар шүүнэ, өгөхгүй бол бүх байр
- *
- * base: all, find, where, create, update, remove
- * paidPerInvoice(unitId) - (дотоод) нэхэмжлэл бүрийн төлөгдсөн дүн, join-д. unitId өгвөл зөвхөн тэр тоотын төлбөрийг нэгтгэнэ
- *   (бүх payments-ийг биш — тоот нэг бүрийн хуудас төлбөр нэмэгдэх тусам удаашрахгүй)
- * inScope(q, period, search) - (дотоод) list, counts-ын нийтлэг нөхцөл
- * searchUnit(q, search) - (дотоод) тоотын дугаар эсвэл оршин суугчийн нэрээр хайх (inScope, debtors)
- * thisMonth() - (дотоод) энэ сарын 1-ний өдөр
- *
- * forUnit(unitId) - нэг тоотын нэхэмжлэлүүд, шинээс нь
- * monthlySummary(fromPeriod, buildingId) - сар бүрийн нэхэмжилсэн / цугларсан дүн (Dashboard)
- * entranceSummary(fromPeriod, buildingId) - сар, орц бүрээр нэхэмжлэлийн тоо ба бүрэн төлөгдсөн нь (Reports "Төлөлт орцоор")
- * debtors(limit, buildingId, search) - хугацаа хэтэрсэн өртэй тоотууд, өр ихээс нь (search: тоот эсвэл нэр)
- * overdueTotal(buildingId) - нийт хэтэрсэн өр, хэдэн тоот
- * counts(period, search, buildingId) - таб бүрийн тоо { all, unpaid, partial, paid, overdue }
- * list(period, filters, buildingId) - нэхэмжлэлийн жагсаалт (таб, хайлттай). Төлсөн дүн, сүүлийн төлбөрийг
- *   мөр бүрт index-ээр (payments.invoice_id) хайна — бүх төлбөрийг нэгтгэх join-оос хэдэн арав дахин цөөн мөр уншина
- * monthProgress(buildingId) - энэ сарын нэхэмжлэлээс хэд нь бүрэн төлөгдсөн
- * currentForUnit(unitId) - тоотын энэ сарын нэхэмжлэл, төлсөн дүн, задаргааны мөрүүдтэй (lines)
- * entranceMonth(entranceId) - орцны тоот бүр энэ сард төлсөн эсэх ("орцны гэрэл"). Массив өгвөл олон орцыг нэг query-гээр
- * onTimeCount(unitId) - сүүлийн 12 сард хугацаандаа төлсөн сарын тоо
- * ensureMonth() - энэ сарын нэхэмжлэлгүй тоот бүрт өмнөх сарын дүн, задаргааг хуулж үүсгэнэ (төлөх хугацаа өмнөхөөс 1 сарын дараа).
- *   Дахин дуудахад давхардахгүй. worker.js-ийн өдөр бүрийн cron дууддаг. Хариу: үүсгэсэн нэхэмжлэлийн тоо
- * addForUnit(unitId) - шинэ тоотод энэ сарын нэхэмжлэл: энэ сарын эхний нэхэмжлэлийн дүн, хугацаа, задаргааг хуулна
- *   (энэ сар нэхэмжлэл үүсээгүй бол юу ч хийхгүй — ensureMonth дараа сараас нь хуулна)
+ * Нэхэмжлэл (invoices): жагсаалт, tab-ын тоо, өртэй тоот, сарын дүн, ensureMonth буюу сар бүрийн нэхэмжлэл үүсгэх.
  */
 
 var db = require('..');
@@ -50,7 +24,7 @@ async function forUnit(unitId) {
     .orderBy('i.period', 'desc');
 }
 
-async function monthlySummary(fromPeriod, buildingId) {
+async function monthlySummary(fromPeriod) {
   var q = db('invoices as i')
     .leftJoin(paidPerInvoice(), 'p.invoice_id', 'i.id')
     .select('i.period')
@@ -61,7 +35,7 @@ async function monthlySummary(fromPeriod, buildingId) {
     .where('i.period', '>=', fromPeriod)
     .groupBy('i.period')
     .orderBy('i.period');
-  var rows = await Units.inBuilding(q, buildingId, 'i.unit_id');
+  var rows = await q;
 
   return rows.map(function (r) {
     return {
@@ -74,7 +48,7 @@ async function monthlySummary(fromPeriod, buildingId) {
   });
 }
 
-async function entranceSummary(fromPeriod, buildingId) {
+async function entranceSummary(fromPeriod) {
   var q = db('invoices as i')
     .join('units as u', 'u.id', 'i.unit_id')
     .join('entrances as e', 'e.id', 'u.entrance_id')
@@ -84,14 +58,14 @@ async function entranceSummary(fromPeriod, buildingId) {
     .where('i.period', '>=', fromPeriod)
     .groupBy('i.period', 'e.number')
     .orderBy(['i.period', 'e.number']);
-  var rows = await Units.inBuilding(q, buildingId, 'i.unit_id');
+  var rows = await q;
 
   return rows.map(function (r) {
     return { period: r.period, entrance: r.entrance, units: Number(r.units), paid_units: Number(r.paid_units) };
   });
 }
 
-async function debtors(limit, buildingId, search) {
+async function debtors(limit, search) {
   var q = db('invoices as i')
     .join('units as u', 'u.id', 'i.unit_id')
     .join('entrances as e', 'e.id', 'u.entrance_id')
@@ -105,14 +79,14 @@ async function debtors(limit, buildingId, search) {
     .orderBy([{ column: 'debt', order: 'desc' }, { column: 'u.id' }])
     .limit(limit || 10);
   searchUnit(q, search);
-  var rows = await Units.inBuilding(q, buildingId, 'i.unit_id');
+  var rows = await q;
 
   return rows.map(function (r) {
     return { ...r, debt: Number(r.debt), months: Number(r.months) };
   });
 }
 
-async function overdueTotal(buildingId) {
+async function overdueTotal() {
   var q = db('invoices as i')
     .leftJoin(paidPerInvoice(), 'p.invoice_id', 'i.id')
     .select(db.raw('COALESCE(SUM(i.amount - COALESCE(p.paid, 0)), 0) AS debt'))
@@ -120,7 +94,7 @@ async function overdueTotal(buildingId) {
     .whereIn('i.status', ['unpaid', 'partial'])
     .where('i.due_date', '<', now())
     .first();
-  var row = await Units.inBuilding(q, buildingId, 'i.unit_id');
+  var row = await q;
 
   return { debt: Number(row.debt), units: Number(row.units) };
 }
@@ -145,7 +119,7 @@ function searchUnit(q, search) {
   });
 }
 
-async function counts(period, search, buildingId) {
+async function counts(period, search) {
   var q = db('invoices as i')
     .join('units as u', 'u.id', 'i.unit_id')
     .select(db.raw('COUNT(*) AS total'))
@@ -155,7 +129,7 @@ async function counts(period, search, buildingId) {
     .select(db.raw("COALESCE(SUM(i.status <> 'paid' AND i.due_date < datetime('now', '+8 hours')), 0) AS overdue"))
     .first();
 
-  var row = await Units.inBuilding(inScope(q, period, search), buildingId, 'i.unit_id');
+  var row = await inScope(q, period, search);
 
   return {
     all: Number(row.total),
@@ -166,7 +140,7 @@ async function counts(period, search, buildingId) {
   };
 }
 
-async function list(period, filters, buildingId) {
+async function list(period, filters) {
   filters = filters || {};
 
   var q = db('invoices as i')
@@ -180,7 +154,6 @@ async function list(period, filters, buildingId) {
     .orderBy([{ column: 'i.period' }, { column: 'u.code' }, { column: 'i.id' }]);
 
   inScope(q, period, filters.q);
-  Units.inBuilding(q, buildingId, 'i.unit_id');
 
   if (filters.limit) q.limit(filters.limit).offset(filters.offset || 0);
 
@@ -208,12 +181,12 @@ async function list(period, filters, buildingId) {
   });
 }
 
-async function monthProgress(buildingId) {
+async function monthProgress() {
   var q = db('invoices')
     .where('period', monthStart())
     .select(db.raw("COUNT(*) AS total, COALESCE(SUM(status = 'paid'), 0) AS paid"))
     .first();
-  var row = await Units.inBuilding(q, buildingId, 'unit_id');
+  var row = await q;
   return { total: Number(row.total), paid: Number(row.paid) };
 }
 

@@ -1,8 +1,3 @@
-/**
- * AuthLayout({ children }) — нэвтрэх, бүртгүүлэх, нууц үг сэргээх хуудасны хүрээ:
- *   хар хөх дэвсгэр, дээр шар байшин + "СӨХ Hub", доор цагаан карт (children)
- * Гар гарахад KeyboardAvoidingView (padding) хуудсыг дээш шахна — Android edge-to-edge дээр ч ажиллана
- */
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'

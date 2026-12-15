@@ -1,4 +1,3 @@
-/* Шууд самбар — canvas "Удирдлагын самбар — ажилтан (шууд)" */
 .dashboard {
   max-width: 1280px;
   margin: 0 auto;
@@ -11,7 +10,6 @@
   margin: 0;
 }
 
-/* ---------- Толгой ---------- */
 .dash-head {
   display: flex;
   flex-wrap: wrap;
@@ -95,7 +93,6 @@
   text-decoration: none;
 }
 
-/* ---------- Байрны гэрэл ---------- */
 .dash-hero {
   position: relative;
   overflow: hidden;
@@ -236,7 +233,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Анхааруулга ---------- */
 .dash-alerts {
   padding: 16px;
   border-radius: 20px;
@@ -340,7 +336,6 @@
   font-weight: 600;
 }
 
-/* ---------- Товчнууд ---------- */
 .dash-btn-line,
 .dash-btn-dark {
   flex-shrink: 0;
@@ -359,18 +354,8 @@
   color: var(--text);
 }
 
-.dash-btn-line:hover:not(:disabled) {
+.dash-btn-line:hover {
   background: var(--page-bg);
-}
-
-.dash-btn-line.sent {
-  border-color: var(--tint-green);
-  background: var(--tint-green);
-  color: var(--on-green);
-}
-
-.dash-btn-line:disabled {
-  cursor: default;
 }
 
 .dash-btn-dark {
@@ -380,7 +365,6 @@
   color: var(--on-accent);
 }
 
-/* ---------- Карт ---------- */
 .dash-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
@@ -470,7 +454,6 @@
   color: var(--on-red);
 }
 
-/* Хүсэлт */
 .dash-reqs {
   display: flex;
   flex-direction: column;
@@ -536,7 +519,6 @@
   color: var(--on-green);
 }
 
-/* Сүүлийн төлбөр, өр */
 .dash-feed {
   margin: 0;
   padding: 0;
@@ -586,7 +568,7 @@
 }
 
 .dash-debtor {
-  grid-template-columns: 52px minmax(0, 1fr) auto auto;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
 }
 
 .dash-debtor-who {
@@ -605,11 +587,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.dash-debtor .dash-btn-line {
-  min-width: 132px;
-}
-
-/* Санал хураалт */
 .dash-poll {
   padding: 22px 24px;
   border-radius: 20px;
@@ -728,15 +705,5 @@
   .dash-poll-tag i,
   .dash-star {
     animation: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .dash-debtor {
-    grid-template-columns: 52px minmax(0, 1fr) auto;
-  }
-
-  .dash-debtor .dash-btn-line {
-    grid-column: 1 / -1;
   }
 }

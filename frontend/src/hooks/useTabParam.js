@@ -1,8 +1,10 @@
 /**
- * Сонгосон таб — state биш, URL-д (?tab=debtors) хадгална.
- * Refresh хийсэн ч, линкээр ирсэн ч тэр табаараа нээгдэнэ.
- *   const [tab, setTab] = useTabParam('all')
- * replace — таб солих бүрд браузерын түүхэнд шинэ алхам нэмэхгүй
+ * Идэвхтэй tab-ыг URL-ийн ?tab=-д хадгална.
+ * Ашигладаг газрууд:
+ * pages/admin/Invoices
+ * pages/admin/Requests
+ * pages/admin/Units
+ * pages/resident/Chat
  */
 
 import { useSearchParams } from 'react-router-dom'

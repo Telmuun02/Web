@@ -1,9 +1,7 @@
 /**
- * Зарлалын сэтгэгдэл — пост бүрийн доор нээгдэнэ. Ажилтан, оршин суугч хоёулаа хэрэглэнэ.
- *   <Comments announcementId={p.id} onCount={(n) => ...} />
- * onCount(n) — сэтгэгдлийн тоо өөрчлөгдөхөд (постын "Сэтгэгдэл (n)" товчийг шинэчлэх)
- * Шинэ сэтгэгдэл бусдад WebSocket-оор шууд харагдана (live: announcement_comments).
- * GET/POST /api/announcements/:id/comments
+ * Зарлалын сэтгэгдлүүд.
+ * Ашигладаг газрууд:
+ * components/Feed/FeedPost
  */
 
 import { useEffect, useState } from 'react'

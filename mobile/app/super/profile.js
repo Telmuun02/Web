@@ -1,10 +1,3 @@
-/**
- * Профайл — /super/profile (вэбийн super/Profile.jsx)
- * Нэр, утас, имэйл, шинэ нууц үг — одоогийн нууц үгээр баталгаажуулна; Гарах
- * PUT /api/profile { name, phone, email, password, newPassword? }
- *
- * save() - хадгалаад useAuth-ийн хэрэглэгчийг шинэчилнэ; logout() - token устгаад /login
- */
 import { useState } from 'react'
 import { router } from 'expo-router'
 import { useAuth } from '../../lib/auth'

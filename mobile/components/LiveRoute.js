@@ -1,8 +1,3 @@
-/**
- * LiveRoute({ host }) — шууд хурлын route-ын хамгаалалт. react-native-webrtc нь Expo Go-д байхгүй бөгөөд import хиймэгц алдаа шиддэг
- * (expo-router бүх route-ыг эхэнд ачаалдаг тул бүх апп унана). Тиймээс WebRTCModule байвал л LiveRoom-ыг require хийнэ,
- * байхгүй бол "development build хэрэгтэй" гэсэн мэдэгдэл.
- */
 import { NativeModules } from 'react-native'
 import { router } from 'expo-router'
 import { Button, Notice, Screen } from './UI'

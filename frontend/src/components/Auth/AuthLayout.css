@@ -6,7 +6,6 @@
   font-family: 'Onest', system-ui, sans-serif;
 }
 
-/* Зүүн тал — sidebar-тай ижил navy */
 .auth-hero {
   flex: 0 0 42%;
   max-width: 560px;
@@ -69,7 +68,6 @@
   color: var(--muted);
 }
 
-/* Баруун тал — хуудасны form энд гарна */
 .auth-main {
   flex: 1;
   display: flex;
@@ -78,7 +76,6 @@
   padding: 32px 16px;
 }
 
-/* Утас — navy хэсэг дээр нь богино болж гарна */
 @media (max-width: 768px) {
   .auth-page {
     flex-direction: column;

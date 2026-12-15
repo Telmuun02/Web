@@ -1,13 +1,9 @@
 /**
- * Нэг өрөөний мессежүүд + бичих хэсэг. Оршин суугч, ажилтны чат хоёулаа хэрэглэнэ.
- * chat        — useChatRoom()-ийн үр дүн
- * me          — { type: 'user' | 'admin', id } — өөрийн мессежийг баруун талд
- * canWrite    — false бол бичих хэсэг гарахгүй (ажилтан группт зөвхөн уншина)
- * placeholder — бичих талбарын тайлбар
- * banner      — мессежийн дээрх мөр (тогтоосон зарлал)
- * quick       — бэлэн хариултууд — дарахад шууд илгээнэ
- * actions     — (message) => JSX: мессеж бүрийн доорх товч (ажилтны "Нуух")
- * adminSide   — true бол ажилтны мессежийг "өөрийн" гэж үзнэ (СӨХ-ийн бүх ажилтан нэг тал)
+ * Мессежийн жагсаалт ба бичих хэсэг.
+ * Ашигладаг газрууд:
+ * components/Meeting/MeetingChat
+ * pages/admin/Chat
+ * pages/resident/Chat
  */
 
 import { useState } from 'react'
@@ -21,32 +17,27 @@ function timeOf(value) {
   return d.toDateString() === new Date().toDateString() ? hm : `${monthDay(d)} ${hm}`
 }
 
-export default function ChatThread({ chat, me, canWrite = true, placeholder, banner, quick, actions, adminSide = false }) {
+export default function ChatThread({ chat, me, placeholder, banner, quick, actions, adminSide = false }) {
   const [sendError, setSendError] = useState('')
   const isMine = (m) => (adminSide ? m.sender.type === 'admin' : m.sender.type === me.type && m.sender.id === me.id)
 
-  async function submit(e) {
+  async function send(text, onFail) {
+    setSendError('')
+    try {
+      await chat.send(text)
+    } catch (err) {
+      onFail?.()
+      setSendError(err.message)
+    }
+  }
+
+  function submit(e) {
     e.preventDefault()
     const form = e.currentTarget
     const text = new FormData(form).get('text').trim()
     if (!text) return
     form.reset()
-    setSendError('')
-    try {
-      await chat.send(text)
-    } catch (err) {
-      form.elements.text.value = text
-      setSendError(err.message)
-    }
-  }
-
-  async function sendQuick(text) {
-    setSendError('')
-    try {
-      await chat.send(text)
-    } catch (err) {
-      setSendError(err.message)
-    }
+    send(text, () => { form.elements.text.value = text })
   }
 
   const list = chat.messages.slice().reverse()
@@ -56,7 +47,6 @@ export default function ChatThread({ chat, me, canWrite = true, placeholder, ban
       {banner}
 
       <div className="chat-thread-list" aria-live="polite">
-
         {list.map((m, i) => {
           const mine = isMine(m)
           const older = list[i + 1]
@@ -92,26 +82,24 @@ export default function ChatThread({ chat, me, canWrite = true, placeholder, ban
 
       {sendError && <p className="chat-error" role="alert">{sendError}</p>}
 
-      {canWrite && quick?.length > 0 && (
+      {quick?.length > 0 && (
         <div className="chat-quick">
           {quick.map((q) => (
-            <button key={q} type="button" onClick={() => sendQuick(q)}>{q}</button>
+            <button key={q} type="button" onClick={() => send(q)}>{q}</button>
           ))}
         </div>
       )}
 
-      {canWrite && (
-        <form className="chat-compose" onSubmit={submit}>
-          <label className="chat-compose-field">
-            <span className="visually-hidden">Мессеж бичих</span>
-            <input name="text" placeholder={placeholder} autoComplete="off" maxLength={1000} />
-          </label>
-          <button type="submit" className="chat-send" aria-label="Илгээх">
-            <SendRounded sx={{ fontSize: 18 }} />
-            <span>Илгээх</span>
-          </button>
-        </form>
-      )}
+      <form className="chat-compose" onSubmit={submit}>
+        <label className="chat-compose-field">
+          <span className="visually-hidden">Мессеж бичих</span>
+          <input name="text" placeholder={placeholder} autoComplete="off" maxLength={1000} />
+        </label>
+        <button type="submit" className="chat-send" aria-label="Илгээх">
+          <SendRounded sx={{ fontSize: 18 }} />
+          <span>Илгээх</span>
+        </button>
+      </form>
     </div>
   )
 }

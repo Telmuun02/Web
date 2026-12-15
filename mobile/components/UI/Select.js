@@ -1,7 +1,3 @@
-/**
- * Select({ label, value, options, onChange, placeholder }) — сонгох талбар (admin: засварчин сонгох)
- * Дарахад BottomSheet-д options ([{ value, label }]) гарна, сонгосон нь ✓-тэй
- */
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'

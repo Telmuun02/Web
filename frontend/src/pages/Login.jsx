@@ -1,10 +1,3 @@
-/**
- * Нэвтрэх хуудас — /login
- * Утас (оршин суугч) эсвэл и-мэйл (ажилтан) + нууц үг, аль эрхээр нэвтрэхийг сонгоно —
- * нэг хүн хоёулаа байж болно (байрандаа амьдардаг дарга). Сүүлд сонгосныг localStorage-д санана.
- * POST /api/auth/login (cookie тавигдана) → GET /api/auth/me → өөрийн нүүр рүү
- */
-
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/Auth/AuthLayout'
@@ -50,7 +43,7 @@ export default function Login({ onLogin }) {
       onLogin(me)
       navigate(homePath(me), { replace: true })
     } catch (err) {
-      setError(err.message || 'Нэвтрэх нэр эсвэл нууц үг буруу байна')
+      setError(err.message)
       setSubmitting(false)
     }
   }

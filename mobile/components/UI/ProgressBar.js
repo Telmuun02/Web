@@ -1,6 +1,3 @@
-/**
- * ProgressBar({ value, label }) — шар зураас (value 0–1): орцны төлөлт гэх мэт. label — доор нь саарал тайлбар
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

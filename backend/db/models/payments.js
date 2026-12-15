@@ -1,17 +1,5 @@
 /**
- * Payments - төлбөр (payments хүснэгт). Нэг нэхэмжлэлийг хувааж төлж болно
- *
- * base: all, find, where, create, update, remove
- * forInvoice(invoiceId) - нэг нэхэмжлэлийн төлбөрүүд
- * record(invoiceId, data) - төлбөр бүртгээд нэхэмжлэлийн төлөвийг шинэчилнэ (db.batch — нэг transaction).
- *   Нэхэмжлэл энэ төлбөрөөр анх бүрэн төлөгдвөл тоотод STARS_PER_MONTH од нэмнэ (нэг нэхэмжлэл = нэг сар → сард нэг л удаа)
- * cancel(id) - төлбөрийг устгаад нэхэмжлэлийн төлөвийг дахин тооцно (db.batch). Нэхэмжлэл бүрэн төлөгдсөн байснаа
- *   болихоор бол record-ийн нэмсэн STARS_PER_MONTH одыг хасна (0-ээс доош оруулахгүй)
- * todayTotal(buildingId) - өнөөдөр орсон нийт дүн, төлбөрийн тоо
- * hourly(hours, buildingId) - сүүлийн n цагийн орлого, цаг тутам
- * recent(limit, buildingId) - сүүлийн төлбөрүүд, тоот, оршин суугчийн нэртэй
- * forUnit(unitId, limit) - нэг тоотын төлбөрийн түүх, шинээс нь
- * recordedBy(adminId, limit) - ажилтны гараар бүртгэсэн сүүлийн төлбөрүүд, өнөөдрийн тоотой { today, recent }
+ * Төлбөр (payments): бүртгэх (нэхэмжлэлийн төлөв, од нэмэх), цуцлах, өдрийн дүн, түүх.
  */
 
 var db = require('..');
@@ -82,36 +70,24 @@ async function cancel(id) {
   return payment;
 }
 
-async function todayTotal(buildingId) {
+async function todayTotal() {
   var q = db('payments as p')
     .join('invoices as i', 'i.id', 'p.invoice_id')
     .where('p.paid_at', '>=', today())
     .select(db.raw('COALESCE(SUM(p.amount), 0) AS amount, COUNT(*) AS count'))
     .first();
-  var row = await Units.inBuilding(q, buildingId, 'i.unit_id');
+  var row = await q;
   return { amount: Number(row.amount), count: Number(row.count) };
 }
 
-async function hourly(hours, buildingId) {
-  var q = db('payments as p')
-    .join('invoices as i', 'i.id', 'p.invoice_id')
-    .where('p.paid_at', '>=', db.raw("strftime('%Y-%m-%d %H:00:00', datetime('now', '+8 hours', ?))", ['-' + (hours - 1) + ' hours']))
-    .select(db.raw("CAST(strftime('%H', p.paid_at) AS INTEGER) AS hour, SUM(p.amount) AS amount"))
-    .groupBy('hour');
-  var rows = await Units.inBuilding(q, buildingId, 'i.unit_id');
-  return rows.map(function (r) {
-    return { hour: Number(r.hour), amount: Number(r.amount) };
-  });
-}
-
-async function recent(limit, buildingId) {
+async function recent(limit) {
   var q = db('payments as p')
     .join('invoices as i', 'i.id', 'p.invoice_id')
     .join('units as u', 'u.id', 'i.unit_id')
     .select('p.id', 'u.code', 'p.amount', 'p.method', 'p.paid_at', Units.residentName('u.id'))
     .orderBy('p.paid_at', 'desc')
     .limit(limit);
-  return Units.inBuilding(q, buildingId, 'i.unit_id');
+  return q;
 }
 
 async function forUnit(unitId, limit) {
@@ -137,4 +113,4 @@ async function recordedBy(adminId, limit) {
   return { today: Number(todayRow.n), recent: recent };
 }
 
-module.exports = { ...base, forInvoice, record, cancel, todayTotal, hourly, recent, forUnit, recordedBy };
+module.exports = { ...base, forInvoice, record, cancel, todayTotal, recent, forUnit, recordedBy };

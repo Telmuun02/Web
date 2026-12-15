@@ -1,4 +1,3 @@
-/* Баруун доод буланд тогтмол, бусад агуулгын дээр */
 .chat {
   position: fixed;
   right: 24px;
@@ -11,7 +10,6 @@
   font-family: 'Onest', system-ui, sans-serif;
 }
 
-/* Бөөрөнхий товч */
 .chat-fab {
   width: 56px;
   height: 56px;
@@ -30,7 +28,6 @@
   transform: scale(1.06);
 }
 
-/* Чатын цонх */
 .chat-panel {
   width: 360px;
   height: 480px;
@@ -52,7 +49,6 @@
   }
 }
 
-/* Дээд хэсэг — header-тэй ижил хар хөх */
 .chat-head {
   display: flex;
   align-items: center;
@@ -96,7 +92,6 @@
   color: #fff;
 }
 
-/* Мессежийн жагсаалт */
 .chat-list {
   flex: 1;
   overflow-y: auto;
@@ -117,7 +112,6 @@
   word-break: break-word;
 }
 
-/* Ботын мессеж — зүүн талд, саарал карт (цагаан дэвсгэр дээр) */
 .chat-msg-bot {
   align-self: flex-start;
   background: var(--page-bg);
@@ -125,7 +119,6 @@
   border-bottom-left-radius: 4px;
 }
 
-/* Хэрэглэгчийн мессеж — баруун талд, accent өнгө */
 .chat-msg-user {
   align-self: flex-end;
   background: var(--accent);
@@ -133,29 +126,25 @@
   border-bottom-right-radius: 4px;
 }
 
-/* Алдааны мессеж — улаан шошго */
 .chat-msg-error {
   background: var(--tint-red);
   color: var(--on-red);
   border-color: transparent;
 }
 
-/* Бот хариулж байх үеийн "..." */
 .chat-typing {
   color: var(--muted-text);
   letter-spacing: 2px;
 }
 
-/* Бичих хэсэг */
 .chat-form {
   display: flex;
   gap: 8px;
   padding: 10px;
   border-top: 1px solid var(--line);
-  align-items: flex-end; /* textarea өндөрсөхөд товчнууд доороо үлдэнэ */
+  align-items: flex-end;
 }
 
-/* Бичих талбар — урт текст дараагийн мөр рүү шилжиж, 4 мөр хүртэл ургана */
 .chat-form textarea {
   flex: 1;
   min-width: 0;
@@ -189,7 +178,6 @@
   cursor: pointer;
 }
 
-/* Микрофон товч — илгээх товчны хажууд, хүрээтэй */
 .chat-mic {
   width: 40px;
   height: 40px;
@@ -206,7 +194,6 @@
   border-color: var(--accent);
 }
 
-/* Бичиж байх үед — улаан, анивчина */
 .chat-mic-on {
   background: var(--tint-red);
   color: var(--on-red);
@@ -214,7 +201,6 @@
   animation: chat-pulse 1.2s ease-in-out infinite;
 }
 
-/* Бичлэгийн үлдсэн хугацаа — микрофоны хажууд */
 .chat-timer {
   align-self: center;
   min-width: 34px;
@@ -241,7 +227,6 @@
   cursor: default;
 }
 
-/* Утсан дээр — цонх дэлгэцийн өргөнийг дүүргэнэ */
 @media (max-width: 600px) {
   .chat {
     right: 16px;

@@ -1,12 +1,5 @@
 /**
- * Expenses - СӨХ-ийн зарлага (expenses хүснэгт)
- * Нөөц сан хадгалагдахгүй, тооцоолно: нийт цугласан төлбөр - нийт зарлага
- *
- * base: all, find, where, create, update, remove
- * categories - зарлагын ангиллууд (DB-ийн enum-тэй ижил)
- * byCategory(fromPeriod) - сар, ангилал бүрийн нийт зарлага, fromPeriod-оос хойш
- * forPeriod(period) - нэг сарын зарлага бүр, огноогоор { id, category, title, amount, spent_at }
- * reserve() - нөөц сан: бүх цаг үеийн төлбөр, зарлага, тэдгээрийн зөрүү { collected, spent, balance }
+ * Зарлага (expenses): ангилал, ангиллаар нийлбэр, сарын зарлага, нөөц сан.
  */
 
 var db = require('..');

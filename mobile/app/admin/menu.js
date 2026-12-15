@@ -1,8 +1,3 @@
-/**
- * Цэс — /admin/menu (дизайны AdminPhoneMenu): профайл, доод tab-д ороогүй хуудсууд, гарах
- *
- * logout() - token устгаад /login
- */
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'

@@ -1,18 +1,9 @@
-/**
- * Төлбөр, нэхэмжлэл — /admin/invoices
- * Табууд: бүгд / төлөөгүй / хэсэгчилсэн / төлсөн / хугацаа хэтэрсэн / өр ихтэй (?tab=).
- * Хайлт, таб бүгд backend дээр шүүгдэнэ (300мс хүлээгээд ?q= илгээнэ), жагсаалт infinite scroll.
- * GET /api/admin/invoices, /admin/invoices/counts, /admin/dashboard/debtors
- * POST /api/admin/invoices/:id/payments — төлбөр бүртгэх (PayDrawer)
- */
-
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import CheckOutlined from '@mui/icons-material/CheckOutlined'
 import Badge from '../../components/UI/Badge'
 import Button from '../../components/UI/Button'
 import Card from '../../components/UI/Card'
 import PageHeader from '../../components/UI/PageHeader'
+import Pager from '../../components/UI/Pager'
 import SearchInput from '../../components/UI/SearchInput'
 import Table from '../../components/UI/Table'
 import Tabs from '../../components/UI/Tabs'
@@ -21,9 +12,8 @@ import PayDrawer from '../../components/admin/PayDrawer'
 import LiveBar from '../../components/admin/LiveBar'
 import api from '../../api/client'
 import useApi from '../../hooks/useApi'
-import useLive from '../../hooks/useLive'
-import usePagedList from '../../hooks/usePagedList'
 import useTabParam from '../../hooks/useTabParam'
+import { methodNames, money, monthDay, monthOf } from '../../utils/format'
 import './styles/Invoices.css'
 
 const statusInfo = {
@@ -61,20 +51,8 @@ const debtorColumns = [
   { label: 'Хэтэрсэн' },
 ]
 
-function money(n) {
-  return `${n.toLocaleString('en-US')}₮`
-}
-
-const methodLabels = { cash: 'Бэлэн', bank: 'Данс', qpay: 'QPay', card: 'Карт' }
-
-function monthLabel(period) {
-  return `${Number(period.split('-')[1])}-р сар`
-}
-
 function lastLabel(p) {
-  if (!p) return '—'
-  const d = new Date(p.paid_at)
-  return `${methodLabels[p.method] ?? p.method} · ${d.getMonth() + 1}/${String(d.getDate()).padStart(2, '0')}`
+  return p ? `${methodNames[p.method] ?? p.method} · ${monthDay(p.paid_at)}` : '—'
 }
 
 function toRow(inv) {
@@ -82,7 +60,7 @@ function toRow(inv) {
     id: inv.id,
     unit: inv.unit_code,
     name: inv.resident_name ?? '—',
-    period: monthLabel(inv.period),
+    period: `${monthOf(inv.period)}-р сар`,
     total: inv.amount,
     paid: inv.paid,
     status: inv.status,
@@ -91,50 +69,36 @@ function toRow(inv) {
 }
 
 export default function Invoices() {
-  const live = useLive('invoices')
-
   const [tab, setTab] = useTabParam('all')
   const [query, setQuery] = useState('')
+  const [page, setPage] = useState(0)
+  const [size, setSize] = useState(30)
   const [selected, setSelected] = useState(null)
   const [toast, setToast] = useState('')
 
   const q = query.trim() || undefined
   const status = tab === 'all' ? undefined : tab
 
-  const { rows, loading, error, next: nextOffset, setRows, sentinelRef } = usePagedList(
+  const { data: list, loading, error, reload } = useApi(
     tab === 'debtors' ? null : '/admin/invoices',
-    { status, q },
-    toRow,
-    { delay: 300, live: ['invoices', 'payments'] },
+    { status, q, limit: size, offset: page * size },
+    { fallback: { rows: [] }, delay: 300, live: ['invoices', 'payments'] },
   )
+  const rows = loading ? [] : list.rows.map(toRow)
 
   const { data: counts, reload: reloadCounts } = useApi('/admin/invoices/counts', { q }, { fallback: {}, delay: 300, live: ['invoices', 'payments'] })
 
   const { data: debtors } = useApi('/admin/dashboard/debtors', { limit: 1000, q }, { fallback: [], delay: 300, live: ['invoices', 'payments'] })
 
   const now = new Date()
-
-  const due = new Date(now.getFullYear(), now.getMonth() + 1, 10)
-
   const tabCounts = { ...counts, debtors: debtors.length }
-
   const totalDebt = debtors.reduce((sum, d) => sum + d.debt, 0)
-
-  function openPay(r) {
-    setSelected(r)
-    setToast('')
-  }
 
   async function applyPayment({ amount, method, note }) {
     const invoice = selected
     try {
       const payment = await api.post(`/admin/invoices/${invoice.id}/payments`, { amount, method, note })
-      setRows((list) => list.map((r) => {
-        if (r.id !== invoice.id) return r
-        const paid = r.paid + payment.amount
-        const status = paid >= r.total ? 'paid' : r.status === 'overdue' ? 'overdue' : 'partial'
-        return { ...r, paid, status, last: lastLabel(payment) }
-      }))
+      reload()
       reloadCounts()
       setToast(`${invoice.unit} тоотод ${money(payment.amount)} бүртгэгдлээ`)
     } catch (err) {
@@ -145,28 +109,17 @@ export default function Invoices() {
 
   return (
     <div className="invoices">
-
-      <LiveBar stats={live.stats} events={live.events} />
-
-      <PageHeader
-        sub={`${now.getFullYear()} оны ${now.getMonth() + 1}-р сар · төлөх хугацаа ${due.getMonth() + 1}/${due.getDate()}`}
-        title="Нэхэмжлэл ба төлбөр"
-      >
-        <span className="inv-auto">
-          <CheckOutlined sx={{ fontSize: 16 }} />
-          {now.getMonth() + 1}-р сарын {rows.length} нэхэмжлэл автоматаар үүссэн
-        </span>
-        <Button as={Link} to="/admin/invoices/settings">Хураамжийн тохиргоо</Button>
-      </PageHeader>
+      <LiveBar page="invoices" />
+      <PageHeader sub={`${now.getFullYear()} оны ${now.getMonth() + 1}-р сар`} title="Нэхэмжлэл ба төлбөр" />
 
       <div className="inv-toolbar">
         <Tabs
           label="Төлөвөөр шүүх"
           items={tabs.map((t) => ({ ...t, count: tabCounts[t.key] }))}
           value={tab}
-          onChange={setTab}
+          onChange={(key) => { setTab(key); setPage(0) }}
         />
-        <SearchInput value={query} onChange={setQuery} placeholder="Тоот эсвэл нэрээр хайх" />
+        <SearchInput value={query} onChange={(value) => { setQuery(value); setPage(0) }} placeholder="Тоот эсвэл нэрээр хайх" />
       </div>
 
       <Toast>{toast}</Toast>
@@ -190,6 +143,7 @@ export default function Invoices() {
         </Card>
       ) : (
         <Card aria-label="Нэхэмжлэлийн жагсаалт">
+          <Pager page={page} size={size} total={counts[tab]} onPage={setPage} onSize={setSize} />
           <Table columns={invoiceColumns} minWidth={820}>
             {rows.map((r) => (
               <tr key={r.id}>
@@ -203,16 +157,14 @@ export default function Invoices() {
                 <td className="dim">{r.last}</td>
                 <td className="num">
                   {r.status !== 'paid' && (
-                    <Button size="small" onClick={() => openPay(r)}>Бэлэн бүртгэх</Button>
+                    <Button size="small" onClick={() => { setSelected(r); setToast('') }}>Бэлэн бүртгэх</Button>
                   )}
                 </td>
               </tr>
             ))}
           </Table>
           {error && <p className="inv-empty">{error}</p>}
-          {!error && loading && <p className="inv-empty">{rows.length ? 'Цааш ачааллаж байна…' : 'Ачааллаж байна…'}</p>}
-
-          {nextOffset != null && <div ref={sentinelRef} aria-hidden="true" />}
+          {!error && loading && <p className="inv-empty">Ачааллаж байна…</p>}
           {!error && !loading && rows.length === 0 && <p className="inv-empty">Тохирох нэхэмжлэл олдсонгүй</p>}
         </Card>
       )}

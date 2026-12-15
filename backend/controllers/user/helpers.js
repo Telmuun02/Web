@@ -1,10 +1,3 @@
-/**
- * Оршин суугчийн controller-уудад нийтлэг туслах функцүүд
- *
- * currentResident(req) - нэвтэрсэн оршин суугч + тоот { user, unit } (token-оос)
- * noUnit(req, res) - тоотгүй эсвэл устсан оршин суугчид буцаах хариу
- */
-
 var { Users, Units } = require('../../db/models');
 var log = require('../../lib/logger').child({ module: 'user' });
 

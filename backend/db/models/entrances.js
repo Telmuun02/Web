@@ -1,9 +1,5 @@
 /**
- * Entrances - байрны орц (entrances хүснэгт)
- * Орц бүр ахлагч (users) болон хариуцсан ажилтантай (admins)
- *
- * base: all, find, where, create, update, remove
- * list(buildingId) - байрны орцууд, тоотын тоо, ахлагч, ажилтны нэртэй
+ * Орц (entrances): жагсаалт, дугаараар хайх.
  */
 
 var db = require('..');
@@ -11,14 +7,13 @@ var createModel = require('./base');
 
 var base = createModel('entrances');
 
-async function list(buildingId) {
+async function list() {
   var q = db('entrances as e')
     .leftJoin('users as l', 'l.id', 'e.leader_id')
     .leftJoin('admins as m', 'm.id', 'e.manager_id')
     .select('e.*', 'l.name as leader_name', 'm.name as manager_name')
     .select(db.raw('(SELECT COUNT(*) FROM units u WHERE u.entrance_id = e.id) AS units'))
     .orderBy(['e.building_id', 'e.number']);
-  if (buildingId) q.where('e.building_id', buildingId);
 
   var rows = await q;
   return rows.map(function (r) {
@@ -26,4 +21,9 @@ async function list(buildingId) {
   });
 }
 
-module.exports = { ...base, list };
+async function byNumber(number) {
+  if (!/^\d+$/.test(String(number))) return undefined;
+  return db('entrances').where({ number: Number(number) }).orderBy('building_id').first();
+}
+
+module.exports = { ...base, list, byNumber };

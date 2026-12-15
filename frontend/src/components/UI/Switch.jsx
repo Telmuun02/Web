@@ -1,6 +1,9 @@
 /**
- * Асаах/унтраах мөр — ListItem-ийн баруун талд товч нэмсэн.
- * role="switch" + aria-checked — дэлгэц уншигч асаалттай эсэхийг хэлнэ. disabled — харагдана, дарж болохгүй
+ * Асаах, унтраах товч.
+ * Ашигладаг газрууд:
+ * pages/admin/Announcements
+ * pages/admin/Reports
+ * pages/resident/Requests
  */
 
 import ListItem from './ListItem'

@@ -1,19 +1,5 @@
 /**
- * Polls - санал хураалт (polls, poll_options, poll_votes хүснэгтүүд)
- * Нэг тоот нэг санал хураалтад нэг л санал өгнө
- *
- * base: all, find, where, create, update, remove
- * active() - одоо явагдаж байгаа санал хураалтууд
- * results(id) - сонголт бүрийн санал, ирц, босгод хүрсэн эсэх. Массив өгвөл олныг нь зэрэг 3 query-гээр (тус бүрт 3 биш)
- * createWithOptions(data, labels) - санал хураалт сонголтуудтай нь хамт үүсгэнэ (db.batch — нэг transaction)
- * vote(pollId, optionId, userId) - санал өгөх, тоотыг оршин суугчаас авна. Тоот аль хэдийн өгсөн бол саналаа солино
- * voteStats(pollId) - нийт санал, сүүлийн 1 цагийнх
- * recentVotes(pollId, limit) - сүүлд санал өгсөн тоотууд
- * Санал хураалт бүх байрных (entrance_id = NULL) эсвэл нэг орцных — ирцийг тухайн орцны тоотоор тооцно
- * unitCounts() - (дотоод) entranceId → тоотын тоо (null бол бүх байр) функц
- * list(entranceId) - санал хураалтууд, status (upcoming/active/ended), yes_votes, entrance_number-тэй.
- *   entranceId өгвөл зөвхөн бүх байрных + тэр орцных
- * votesOfUnit(unitId) - тоотын өгсөн саналууд { [poll_id]: option_id }
+ * Санал хураалт (polls): идэвхтэй, үр дүн, сонголттой үүсгэх, санал өгөх, статистик.
  */
 
 var db = require('..');

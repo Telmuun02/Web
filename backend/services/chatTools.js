@@ -1,30 +1,3 @@
-/**
- * Чатботын функцүүд - Claude function calling-оор дуудна
- * Хэн дууддаг: services/chatService.js
- *
- * Функц бүр: (me, input) → энгийн JSON объект
- *   me    - currentResident(req)-ийн үр дүн { user, unit }. ҮРГЭЛЖ token-оос олсон хэрэглэгч,
- *           Claude-аас ирсэн id-д итгэхгүй, тиймээс input-д user_id, unit_id байхгүй
- *   input - Claude-ийн өгсөн параметрүүд (limit гэх мэт)
- * Токен хэмнэхийн тулд зөвхөн хэрэгтэй талбаруудыг буцааж, урт текстийг таслана
- *
-    * getMyBill(me) - энэ сарын нэхэмжлэл + өмнөх саруудын өр
-    * getPaymentHistory(me, input) - сүүлийн төлбөрүүд { limit? }
-    * getMyRequests(me, input) - миний илгээсэн хүсэлтүүд { limit? }
-    * getAnnouncements(me, input) - миний орцонд харагдах зарлалууд { limit? }
-    * getPolls(me) - миний орцонд явагдаж буй санал хураалтууд (миний саналтай) + сүүлд дууссан 3
-    * getBankAccount(me) - төлбөр шилжүүлэх данс (банк, дугаар, хүлээн авагч), гүйлгээний утга, энэ сард төлөх дүн
-    * createRequest(me, input) - хүсэлт илгээнэ (services/actions) { category, title, description? }
-    * undoRequest(me) - хамгийн сүүлийн хүсэлтийг буцаана (services/actions)
-    * votePoll(me, input) - гарчиг, сонголтын нэрээр санал өгөх / солих (services/actions.vote) { poll?, option }
-    * run(name, me, input) - Claude-ийн хүссэн функцийг нэрээр нь ажиллуулна. actions-ийн 400/404 алдааг { error } болгоно
-    * TOOLS - Claude-д өгөх функцүүдийн тайлбар (name, description, input_schema)
- *
- * day(d) - (дотоод) Date → '2026-11-15'
- * limitOf(input, fallback) - (дотоод) limit-ийг 1..MAX_LIMIT хооронд барина
- * cut(text, max) - (дотоод) урт текстийг таслана
- */
-
 var { Invoices, Payments, Requests, Announcements, Polls, Buildings } = require('../db/models');
 var time = require('../lib/time');
 var actions = require('./actions');
@@ -273,4 +246,4 @@ async function run(name, me, input) {
   }
 }
 
-module.exports = { TOOLS, run, getMyBill, getPaymentHistory, getMyRequests, getAnnouncements, getPolls, getBankAccount };
+module.exports = { TOOLS, run };

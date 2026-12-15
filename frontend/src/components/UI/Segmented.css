@@ -3,7 +3,6 @@
   cursor: pointer;
 }
 
-/* fill — саарал дэвсгэр дээр тэнцүү өргөнтэй сонголтууд (Тохиргоо → Хураамж) */
 .ui-segmented.fill {
   display: grid;
   grid-auto-flow: column;
@@ -25,7 +24,6 @@
   font-weight: 700;
 }
 
-/* pills — тус тусдаа хүрээтэй товчнууд (Зарлал → Хэнд) */
 .ui-segmented.pills {
   display: flex;
   flex-wrap: wrap;
@@ -43,7 +41,6 @@
   font-weight: 600;
 }
 
-/* Сонгогдсон — хар хөх. Дээрх хоёрын дараа байх ёстой */
 .ui-segmented .ui-segment.active {
   border-color: var(--accent);
   background: var(--accent);

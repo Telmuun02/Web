@@ -1,10 +1,3 @@
-/**
- * Супер админы профайл — /super/profile
- * Нэр, утас, имэйл, нууц үг солих (одоогийн нууц үгээр баталгаажуулна), системээс гарах.
- * Маягтын загвар ажилтны профайлынхтай ижил (admin/styles/Profile.css)
- * API: PUT /api/profile
- */
-
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import api from '../../api/client'
@@ -18,13 +11,7 @@ import './styles/Super.css'
 
 export default function SuperProfile() {
   const { user, onLogout, onUserChange } = useOutletContext()
-  const [form, setForm] = useState({
-    name: user.name ?? '',
-    phone: user.phone ?? '',
-    email: user.email ?? '',
-    password: '',
-    newPassword: '',
-  })
+  const [form, setForm] = useState({ name: user.name ?? '', phone: user.phone ?? '', email: user.email ?? '', password: '', newPassword: '' })
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
 
@@ -44,7 +31,7 @@ export default function SuperProfile() {
 
   return (
     <div className="super">
-      <PageHeader sub="Супер админ · Нарны хотхоны СӨХ" title={user.name}>
+      <PageHeader sub="Супер админ" title={user.name}>
         <Button onClick={onLogout}>Системээс гарах</Button>
       </PageHeader>
 

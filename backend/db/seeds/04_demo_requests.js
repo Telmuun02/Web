@@ -1,13 +1,5 @@
 /**
- * Самбарыг турших хуурамч засварын хүсэлтүүд: сүүлийн 3 сар
- * Зөвхөн хүсэлтийг дахин үүсгэх:
- *   npx knex --knexfile db/knexfile.js seed:run --specific=04_demo_requests.js
- * 01_demo_invoices.js-ийн тоотууд, 02_demo_admins.js, 03_demo_users.js-ийн ажилтан, оршин суугчид байх ёстой.
- * requests-ийг устгаад шинээр үүсгэнэ.
- *
- * random(seed) - тогтмол "санамсаргүй" тоо
- * daysAgoAt(daysAgo, hour) - өнөөдрөөс daysAgo хоногийн өмнөх hour цаг
- * seed(knex) - CATEGORIES-оор хүсэлтүүд үүсгэнэ
+ * 3 сарын засварын хүсэлтүүдийг 5 ангиллаар үүсгэнэ.
  */
 
 var CATEGORIES = {

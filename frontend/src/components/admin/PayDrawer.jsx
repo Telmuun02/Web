@@ -1,18 +1,14 @@
 /**
- * Төлбөр бүртгэх цонх — баруун талаас гарна.
- * invoice: { unit, name, period, total, paid }
- * onSave({ amount, method, note }) — "Бүртгэх" дарахад, onClose — хаахад.
- * State байхгүй — талбаруудын утгыг "Бүртгэх" дарах мөчид form-оос (FormData) уншина
+ * Төлбөр бүртгэх цонх.
+ * Ашигладаг газрууд:
+ * pages/admin/Invoices
  */
 
 import CloseOutlined from '@mui/icons-material/CloseOutlined'
 import Button from '../UI/Button'
 import Field from '../UI/Field'
+import { money } from '../../utils/format'
 import './PayDrawer.css'
-
-function money(n) {
-  return `${n.toLocaleString('en-US')}₮`
-}
 
 export default function PayDrawer({ invoice, onClose, onSave }) {
   const left = invoice.total - invoice.paid
@@ -29,7 +25,6 @@ export default function PayDrawer({ invoice, onClose, onSave }) {
 
   return (
     <div className="pay-overlay" onClick={onClose}>
-
       <form
         className="pay-drawer"
         role="dialog"

@@ -1,11 +1,19 @@
-/**
- * Backend-ээс ирсэн тоо, огноог дэлгэцэнд харуулах жижиг функцүүд (оршин суугчийн хуудсууд)
- * 85000 → '85,000₮'; duration(725) → '12 мин 05 сек' (хурлын бичлэг)
- * monthLabel('2026-11-01') → '2026 оны 11-р сар'; million(7200000) → '7.2' (Тайлан, Шилэн данс)
- * expenseNames - зарлагын ангиллын нэр (DB-ийн expenses.category)
- * positionNames - ажилтны албан тушаалын нэр (DB-ийн admins.position)
- * dateTime('2026-12-08 09:48:00') → '08/12, 09:48'
- */
+export const categoryNames = {
+  plumbing: 'Сантехник',
+  electrical: 'Цахилгаан',
+  elevator: 'Лифт',
+  cleaning: 'Цэвэрлэгээ',
+  other: 'Бусад',
+}
+
+export const methodNames = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлнээр', card: 'Картаар' }
+
+export function requestNote(r) {
+  if (r.stage === 'new') return 'СӨХ хүлээн авахыг хүлээж байна'
+  if (r.stage === 'assigned') return `${r.assigned_name ?? 'Ажилтан'} хариуцлаа`
+  if (r.stage === 'progress') return `Хийгдэж байна${r.assigned_name ? ` · ${r.assigned_name}` : ''}`
+  return r.status === 'rejected' ? 'Татгалзсан' : 'Шийдэгдсэн'
+}
 
 export const positionNames = {
   chairman: 'Дарга',
@@ -34,7 +42,7 @@ export function monthLabel(period) {
 }
 
 export function million(n) {
-  return (n / 1000000).toFixed(1)
+  return (Number(n || 0) / 1000000).toFixed(1)
 }
 
 export function money(n) {

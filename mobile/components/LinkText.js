@@ -1,6 +1,3 @@
-/**
- * LinkText({ children, onPress, icon }) — холбоос шиг тод бичиг (дарагддаг), icon — өмнө нь жижиг дүрс (MaterialIcons)
- */
 import { Pressable } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../lib/theme'

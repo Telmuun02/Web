@@ -1,7 +1,3 @@
-/**
- * Notice({ tone, icon, title, children, onPress }) — өнгөт мэдэгдэл (admin анхааруулга, "Систем хэвийн", чатын дээрх зарлал)
- * tone: red | green | yellow | orange (анхдагч orange)
- */
 import { Pressable, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

@@ -1,6 +1,3 @@
--- Айлын 3D өрөөнд байрлуулсан тавилга. Өрөө тоотынх (хэрэглэгчийнх биш); өрөөний хэлбэр, тавилгын жагсаалт кодонд
--- item — тавилгын нэр ('sofa', 'bed' ...), x, z — шалны нүд (0–7), rotation — 0..3 (×90°)
-
 CREATE TABLE room_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   unit_id INTEGER NOT NULL REFERENCES units (id) ON DELETE CASCADE,

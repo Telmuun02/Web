@@ -1,8 +1,3 @@
-/**
- * Чат — /admin/chat (вэбийн admin/Chat.jsx, дизайны AdminPhoneChat)
- * Жагсаалт: оршин суугчдын СӨХ-тэй чатууд (уншаагүйтэй) ба орцны группүүд. Дарвал тэр өрөөний мессежүүд, "Буцах"-аар жагсаалт руу.
- * GET /api/messages → { threads: [{ room, unit, last, unread }], groups: [{ room, entrance, homes, last }] }
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useAuth } from '../../lib/auth'

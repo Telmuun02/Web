@@ -1,9 +1,27 @@
 /**
- * Товч — бүх хуудсанд нэг загвартай.
- * variant: 'outline' (цагаан, хүрээтэй) | 'primary' (шар) | 'dark' (хар хөх) | 'danger' (улаан бичигтэй)
- * size: 'small' — хүснэгт, карт доторх жижиг товч
- * as — өөр таг/компонент: <Button as={Link} to="/settings"> — линк боловч товч шиг харагдана
- * Бусад prop (onClick, disabled, aria-*) шууд дамжина
+ * Товч.
+ * Ашигладаг газрууд:
+ * components/Meeting/CallRoom
+ * components/Meeting/HostStart
+ * components/UI/Pager
+ * components/admin/PayDrawer
+ * pages/Landing
+ * pages/admin/Announcements
+ * pages/admin/Invoices
+ * pages/admin/Polls
+ * pages/admin/Profile
+ * pages/admin/Reports
+ * pages/admin/Requests
+ * pages/admin/Settings
+ * pages/admin/Units
+ * pages/resident/Cameras
+ * pages/resident/Pay
+ * pages/resident/Profile
+ * pages/resident/Room
+ * pages/super/Admins
+ * pages/super/Dashboard
+ * pages/super/Logs
+ * pages/super/Profile
  */
 
 import './Button.css'

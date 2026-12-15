@@ -1,9 +1,5 @@
 /**
- * Alerts - байрны анхааруулга (alerts хүснэгт): лифт, камер, дулаан
- *
- * base: all, find, where, create, update, remove
- * active() - хүлээж аваагүй анхааруулгууд, шинээс нь
- * resolve(id, adminId) - "Хүлээж авлаа": resolved_at, resolved_by тэмдэглэнэ. Олдохгүй / аль хэдийн авсан бол null
+ * Сэрэмжлүүлэг (alerts): идэвхтэйг авах, шийдсэн гэж тэмдэглэх.
  */
 
 var db = require('..');

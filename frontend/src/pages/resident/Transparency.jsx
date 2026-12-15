@@ -1,11 +1,3 @@
-/**
- * Шилэн данс — /transparency
- * СӨХ-ийн даргын нийтэлсэн сарын санхүү: цугласан дүн, зарлага, сарын үлдэгдэл, нөөц сан,
- * зарлага ангиллаар (доор нь зарлага бүр), орц бүрийн төлөлт. Нийтлээгүй сар харагдахгүй.
- * GET /api/resident/transparency?period=, live: expenses, published_reports
- * groupByCategory(expenses) - ангилал бүрийн нийт дүн ба зарлагууд, ихээс нь
- */
-
 import { useState } from 'react'
 import Card from '../../components/UI/Card'
 import PageHeader from '../../components/UI/PageHeader'

@@ -1,11 +1,3 @@
-/**
- * Шууд самбар — canvas "Удирдлагын самбар — ажилтан (шууд)".
- * GET /api/admin/dashboard: DB өөрчлөгдөхөд WebSocket-оор шууд (дахин холбогдоход ч) шинэчлэгдэнэ.
- * Цаг тутам давтан татахгүй — нээлттэй орхисон самбар D1-ийн өдрийн уншилтын хязгаарыг идэхгүй.
- * "Түр зогсоох" дарвал шинэчлэлт зогсоно (уншиж байхад тоо үсрэхгүй).
- * Анхааруулга (лифт, камер, дулаан) — alerts хүснэгтээс; "Хүлээж авлаа" → PATCH /api/admin/alerts/:id
- */
-
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import AddOutlined from '@mui/icons-material/AddOutlined'
@@ -19,20 +11,12 @@ import api from '../../api/client'
 import LiveNumber from '../../components/UI/LiveNumber'
 import useApi from '../../hooks/useApi'
 import useNow from '../../hooks/useNow'
+import { categoryNames, million, money } from '../../utils/format'
 import './styles/Dashboard.css'
 
 const LIVE_TABLES = ['payments', 'invoices', 'requests', 'polls', 'poll_votes', 'admins', 'alerts']
 
-const categoryLabels = { plumbing: 'Сантехник', electrical: 'Цахилгаан', cleaning: 'Цэвэрлэгээ', elevator: 'Лифт', other: 'Бусад' }
 const alertIcons = { lift: ElevatorOutlined, cam: VideocamOffOutlined, heat: ThermostatOutlined }
-
-function money(n) {
-  return `${Number(n || 0).toLocaleString('en-US')}₮`
-}
-
-function million(n) {
-  return (Number(n || 0) / 1000000).toFixed(1)
-}
 
 function timeAgo(date, now) {
   const sec = Math.max(0, Math.floor((now - new Date(date)) / 1000))
@@ -56,7 +40,6 @@ export default function Dashboard() {
   const now = useNow()
   const [paused, setPaused] = useState(false)
   const [ackedCount, setAckedCount] = useState(0)
-  const [reminded, setReminded] = useState({})
   const [actionError, setActionError] = useState('')
 
   const { data, error } = useApi('/admin/dashboard', null, {
@@ -96,11 +79,6 @@ export default function Dashboard() {
     } catch (err) {
       setActionError(err.message)
     }
-  }
-
-  function remind(code) {
-    setReminded((m) => ({ ...m, [code]: 'sending' }))
-    setTimeout(() => setReminded((m) => ({ ...m, [code]: 'sent' })), 900)
   }
 
   return (
@@ -215,7 +193,7 @@ export default function Dashboard() {
             {requests.map((r) => (
               <div key={r.id} className={r.seen ? 'dash-req seen' : 'dash-req'}>
                 <span className="dash-req-meta">
-                  <strong>{r.unit}</strong>{categoryLabels[r.category] ?? r.category}
+                  <strong>{r.unit}</strong>{categoryNames[r.category] ?? r.category}
                   {!r.seen && now - new Date(r.createdAt) < 3600000 && <span className="dash-tag new">Шинэ</span>}
                 </span>
                 <span className="dash-req-title">{r.title}</span>
@@ -260,27 +238,16 @@ export default function Dashboard() {
             <h2 id="debt-title">Өр ихтэй тоот</h2>
             <Link to="/admin/invoices?tab=debtors">Бүгд →</Link>
           </div>
-          {debtors.map((d) => {
-            const state = reminded[d.code]
-            return (
-              <div key={d.unit_id} className="dash-debtor">
-                <span className="dash-unit">{d.code}</span>
-                <span className="dash-debtor-who">
-                  <span>{d.name ?? 'Оршин суугчгүй'}</span>
-                  <span className={d.months >= 2 ? 'dash-tag bad' : 'dash-tag warn'}>{d.months} сар хэтэрсэн</span>
-                </span>
-                <span className="dash-debtor-debt">{money(d.debt)}</span>
-                <button
-                  type="button"
-                  className={state === 'sent' ? 'dash-btn-line sent' : 'dash-btn-line'}
-                  disabled={Boolean(state)}
-                  onClick={() => remind(d.code)}
-                >
-                  {state === 'sending' ? 'Илгээж байна…' : state === 'sent' ? 'SMS илгээсэн' : 'SMS сануулах'}
-                </button>
-              </div>
-            )
-          })}
+          {debtors.map((d) => (
+            <div key={d.unit_id} className="dash-debtor">
+              <span className="dash-unit">{d.code}</span>
+              <span className="dash-debtor-who">
+                <span>{d.name ?? 'Оршин суугчгүй'}</span>
+                <span className={d.months >= 2 ? 'dash-tag bad' : 'dash-tag warn'}>{d.months} сар хэтэрсэн</span>
+              </span>
+              <span className="dash-debtor-debt">{money(d.debt)}</span>
+            </div>
+          ))}
           {!debtors.length && <p className="dash-empty">Өртэй тоот алга</p>}
         </section>
 

@@ -1,7 +1,3 @@
-/**
- * Loading({ error, onRetry }) — өгөгдөл ирэх хүртэл "Ачааллаж байна…", алдаа гарвал улаан Notice + "Дахин оролдох"
- *   if (!data) return <Loading error={error} onRetry={reload} />
- */
 import { ActivityIndicator, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Button from './Button'

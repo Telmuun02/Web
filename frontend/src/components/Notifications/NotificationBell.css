@@ -18,7 +18,6 @@
   overflow: hidden;
 }
 
-/* admin sidebar дэлгэгдсэн (240px) үед хажууд нь — sidebar-ийн overflow-д таслагдахгүйн тулд fixed */
 .notif-panel.side {
   position: fixed;
   top: 16px;
@@ -26,7 +25,6 @@
   right: auto;
 }
 
-/* Гарчиг — sidebar, header-тэй ижил цэнхэр */
 .notif-title {
   margin: 0;
   padding: 14px 16px;

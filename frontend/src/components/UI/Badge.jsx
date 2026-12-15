@@ -1,6 +1,17 @@
 /**
- * Жижиг өнгөт шошго. tone: 'green' | 'red' | 'orange' | 'yellow' | 'navy' | 'gray'
- * small — хүснэгтийн мөр доторх бүр жижиг хувилбар
+ * Жижиг өнгөт шошго.
+ * Ашигладаг газрууд:
+ * components/Feed/FeedPost
+ * components/Feed/PollSummary
+ * pages/admin/Announcements
+ * pages/admin/Invoices
+ * pages/admin/Polls
+ * pages/admin/Reports
+ * pages/admin/Requests
+ * pages/admin/Settings
+ * pages/super/Admins
+ * pages/super/Audit
+ * pages/super/Logs
  */
 
 import './Badge.css'

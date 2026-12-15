@@ -1,16 +1,9 @@
 /**
- * CallScreen — дэлгэц дүүрэн шууд хурал (дизайны WebMeetingRoom — оршин суугч, AdminMeetingRoom — хөтлөгч)
- * Дээр: гарчиг, "● Шууд · mm:ss" (бичиж байвал "Бичиж байна"), оролцогчийн тоо. Зүүн: хөтлөгчийн том дүрс (16:9, камергүй бол нэрийн үсэг), доор нь оролцогчид хэсгээр (өөрөө — шар хүрээтэй, 7-оос олон бол "+N").
- * Баруун цагаан самбар — табууд: Чат (MeetingChat), Оролцогчид. Доор том товчнууд: Мик (MicLevel), Камер ба Бичлэг
- *   (зөвхөн хөтлөгч — useMeetingRecorder), Чанар (зөвхөн оршин суугч — Авто → 360p → 180p, call.setQuality), Дуу (бусдын дууг хаах), Гарах / Дуусгах (хөтлөгчид баталгаажуулах цонх; бичлэг хадгалагдаж дуустал хүлээнэ, хадгалагдаагүй бол алдаа харуулаад үлдэнэ — дахин дарвал гарна).
- * Props: title, media (useLocalMedia), call (useCall), host (би хөтлөгч эсэх), onLeave
- *
- * Avatar({ name, big }) - нэрийн эхний үсэгтэй дугуй, өнгө нь нэрээс (шар, ногоон, улаан, ягаан — дизайн шиг ялгаатай)
- * Tile({ name, sub, mic, self }) - оролцогчийн жижиг хэсэг (дуу нь RemoteAudio-гоор тоглоно)
- * Tool({ icon, label, on, danger, onClick, children }) - доод том товч
- * RemoteAudio({ stream, muted }) - оршин суугчийн дууг тоглуулна (дэлгэцэнд харагдахгүй)
- * mmss(s) - секундыг 03:12 хэлбэрт
+ * Хурал явагдаж байх үеийн дэлгэц.
+ * Ашигладаг газрууд:
+ * components/Meeting/CallRoom
  */
+
 import { useEffect, useRef, useState } from 'react'
 import CallEndOutlined from '@mui/icons-material/CallEndOutlined'
 import VolumeUpOutlined from '@mui/icons-material/VolumeUpOutlined'
@@ -21,7 +14,6 @@ import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
 import VideocamOffOutlined from '@mui/icons-material/VideocamOffOutlined'
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord'
 import GroupOutlined from '@mui/icons-material/GroupOutlined'
-import HighQualityOutlined from '@mui/icons-material/HighQualityOutlined'
 import useMeetingRecorder from '../../hooks/useMeetingRecorder'
 import LocalVideo from './LocalVideo'
 import RemoteVideo from './RemoteVideo'
@@ -30,8 +22,6 @@ import MeetingChat from './MeetingChat'
 import './Meeting.css'
 
 const TILES = 7
-const QUALITY = { f: 'Авто', h: '360p', q: '180p' }
-const NEXT = { f: 'h', h: 'q', q: 'f' }
 
 function Avatar({ name, big }) {
   const text = (name || '?').trim()
@@ -162,9 +152,6 @@ export default function CallScreen({ title, media, call, host, onLeave }) {
             on={rec.recording}
             onClick={rec.recording ? rec.stop : rec.start}
           />
-        )}
-        {!host && (
-          <Tool icon={<HighQualityOutlined />} label={`Чанар · ${QUALITY[call.quality]}`} on={call.quality === 'f'} onClick={() => call.setQuality(NEXT[call.quality])} />
         )}
         <Tool icon={muted ? <VolumeOffOutlined /> : <VolumeUpOutlined />} label={muted ? 'Дуу хаалттай' : 'Дуу нээлттэй'} on={!muted} onClick={() => setMuted(!muted)} />
         <Tool icon={<CallEndOutlined />} label={host ? 'Хурал дуусгах' : 'Хурлаас гарах'} danger onClick={host ? () => setConfirm(true) : leave} />

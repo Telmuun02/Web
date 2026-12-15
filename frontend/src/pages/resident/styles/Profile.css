@@ -19,7 +19,6 @@
   font-size: 13px;
 }
 
-/* ---------- Тойм ---------- */
 .pf-hero {
   padding: 28px;
   display: flex;
@@ -79,18 +78,11 @@
   font-weight: 800;
 }
 
-/* ---------- Доод хоёр багана ---------- */
 .pf-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 24px;
   align-items: start;
-}
-
-.pf-col {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
 }
 
 .pf-card {
@@ -128,37 +120,6 @@
   font-weight: 700;
 }
 
-.pf-app {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted-text);
-}
-
-.pf-app.on {
-  color: var(--on-green);
-}
-
-.pf-preview {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--page-bg);
-  color: var(--text-soft);
-  line-height: 1.5;
-}
-
-.pf-settings {
-  padding-bottom: 8px;
-  gap: 0;
-}
-
-.pf-settings h2 {
-  margin-bottom: 8px;
-}
-
-.pf-settings .ui-item {
-  min-height: 66px;
-}
-
 .pf-logout {
   height: 56px;
   border: 2px solid var(--line);
@@ -182,30 +143,6 @@
   }
 }
 
-/* "Засах" маягт */
-.pf-edit-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-
-.pf-edit-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.pf-error {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--tint-red);
-  color: var(--on-red);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* Гэр бүлийн гишүүн апп-д нэвтэрч чадах эсэх */
 .pf-app {
   margin-left: auto;
   font-size: 12px;

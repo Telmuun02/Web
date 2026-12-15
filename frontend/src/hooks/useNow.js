@@ -1,17 +1,21 @@
 /**
- * Тогтмол шинэчлэгдэх одоогийн цаг (ms) — дэлгэц дээрх цаг, "40 сек өмнө" зэрэг бичигт.
- *   const now = useNow()  // секунд тутам
+ * Секунд тутам шинэчлэгдэх одоогийн цаг.
+ * Ашигладаг газрууд:
+ * components/admin/LiveBar
+ * pages/ForgotPassword
+ * pages/admin/Dashboard
+ * pages/resident/Cameras
  */
 
 import { useEffect, useState } from 'react'
 
-export default function useNow(every = 1000) {
+export default function useNow() {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), every)
+    const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
-  }, [every])
+  }, [])
 
   return now
 }

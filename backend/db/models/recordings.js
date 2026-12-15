@@ -1,8 +1,5 @@
 /**
- * Recordings - хурлын бичлэг (recordings хүснэгт). Видео файл нь R2-д (lib/storage.js), энд file_key
- *
- * base: all, find, where, create, update, remove
- * recent(limit) - бэлэн бичлэгүүд, шинээс нь, бичсэн ажилтны нэртэй
+ * Хурлын бичлэг (recordings): сүүлийн бичлэгүүд.
  */
 
 var db = require('..');

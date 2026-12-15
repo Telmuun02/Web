@@ -1,7 +1,3 @@
-/**
- * Card({ children, navy, onPress, style }) — цагаан карт: радиус 20, padding 16, сүүдэртэй
- * navy — хар хөх карт (хурал, санал хураалт, тойм); onPress байвал дарагддаг
- */
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 

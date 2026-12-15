@@ -13,12 +13,11 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  text-decoration: none; /* as={Link} үед доогуур зураасгүй */
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
-/* Гол үйлдэл — шар */
 .ui-btn.primary {
   border-color: transparent;
   background: var(--yellow);
@@ -26,7 +25,6 @@
   font-weight: 800;
 }
 
-/* Хоёрдогч чухал үйлдэл — хар хөх */
 .ui-btn.dark {
   border-color: transparent;
   background: var(--accent);
@@ -34,12 +32,10 @@
   font-weight: 700;
 }
 
-/* Гаргах, устгах зэрэг аюултай үйлдэл — улаан бичиг */
 .ui-btn.danger {
   color: var(--on-red);
 }
 
-/* Хүснэгт, карт доторх жижиг товч */
 .ui-btn.small {
   height: 36px;
   padding: 0 12px;
@@ -47,7 +43,6 @@
   font-size: 13px;
 }
 
-/* Дарах боломжгүй үед саарал — хамгийн сүүлд байх ёстой, дээрхийг дарна */
 .ui-btn:disabled {
   border-color: transparent;
   background: var(--line-soft);

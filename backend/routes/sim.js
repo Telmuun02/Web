@@ -1,12 +1,6 @@
-/**
- * Realtime симуляторын замууд - /api/sim (routes/api.js-д simKey-ээр хамгаалагдсан)
- * controllers/sim/simController.js
- */
-
-var express = require('express');
 var simController = require('../controllers/sim/simController');
 
-var router = express.Router();
+var router = require('../lib/router')();
 
 router.get('/state', simController.state);
 router.post('/emit', simController.emit);

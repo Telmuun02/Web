@@ -1,15 +1,3 @@
-/**
- * Бүх замууд (routes) ба нэвтэрсэн хэрэглэгч.
- * Эхлэхэд GET /api/auth/me — нэвтэрсэн эсэхийг шалгана.
- * Нэвтрээгүй: / (Landing), /login, /forgot-password, /register.
- * Ажилтан: /admin/... (Layout + RequireRole role="admin" level="admin") — супер админ орохгүй.
- * Супер админ: /super/... (ажилтны Layout + RequireRole role="admin" level="super"), цэс нь Navbar-ын superItems.
- * Оршин суугч: /... (ResidentLayout + RequireRole).
- * admin болон resident хуудсууд тус тусдаа өөр хуудас, layout-тай.
- * Хуудас, layout бүр lazy — тухайн хүн орсон хуудсынхаа кодыг л татна (Suspense нь main.jsx-д)
- * logout() - POST /api/auth/logout, хэрэглэгчийг цэвэрлэнэ
- */
-
 import { lazy, useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import api from './api/client'
@@ -59,8 +47,8 @@ function App() {
 
   useEffect(() => {
     api.get('/auth/me')
-      .then((me) => setUser(me))
-      .catch(() => setUser(null))
+      .then(setUser)
+      .catch(() => {})
       .finally(() => setChecking(false))
   }, [])
 
@@ -88,7 +76,6 @@ function App() {
 
   return (
     <Routes>
-
       <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={setUser} />} />
       <Route path="/login" element={<Navigate to={homePath(user)} replace />} />
 
@@ -96,7 +83,6 @@ function App() {
         <Route element={<Layout user={user} onLogout={logout} onUserChange={setUser} />}>
           <Route index element={<Dashboard />} />
           <Route path="invoices" element={<Invoices />} />
-          <Route path="invoices/settings" element={<Settings />} />
           <Route path="requests" element={<Requests />} />
           <Route path="announcements" element={<Announcements />} />
           <Route path="polls" element={<Polls />} />

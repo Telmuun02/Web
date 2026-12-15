@@ -1,6 +1,3 @@
--- Шилэн данс: СӨХ-ийн даргын оршин суугчдад нийтэлсэн сарууд. Оршин суугч зөвхөн эдгээр сарын орлого, зарлагыг харна.
--- Realtime: нийтлэх/буцаахад change_log-д бичнэ (lib/realtime/changes.js — нийтийн хүснэгт)
-
 CREATE TABLE published_reports (
   period TEXT PRIMARY KEY,
   published_by INTEGER REFERENCES admins (id) ON DELETE SET NULL,

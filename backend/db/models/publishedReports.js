@@ -1,11 +1,5 @@
 /**
- * PublishedReports - шилэн данс: оршин суугчдад нийтэлсэн сарууд (published_reports хүснэгт, period нь түлхүүр)
- *
- * query() - (дотоод) нийтэлсэн даргын нэртэй, шинээс нь
- * list() - нийтэлсэн сарууд { period, published_at, published_by_name }
- * find(period) - нэг сар эсвэл undefined
- * publish(period, adminId) - нийтлэнэ (аль хэдийн нийтэлсэн бол өөрчлөгдөхгүй)
- * unpublish(period) - буцааж нууна
+ * Шилэн дансанд нийтэлсэн сарын тайлан (published_reports): нийтлэх, буцаах.
  */
 
 var db = require('..');

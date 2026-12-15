@@ -1,9 +1,3 @@
-/**
- * Button({ title, label, onPress, variant, icon, small, disabled, style }) — товч
- * variant: primary (шар — гол үйлдэл), dark (хар хөх), outline (цагаан, хүрээтэй), danger (улаан бичиг — гарах, устгах),
- *   ghost (хар хөх дэвсгэр дээр хагас тунгалаг). small — 44 өндөр, анхдагч 56. icon — MaterialIcons нэр
- * title-гүй (зөвхөн дүрстэй) бол label заавал — дэлгэц уншигчид
- */
 import { Pressable } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

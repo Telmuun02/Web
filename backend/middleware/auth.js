@@ -1,11 +1,3 @@
-// Нэвтэрсэн эсэхийг шалгах authentication middleware. 
-// Энэ нь Express.js-ийн middleware функц бөгөөд HTTP хүсэлтүүдийг шалгаж, хэрэглэгчийн токен хүчинтэй эсэхийг 
-// баталгаажуулдаг. Хэрэв токен хүчинтэй бол хэрэглэгчийн мэдээллийг `req.user` 
-// руу оруулж, дараагийн middleware рүү шилжүүлнэ. 
-// Хэрэв токен байхгүй эсвэл хүчинтэй бус бол 401 Unauthorized хариу илгээнэ.
-// Ажилтан бол DB-ээс шалгана: хаагдсан (active = 0) бол 401 — "Хаах" тэр даруй үйлчилнэ; level-ийг token биш DB-ээс авна.
-// Үлдсэн хүсэлтийг logger.context дотор ажиллуулна — энэ хүсэлтийн лог тэр ажилтанд хамаарна (logs.admin_id)
-
 var jwt = require('jsonwebtoken');
 var { Admins } = require('../db/models');
 var logger = require('../lib/logger');
@@ -35,6 +27,7 @@ async function auth(req, res, next) {
       log.warn({ id: req.user.id, as: admin ? 'admin' : undefined, url: req.originalUrl, ip: req.ip }, 'Хаагдсан ажилтны token');
       return res.status(401).json({ error: 'Таны ажилтны эрх хаагдсан байна' });
     }
+    req.admin = admin;
     req.user.level = admin.level;
   } catch (err) {
     return next(err);

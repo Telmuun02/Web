@@ -15,7 +15,6 @@
   font-size: 12px;
 }
 
-/* Дээд талын хар хөх тойм */
 .profile-hero {
   display: flex;
   flex-wrap: wrap;
@@ -45,24 +44,6 @@
   font-weight: 700;
 }
 
-/* Avatar-ын баруун доод буланд камерын товч */
-.profile-photo {
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 3px solid var(--brand-bg);
-  border-radius: 50%;
-  background: var(--yellow);
-  color: var(--navy);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
 .profile-who {
   flex: 1 1 260px;
   min-width: 0;
@@ -71,7 +52,6 @@
   gap: 6px;
 }
 
-/* .content h1 нь navy өнгөтэй — хар хөх дэвсгэр дээр цагаан болгоно */
 .content .profile-who h1 {
   font-size: 26px;
   color: #fff;
@@ -80,13 +60,6 @@
 .profile-sub {
   font-size: 15px;
   color: var(--link);
-}
-
-.profile-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
 }
 
 .profile-stats {
@@ -116,7 +89,6 @@
   color: var(--link);
 }
 
-/* Хоёр багана — нарийн дэлгэцэнд доошоо орно */
 .profile-columns {
   display: flex;
   flex-wrap: wrap;
@@ -136,14 +108,12 @@
   flex: 3 1 460px;
 }
 
-/* Хувийн мэдээллийн маягт */
 .profile-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
 }
 
-/* Хадгалах үеийн алдаа — Auth.css-ийн .auth-error-тэй ижил өнгө */
 .profile-error {
   padding: 10px 14px;
   border-radius: 12px;
@@ -153,64 +123,6 @@
   font-weight: 600;
 }
 
-/* "Идэвхтэй төхөөрөмж" дэд гарчиг */
-.profile-subhead {
-  display: block;
-  padding: 14px 0 4px;
-  border-top: 1px solid var(--line-soft);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted-text);
-}
-
-/* Төхөөрөмжийн дүрс — саарал дөрвөлжин дотор */
-.profile-device {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: var(--line-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Миний эрх */
-.profile-perms {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.profile-perm {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--muted-text);
-}
-
-.profile-perm.on {
-  color: var(--text);
-}
-
-.profile-perm-icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--line-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.profile-perm.on .profile-perm-icon {
-  background: var(--tint-green);
-  color: var(--on-green);
-}
-
-/* Сүүлийн үйлдэл */
 .profile-link {
   padding: 10px 0;
   font-size: 13px;

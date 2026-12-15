@@ -1,8 +1,21 @@
 /**
- * Цагаан карт.
- * title — h2 гарчиг, sub — гарчгийн доорх саарал тайлбар, action — баруун дээд буланд (товч гэх мэт)
- * as — HTML таг: анхдагч нь <section>, хажуугийн самбарт as="aside"
- * Бусад prop (aria-label, aria-labelledby…) шууд таг руу дамжина
+ * Хүрээтэй хайрцаг.
+ * Ашигладаг газрууд:
+ * components/Meeting/RecordingList
+ * pages/admin/Announcements
+ * pages/admin/Invoices
+ * pages/admin/Polls
+ * pages/admin/Profile
+ * pages/admin/Reports
+ * pages/admin/Requests
+ * pages/admin/Settings
+ * pages/admin/Units
+ * pages/resident/Transparency
+ * pages/super/Admins
+ * pages/super/Audit
+ * pages/super/Dashboard
+ * pages/super/Logs
+ * pages/super/Profile
  */
 
 import { useId } from 'react'

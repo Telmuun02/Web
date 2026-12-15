@@ -1,23 +1,12 @@
-/**
- * Чат — орцны групп ба СӨХ-тэй хувийн чат (canvas: WebChat).
- * Шинэ мессеж ирэхэд WebSocket-оор шууд дахин татна (hooks/useChatRoom).
- * Сонгосон өрөө URL-д: /chat (групп), /chat?tab=soh
- */
-
-import "./styles/Chat.css"
 import { Link, useOutletContext } from 'react-router-dom'
 import PushPinOutlined from '@mui/icons-material/PushPinOutlined'
 import ChatThread from '../../components/Chat/ChatThread'
 import useApi from '../../hooks/useApi'
 import useChatRoom from '../../hooks/useChatRoom'
 import useTabParam from '../../hooks/useTabParam'
+import './styles/Chat.css'
 
 const positionLabel = { chairman: 'СӨХ-ийн дарга', accountant: 'Нягтлан', technician: 'Засварчин', staff: 'Ажилтан' }
-
-function preview(last) {
-  if (!last) return 'Мессеж алга'
-  return `${last.sender.name}: ${last.body}`
-}
 
 export default function Chat() {
   const { user } = useOutletContext()
@@ -25,7 +14,7 @@ export default function Chat() {
 
   const { data, error } = useApi('/messages', null, { fallback: null, live: ['chat_messages'] })
   const room = data?.rooms.find((r) => r.key === key) ?? data?.rooms[0]
-  const chat = useChatRoom(room ? `/messages/${encodeURIComponent(room.room)}` : null)
+  const chat = useChatRoom(room?.room)
 
   if (error) return <p className="res-chat-error">{error}</p>
   if (!data || !room) return null
@@ -62,7 +51,7 @@ export default function Chat() {
               </span>
               <span className="res-chat-room-text">
                 <strong>{r.title}</strong>
-                <span>{preview(r.last)}</span>
+                <span>{r.last ? `${r.last.sender.name}: ${r.last.body}` : 'Мессеж алга'}</span>
               </span>
               {!on && r.unread > 0 && <span className="res-chat-badge">{r.unread}</span>}
             </button>

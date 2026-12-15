@@ -1,7 +1,3 @@
-/**
- * MenuRow({ icon, label, sub, value, right, first, onPress }) — жагсаалтын мөр: дүрс, нэр, тайлбар, баруун талд утга ба сум
- * (admin Цэс, Профайлын тохиргоо, Select-ийн сонголт). first биш бол дээрээ зураастай. right — сумны оронд өөр дүрс ('check')
- */
 import { Pressable, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

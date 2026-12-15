@@ -1,8 +1,3 @@
-/**
- * CameraTile({ name, live, selected, height, onPress }) — камерын жижиг хэсэг (радиус 16): бараан дэвсгэр, камерын дүрс,
- * зүүн дээд "Шууд" шошго, доор нэр. Видеог зөвхөн том дэлгэц (cameras.js) тоглуулна — жагсаалтад сүлжээ хэмнэнэ.
- * selected — шар хүрээ
- */
 import { Pressable, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

@@ -1,9 +1,3 @@
-/**
- * Screen({ children, scroll, style }) — хуудасны их бие: дэвсгэр өнгө, padding 16, хэсэг хооронд 14
- * scroll — анхдагч true (ScrollView); false бол энгийн View (чат гэх мэт өөрөө scroll-тэй хуудсанд)
- * onRefresh, refreshing — доош татаж шинэчлэх (useApi-ийн reload, loading)
- * header — padding-гүй дээд хэсэг (Header, хар хөх hero), children-ийн өмнө
- */
 import { RefreshControl, ScrollView, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 

@@ -1,7 +1,7 @@
 /**
- * HostStart — ажилтан шинэ хурлын гарчиг, хамрах хүрээ (бүх байр эсвэл нэг орц) сонгох маягт
- * "Хурал эхлүүлэх" → урьдчилан харах хуудас. Орцнуудыг тоотуудаас гаргана (GET /api/admin/units).
- * Props: onStart({ title, entrance }) — entrance: орцны дугаар эсвэл null (бүх байр)
+ * Хурал эхлүүлэх хэсэг (ажилтан).
+ * Ашигладаг газрууд:
+ * components/Meeting/CallRoom
  */
 
 import { useState } from 'react'

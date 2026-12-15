@@ -1,7 +1,3 @@
-/**
- * Segmented({ options, value, onChange, label }) — 2–3 таб хоорондоо солих (Хүсэлт: жагсаалт / шинэ, Зарлал / Санал)
- * options: [{ value, label }]; сонгогдсон нь accent (хар хөх) дэвсгэр
- */
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

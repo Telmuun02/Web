@@ -1,26 +1,3 @@
-/**
- * useCall(host) — онлайн хурал Cloudflare SFU-ээр (вэбийн hooks/useCall.js-ийн утасны хувилбар, react-native-webrtc)
- * Хүн бүр SFU-тэй ганц RTCPeerConnection; SFU руу HTTP: /api/sfu/sessions/... (backend proxy). Хэн хуралд байгаа, чатыг WebSocket-оор.
- * Оршин суугч зөвхөн дуу, ажилтан (host) дуу + дүрс илгээнэ.
- * Вэбээс ялгаа: хоосон track-ын оронд (canvas, AudioContext утсанд алга) жинхэнэ track-ыг enabled=false болгоно — SFU чимээгүй дуу,
- *   хар дүрс авна, track нь устахгүй.
- *
- * const call = useCall(host)
- *   join(meeting?) — host: { title, entrance } (хурал нээнэ), оршин суугч: хуралд орно. Анх микрофон (host-д камер) зөвшөөрөл асууна
- *   leave(), toggle('audio' | 'video'), sendChat(body)
- *   setQuality('f' | 'h' | 'q') — авах видеоны чанар ('f' = Авто), авсан видеог tracks/update-ээр шинэчилнэ (вэбтэй ижил)
- *   → { people ([{ id, name, unit, host, mic, cam, stream }] — өөрөөс бусад), self ({ stream, audio, video }), mic, cam,
- *       messages, me, live, joined, title, error, quality }
- *
- * kindsOf(host) - илгээх track-ууд; sfu(path, data, method) - SFU proxy; connected(pc) - холбогдтол хүлээнэ
- * iceServers() - STUN + TURN (UDP хаалттай сүлжээнд TCP/TLS 443-аар), :53 порттойг хасна
- * announce(c, on) - асаалттай track-уудаа { type: 'publish' }-ээр зарлана; publish(c, media, on) - session үүсгэж track-уудаа нийтэлнэ
- * remote(c, key, mid) - SFU-ээс авах track; видео бол c.rid давхаргаас эхэлнэ
- * renegotiate(c, res) - SFU шаардвал SDP-г дахин тохируулна
- * pull(c) - бусдын хараахан аваагүй track-уудыг SFU-ээс авна, дахин оролдох track байвал true
- * prefer(c) - авсан видеонуудын давхаргыг c.rid болгоно
- * Simulcast: host видеог 3 давхаргаар (LAYERS: 720/360/180p, 30 fps) илгээнэ; pull — сонгосон давхаргаас эхэлж сүлжээ муудвал SFU доош шилжүүлнэ.
- */
 import { useEffect, useRef, useState } from 'react'
 import { MediaStream, RTCPeerConnection, mediaDevices } from 'react-native-webrtc'
 import api from './api'

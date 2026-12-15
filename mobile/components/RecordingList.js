@@ -1,8 +1,3 @@
-/**
- * RecordingList({ side }) — "Хурлын бичлэгүүд": сэдэв, огноо, үргэлжлэх хугацаа, хэмжээ. Дарвал үзэх хуудас руу.
- * side — 'admin' (/admin/meeting/recordings/:id) эсвэл 'resident' (/meeting/recordings/:id)
- * GET /api/{side}/recordings → { recordings: [{ id, title, size, duration, created_at }] }
- */
 import { router } from 'expo-router'
 import { useTheme } from '../lib/theme'
 import useApi from '../lib/useApi'

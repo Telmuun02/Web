@@ -8,7 +8,6 @@
     "migrate": "wrangler d1 migrations apply sukh-hub-asia --local",
     "seed": "knex --knexfile db/knexfile.js seed:run",
     "seed:make": "knex --knexfile db/knexfile.js seed:make",
-    "db:import-mysql": "node db/import-mysql.js",
     "user:create": "node db/create-user.js",
     "logs:production": "wrangler tail --format pretty",
     "cf:dev": "wrangler dev --remote",
@@ -27,7 +26,6 @@
     "knex": "^3.3.0"
   },
   "devDependencies": {
-    "mysql2": "^3.24.6",
     "wrangler": "^4.166.0"
   },
   "allowScripts": {

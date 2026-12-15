@@ -1,4 +1,3 @@
-/* Нарийн дэлгэцэнд хүснэгт хажуу тийш гүйлгэгдэнэ */
 .ui-table-wrap {
   overflow-x: auto;
 }
@@ -22,7 +21,6 @@
   border-top: 1px solid var(--line-soft);
 }
 
-/* Эхний ба сүүлийн баганыг картын ирмэгтэй тулгана */
 .ui-table th:first-child,
 .ui-table td:first-child {
   padding-left: 0;
@@ -33,7 +31,6 @@
   padding-right: 0;
 }
 
-/* Тоо, мөнгөн дүн — баруун тийш, ижил өргөнтэй цифр */
 .ui-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;

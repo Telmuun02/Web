@@ -1,8 +1,3 @@
-/**
- * Танилцуулга — нэвтрээгүй хүн сайт руу орход гарна. Layout-ийн гадна тул navbar-гүй.
- * Нэвтэрсэн хүн "/" руу орвол App.jsx оршин суугчийн нүүр эсвэл /admin руу аваачна
- */
-
 import { Link } from 'react-router-dom'
 import AndroidOutlined from '@mui/icons-material/AndroidOutlined'
 import BuildOutlined from '@mui/icons-material/BuildOutlined'
@@ -14,14 +9,14 @@ import Button from '../components/UI/Button'
 import './styles/Landing.css'
 
 const features = [
-  { icon: ReceiptLongOutlined, title: 'Нэхэмжлэл ба төлбөр', text: 'Сар бүрийн нэхэмжлэл автоматаар үүсч, төлбөрөө QPay-ээр төлнө.' },
-  { icon: BuildOutlined, title: 'Засварын хүсэлт', text: 'Эвдрэлээ зурагтай илгээж, засварчин хэзээ ирэхийг хянана.' },
+  { icon: ReceiptLongOutlined, title: 'Нэхэмжлэл ба төлбөр', text: 'Сар бүрийн нэхэмжлэл, төлбөрийн түүхээ харж, дансаар төлнө.' },
+  { icon: BuildOutlined, title: 'Засварын хүсэлт', text: 'Эвдрэлээ илгээж, засвар хэр явж байгааг хянана.' },
   { icon: CampaignOutlined, title: 'Зарлал', text: 'Ус, дулаан хаагдах, хурал зэрэг мэдээг апп болон SMS-ээр авна.' },
   { icon: HowToVoteOutlined, title: 'Санал хураалт', text: 'Хотхоны шийдвэрт гэрээсээ санал өгч, дүнг шууд харна.' },
 ]
 
 const steps = [
-  'СӨХ-өөсөө бүртгэлээ авна — утас эсвэл имэйлээр',
+  'Утсаараа бүртгүүлнэ — СӨХ таныг тоотод тань холбоно',
   'Нууц үгээрээ нэвтэрнэ',
   'Нэхэмжлэл, хүсэлт, зарлалаа нэг дороос харна',
 ]

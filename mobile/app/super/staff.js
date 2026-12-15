@@ -1,10 +1,3 @@
-/**
- * Админууд ба эрх — /super/staff (вэбийн super/Admins.jsx)
- * Өөрт харьяалагдах ажилтнууд; дарахад бүртгэлийг хаах/сэргээх
- * GET /api/super/admins, PATCH /api/super/admins/:id { active }
- *
- * toggle(a) - төлөвийг солиод жагсаалтад шинэчилнэ
- */
 import api from '../../lib/api'
 import useApi from '../../lib/useApi'
 import { positions } from '../../lib/labels'

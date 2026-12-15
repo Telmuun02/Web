@@ -1,7 +1,7 @@
 /**
- * RemoteVideo — хурлын бусад оролцогчийн видео, дуу. Баруун дээд буланд хүлээн авч буй дүрсний чанар (480p, 720p гэх мэт өндрөөр, кадр/сек) секунд тутам.
- * Props: stream (RTCPeerConnection-оос ирсэн MediaStream), muted (дууг хаах), on (дүрс ирж байгаа эсэх), children (дүрсгүй үед харуулах, жишээ нь профайл)
- * Дүрсгүй үед ч video элемент дуугаа тоглуулсаар байна.
+ * Бусдын видео.
+ * Ашигладаг газрууд:
+ * components/Meeting/CallScreen
  */
 
 import { useEffect, useRef, useState } from 'react'

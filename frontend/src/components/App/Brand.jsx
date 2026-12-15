@@ -1,7 +1,10 @@
 /**
- * СӨХ Hub лого — Navbar, AuthLayout, Landing-д ашиглана.
- * Дарахад танилцуулга (/) руу шилжинэ.
- * showSub={false} — хотхоны нэрийг нуух (танилцуулга нь нэг хотхонд хамааралгүй)
+ * Лого ба системийн нэр.
+ * Ашигладаг газрууд:
+ * components/Auth/AuthLayout
+ * components/admin/Navbar
+ * components/resident/ResidentHeader
+ * pages/Landing
  */
 
 import { Link } from 'react-router-dom'

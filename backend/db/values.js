@@ -1,11 +1,5 @@
 /**
- * JS утга ↔ SQLite утга хөрвүүлэлт. D1 болон локал client хоёулаа ашиглана
- *   Date, ISO текст → 'YYYY-MM-DD HH:MM:SS' (Монголын цаг)
- *   true/false → 1/0, undefined → null
- *   Хариуны 'YYYY-MM-DD HH:MM:SS' → ISO UTC (MySQL-ийн үеийнхтэй адил JSON гарна)
- *
- * toParams(bindings) - query-ийн параметрүүдийг хөрвүүлнэ
- * fromRows(rows) - хариуны мөрүүдийн огноо-цагийг хөрвүүлнэ
+ * JS утга болон SQLite утгыг хооронд нь хөрвүүлнэ: Date, boolean-ийг SQL параметр болгох, огноон текстийг Date болгох.
  */
 
 var time = require('../lib/time');

@@ -1,19 +1,3 @@
-/**
- * Миний өрөө — /room (вэбийн resident/Room.jsx). Нүүрний од, байшингаас орно.
- * Дээр 3D өрөө (components/room/RoomScene): хуруугаар хажуу тийш чирж эргүүлнэ, хаалга/цонх дээр дарвал нээгдэнэ.
- * Байрлуулах: дэлгүүрээс "Авах" (од хүрэлцэхгүй бол алдаа) эсвэл өрөөнд байгаа тавилга дээр дарна (зөөх) →
- *   шалан дээр товшвол тавилга тэнд очно, ижил нүдэнд дахин товшвол хадгална (шинэ бол од хасагдана). "Эргүүлэх" — 90°, "Цуцлах".
- * Тавилгын жагсаалтаас "Зарах" — үнийн тал (дээш бүхэлчилсэн) од буцна. Альбом: он дээр дарвал тэр жилийн өрөө 3D-д харагдана.
- * GET /api/resident/room → { stars, items, catalog, colors }
- * POST /api/resident/room/items { item, color, x, z, rotation } → { stars, item }
- * PATCH /api/resident/room/items/:id { x, z, rotation, color } → { item }
- * DELETE /api/resident/room/items/:id → { stars }
- * GET /api/resident/room/album → [{ year, items }]
- *
- * startBuy(f) - од шалгаад шинэ тавилгыг байрлуулж эхэлнэ; pick(id) - өрөөнд байгаа тавилгыг зөөж эхэлнэ
- * tap(x, z) - шалан дээрх товшилт: эхнийх нь тавилгыг тэр нүдэнд аваачна, дахиад товшвол place()
- * place() - тавилгыг хадгална (шинэ бол авна); sell(id) - тавилгыг зарна
- */
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../lib/theme'

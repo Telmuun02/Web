@@ -1,7 +1,10 @@
 /**
- * Шүүлтүүрийн табууд — аль нэг нь сонгогдсон байна.
- * items: [{ key: 'all', label: 'Бүгд', count: 12 }] — count өгвөл нэрийн ард бүдэг тоо гарна
- * value — сонгогдсон key, onChange(key), label — табуудын нийтлэг нэр (дэлгэц уншигчид)
+ * Tab-ууд.
+ * Ашигладаг газрууд:
+ * pages/admin/Chat
+ * pages/admin/Invoices
+ * pages/admin/Requests
+ * pages/admin/Units
  */
 
 import './Tabs.css'

@@ -1,5 +1,3 @@
-// Cloudflare Worker-ийн тохиргоо (npm run deploy)
-// Нууц утгуудыг энд бичихгүй — `npx wrangler secret put JWT_SECRET` гэх мэтээр Cloudflare-д хадгална.
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "sukh-hub",
@@ -8,15 +6,11 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
-	// Worker-ийг D1-ийн ойролцоо ажиллуулна — хуудас бүрийн олон query хол зам дахин дахин явахгүй
 	"placement": { "mode": "smart" },
-	// process.env-д орох энгийн (нууц биш) утгууд
 	"vars": {
 		"NODE_ENV": "production",
 		"JWT_EXPIRES_IN": "7d"
 	},
-	// D1 өгөгдлийн сан — Ази (APAC) бүсэд. database_id-г `npm run d1:create` командын хариунаас хуулна.
-	// Хуучин Баруун Европын (WEUR) D1 'sukh-hub' (2c34d8ac-...) нөөц болж үлдсэн — 2026-11-22-нд шилжүүлэв
 	"d1_databases": [
 		{
 			"binding": "DB",
@@ -25,16 +19,13 @@
 			"migrations_dir": "migrations"
 		}
 	],
-	// R2 файлын сан — хурлын бичлэг гэх мэт том файлууд (lib/storage.js). Bucket: `npx wrangler r2 bucket create sukh-hub-recordings`
 	"r2_buckets": [
 		{ "binding": "FILES", "bucket_name": "sukh-hub-recordings" }
 	],
-	// Realtime (WebSocket) — бүх холболтыг барих Durable Object (lib/realtime/durable.js)
 	"durable_objects": {
 		"bindings": [{ "name": "REALTIME", "class_name": "RealtimeHub" }]
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RealtimeHub"] }],
-	// Frontend (Vite build). /api/* хүсэлт Worker-т, бусад нь шууд эндээс; React Router-ийн замууд index.html руу
 	"assets": {
 		"directory": "../frontend/dist",
 		"not_found_handling": "single-page-application",
@@ -42,7 +33,6 @@
 			"/api/*"
 		]
 	},
-	// Knex бүх өгөгдлийн сангийн driver-ийг require хийдэг — ашиглахгүй тул хоосон файлаар солино.
 	"alias": {
 		"better-sqlite3": "./lib/empty.js",
 		"sqlite3": "./lib/empty.js",
@@ -55,9 +45,7 @@
 		"tedious": "./lib/empty.js",
 		"iconv-lite": "./lib/iconv-lite.js"
 	},
-	// 12/31 15:59 UTC (УБ 23:59) — өрөөний альбом; өдөр бүр 16:05 UTC (УБ 00:05) — энэ сарын нэхэмжлэл (worker.js → scheduled)
 	"triggers": { "crons": ["59 15 31 12 *", "5 16 * * *"] },
-	// Cloudflare dashboard → Workers → sukh-hub → Logs
 	"observability": {
 		"enabled": true
 	}

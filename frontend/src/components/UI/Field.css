@@ -33,7 +33,6 @@
   resize: vertical;
 }
 
-/* Засах боломжгүй талбар — саарал */
 .ui-field input[readonly] {
   border-color: var(--line);
   background: var(--page-bg);

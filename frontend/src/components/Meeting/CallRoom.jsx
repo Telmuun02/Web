@@ -1,8 +1,8 @@
 /**
- * CallRoom — онлайн хурал (ажилтан, оршин суугч хоёулаа)
- * host: HostStart (гарчиг, бүх байр / орц) → урьдчилан харах (камер, 🎤 📷, доор нь "Эхлүүлэх") → CallScreen. Дуусгахад маягт руу буцна.
- * Оршин суугч: явагдаж буй хурлын карт → дарахад урьдчилан бэлдэх (зөвхөн 🎤 — оршин суугч камер ашиглахгүй, "Нэгдэх", "Буцах") → CallScreen. Хурал алга бол мэдэгдэл.
- * useLocalMedia (камер, микрофон) + useCall (WebRTC холболт, live хурал)
+ * Онлайн хурлын үндсэн хэсэг.
+ * Ашигладаг газрууд:
+ * pages/admin/Meeting
+ * pages/resident/Meeting
  */
 
 import { useState } from 'react'
@@ -16,6 +16,7 @@ import useCall from '../../hooks/useCall'
 import './Meeting.css'
 
 const scopeLabel = (entrance) => (entrance ? `${entrance}-р орцны хурал` : 'Бүх байрны хурал')
+const noMeeting = <p className="meeting-none">Одоогоор явагдаж буй хурал алга. Ажилтан хурал эхлүүлэхэд энд харагдана.</p>
 
 export default function CallRoom({ host }) {
   const media = useLocalMedia()
@@ -61,9 +62,7 @@ export default function CallRoom({ host }) {
             <span>{scopeLabel(meeting.entrance)}</span>
             <span className="meeting-live-go">Орох →</span>
           </button>
-        ) : (
-          <p className="meeting-none">Одоогоор явагдаж буй хурал алга. Ажилтан хурал эхлүүлэхэд энд харагдана.</p>
-        )}
+        ) : noMeeting}
         {alert}
       </div>
     )
@@ -77,9 +76,7 @@ export default function CallRoom({ host }) {
           <b>{meeting.title}</b>
           <span>{scopeLabel(meeting.entrance)}</span>
         </div>
-      ) : (
-        <p className="meeting-none">Одоогоор явагдаж буй хурал алга. Ажилтан хурал эхлүүлэхэд энд харагдана.</p>
-      )}
+      ) : noMeeting}
       <div className="meeting-room">
         {host && (
           <div className="meeting-grid">

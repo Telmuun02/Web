@@ -1,11 +1,3 @@
-/**
- * Профайл — /profile (вэбийн resident/Profile.jsx, дизайны Profile)
- * Нэр, тоот, цагтаа төлсөн сар, бүртгэлтэй утаснууд, мэдэгдлийн тохиргоо (DB-д хадгалагдахгүй — вэб шиг зөвхөн дэлгэц дээр),
- * нууц үг солих (→ /forgot-password), гарах.
- * GET /api/resident/profile → { user, unit, family: [{ id, phone, me, app }], on_time_months }
- *
- * logout() - token устгаад /login
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'

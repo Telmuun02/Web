@@ -1,8 +1,12 @@
 /**
- * Хувь харуулах зурвас.
- * value — 0–100, color — дүүргэлтийн өнгө, track — арын өнгө (хар хөх карт дээр гэх мэт), size — өндөр (px)
- * marker — босго зэрэг босоо улаан зураасны байрлал (%)
- * label — өгвөл дэлгэц уншигч уншина; өгөхгүй бол хажууд нь тоо бичигдсэн гэж үзээд нууна
+ * Явцын зураас.
+ * Ашигладаг газрууд:
+ * components/Feed/PollSummary
+ * pages/admin/Polls
+ * pages/admin/Reports
+ * pages/resident/Home
+ * pages/resident/News
+ * pages/resident/Transparency
  */
 
 import './ProgressBar.css'

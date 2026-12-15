@@ -1,27 +1,3 @@
-/**
- * Миний өрөө — /room
- * Нүүр хуудасны байшингийн зураг дээр дарж орно. 3D өрөө (components/Room/RoomScene) — Three.js хүнд тул энэ хуудсанд л ачаална (lazy).
- * Толгойд айлын од, сагсны товч → баруун талд дэлгүүр (төрлийн таб, мөрөнд 3, тавилга бүр 3D зурагтай, өнгө сонгоно).
- * Байрлуулах: "Авах" (од хүрэлцэхгүй бол шууд алдаа) эсвэл өрөөнд байгаа тавилга дээр дарна → тавилга курсорыг дагана,
- *   хулганы дугуй (эсвэл "Эргүүлэх") — 90° эргүүлнэ, шалан дээр дарвал байрлана (шинэ тавилгын од энэ үед хасагдана).
- * Зарах: "Зарах" товч → тавилга дээр дарахад устгагдаж, үнийн тал (дээш бүхэлчилсэн) од буцна; дахин дарвал горим дуусна.
- *   Утсанд: эхний товшилт тавилгыг тэнд аваачна, дахин товшвол байрлана. Esc, баруун товч, "Цуцлах" — цуцална.
- * GET /api/resident/room → { stars, items, catalog, colors }
- * POST /api/resident/room/items { item, color, x, z, rotation } → { stars, item }
- * PATCH /api/resident/room/items/:id { x, z, rotation, color } → { item }
- * DELETE /api/resident/room/items/:id → { stars }
- * GET /api/resident/room/album → [{ year, items }] — "Альбом": жилийн сүүлд хадгалагдсан өрөөнүүд, оноор сонгож харна, PNG татна
- *
- * Swatches({ colors, value, onChange, label }) - өнгө сонгох жижиг дугуйнууд (radio)
- * startBuy(f) - од шалгаад шинэ тавилгыг байрлуулж эхэлнэ
- * pick(id) - өрөөнд байгаа тавилгыг зөөж эхэлнэ
- * rotate(step) - байрлуулж буй тавилгыг 90°-аар эргүүлнэ
- * place(x, z) - тавилгыг тэр нүдэнд байрлуулж хадгална (шинэ бол авна)
- * sell(id) - тавилгыг зарна, одыг шинэчилнэ
- * toggleAlbum() - альбомыг нээж/хаана (анх нээхэд татна)
- * download() - харагдаж буй өрөөг PNG болгож татна
- */
-
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import StarRounded from '@mui/icons-material/StarRounded'

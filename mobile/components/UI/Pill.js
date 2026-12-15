@@ -1,7 +1,3 @@
-/**
- * Pill({ label, tone }) — өнгөт шошго (статус, хугацаа): "11/25 хүртэл", "Шийдэгдсэн"
- * tone: yellow | red | green | orange | navy (анхдагч navy) — theme-ийн tint дэвсгэр, on- бичиг
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

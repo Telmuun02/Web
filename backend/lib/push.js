@@ -1,21 +1,6 @@
-/**
- * Push мэдэгдэл (утасны апп, Expo Push API) — апп хаалттай үед ч мэдэгдэл очно.
- * API өгөгдөл өөрчилсний дараа (worker.js, hub-ийн kick-тэй хамт) болон cron-ий дараа change_log-ийн шинэ мөрүүдээс:
- *   шинэ зарлал, санал хураалт → тухайн орцны (орцгүй бол бүх) оршин суугчид; зарлалгүй эхэлсэн хурал → мөн адил;
- *   шинэ нэхэмжлэл → тэр тоотынхонд; хүсэлт шинэчлэгдсэн → илгээсэн хүнд; шинэ хүсэлт → бүх ажилтанд.
- * push_cursor (migration 0031) — аль мөр хүртэл илгээсэн; UPDATE ... WHERE last_id = хуучин — зэрэг ажилласан 2 хүсэлт давхар илгээхгүй.
- * Expo "DeviceNotRegistered" буцаасан (апп устгасан) token-ыг устгана. data.url — апп дээр дарахад нээх хуудас.
- *
- * save(type, id, token) - төхөөрөмжийн token-ыг хэрэглэгчид холбоно (өөр хүн өмнө нь нэвтэрсэн байсан бол солино)
- * remove(token) - гарахад token-ыг устгана
- * run() - шинэ өөрчлөлтүүдийг мэдэгдэл болгон илгээнэ (send); алдааг зөвхөн log-д бичнэ — API хариуд нөлөөлөхгүй
- * send() - (дотоод) run-ий үндсэн хэсэг
- * tokens(type, filter) - (дотоод) 'user' | 'admin' token-ууд; filter(q) — users (u), units (un)-аар шүүнэ
- * messagesFor(c) - (дотоод) нэг өөрчлөлт → [{ to, title, body, data: { url } }]
- */
-
 var db = require('../db');
 var logger = require('./logger');
+var { money } = require('./labels');
 
 var log = logger.child({ module: 'push' });
 var EXPO = 'https://exp.host/--/api/v2/push/send';
@@ -60,7 +45,7 @@ async function messagesFor(c) {
   } else if (c.op === 'insert' && c.tbl === 'invoices') {
     to = await tokens('user', (q) => q.where('u.unit_id', row.unit_id));
     title = 'Шинэ нэхэмжлэл';
-    body = row.period + ' · ' + Number(row.amount).toLocaleString('en-US') + '₮';
+    body = row.period + ' · ' + money(row.amount);
     url = '/pay';
   } else if (c.op === 'update' && c.tbl === 'requests' && row.created_by && (row.status !== 'open' || row.assigned_to)) {
     to = await tokens('user', (q) => q.where('u.id', row.created_by));

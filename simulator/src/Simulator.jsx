@@ -1,12 +1,3 @@
-/**
- * Realtime симулятор — /dev/simulator (дизайны DevSimulator)
- * Хуурамч event жинхэнэ model-уудаар DB-д бичигдэж (trigger → change_log → WebSocket) бүх клиентэд шууд хүрнэ.
- * Хувилбар (жин) ба хурдаар секунд тутам event илгээнэ, эсвэл гараар нэгийг. Тоонуудыг event бүрийн дараа дахин татна.
- * API (vite proxy → SIM_TARGET, X-Sim-Key-тэй): POST /api/sim/emit { type }, GET /api/sim/state, DELETE /api/sim
- *
- * send(type, source) - нэг event илгээж, лог ба тоог шинэчилнэ
- * tick() - running үед секунд тутам: хурдаас хамаарч n event, хувилбарын жингээр
- */
 import { useEffect, useRef, useState } from 'react'
 import { call, clock } from './api'
 import Header from './Header'

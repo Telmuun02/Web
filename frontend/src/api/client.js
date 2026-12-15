@@ -1,24 +1,21 @@
 /**
- * Backend-тэй ярих axios — бүх хүсэлт /api-аас эхэлнэ, cookie (нэвтрэлт) хамт явна.
- * Хариуны data-г шууд буцаана: api.get('/x') → өгөгдөл.
- * Алдаа гарвал backend-ийн { error } мессежтэй Error шиднэ (err.message, err.status)
+ * Axios бол HTTP хүсэлт илгээдэг JavaScript сан. Frontend болон backend хоёуланд ажилладаг.
  */
 
 import axios from 'axios'
 
-const api = axios.create({
-  baseURL: '/api',
-  withCredentials: true,
-})
+// нэг удаадаа тохиргоотой axios үүсгэж түүнийгээ дахин дахин ашиглана.
+const api = axios.create({ baseURL: '/api' })
 
+// http req явуулаад response бүр дээр ажиллах хэсэг, 
 api.interceptors.response.use(
   (res) => res.data,
   (err) => {
-    const message = err.response?.data?.error || 'Сервертэй холбогдож чадсангүй'
-    const error = new Error(message)
+    const error = new Error(err.response?.data?.error || 'Сервертэй холбогдож чадсангүй')
     error.status = err.response?.status
     return Promise.reject(error)
   },
 )
 
+// тэгээд үүнийгээ бусад газар ажиллах тул export
 export default api

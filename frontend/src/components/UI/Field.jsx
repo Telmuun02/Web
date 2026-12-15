@@ -1,6 +1,17 @@
 /**
- * Нэртэй талбар: <label> дотор нэр ба input/select/textarea (children).
- * Label дотор байгаа тул нэр дээр дарахад талбар идэвхжиж, дэлгэц уншигч нэрийг нь уншина
+ * Шошготой талбар (input, select-ийг ороож өгнө).
+ * Ашигладаг газрууд:
+ * components/admin/PayDrawer
+ * pages/admin/Announcements
+ * pages/admin/Polls
+ * pages/admin/Profile
+ * pages/admin/Reports
+ * pages/admin/Requests
+ * pages/admin/Settings
+ * pages/admin/Units
+ * pages/resident/Requests
+ * pages/super/Logs
+ * pages/super/Profile
  */
 
 import './Field.css'

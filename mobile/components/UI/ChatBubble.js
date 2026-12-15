@@ -1,6 +1,3 @@
-/**
- * ChatBubble({ text, author, time, mine }) — чатын мессеж. mine — баруун талд шар; бусдынх — зүүн талд цагаан, дээр нь нэр
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

@@ -1,17 +1,15 @@
 /**
- * Мэдэгдлийн хонх — оршин суугчийн дээд цэс ба admin sidebar хоёуланд.
- * Хонх дээр уншаагүйн тоо. Дарахад жагсаалт нээгдэж бүгд уншсан болно (POST {url}/seen);
- * өмнө нь нээснээс хойшхи мэдэгдэл тод, цэгтэй харагдана. Доош гүйлгэхэд 20-оор цааш ачаална (дуусахгүй жагсаалт).
- * Гадна дарах эсвэл Esc — хаагдана. live хүснэгтүүд өөрчлөгдөхөд тоо шууд шинэчлэгдэнэ.
- *   url — '/resident/notifications' | '/admin/notifications'
- *   className, countClassName — товч ба тооны класс (тухайн цэсний загвараар), side — admin sidebar-ийн хажууд нээгдэнэ
- * GET {url}?limit= → { items, unread, has_more, seen_at }
+ * Мэдэгдлийн хонх.
+ * Ашигладаг газрууд:
+ * components/admin/Navbar
+ * components/resident/ResidentHeader
  */
 
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../api/client'
 import useApi from '../../hooks/useApi'
+import { pop } from '../../utils/sound'
 import { money, monthDay, monthOf } from '../../utils/format'
 import './NotificationBell.css'
 
@@ -42,8 +40,17 @@ export default function NotificationBell({ url, live, className, countClassName,
   const [open, setOpen] = useState(false)
   const [since, setSince] = useState(null)
   const box = useRef(null)
-  const { data, reload } = useApi(url, { limit }, { fallback: null, live })
+  const { data, reload } = useApi(url, { limit }, { fallback: null, live, background: true })
+  const last = useRef(null)
   const unread = data?.unread ?? 0
+
+  useEffect(() => {
+    const prev = last.current
+    last.current = data
+    if (!prev || data.unread <= prev.unread) return
+    const old = new Set(prev.items.map((n) => n.key + n.at))
+    if (data.items.some((n) => n.kind !== 'payment' && !old.has(n.key + n.at))) pop()
+  }, [data])
 
   useEffect(() => {
     if (!open) return

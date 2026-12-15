@@ -1,5 +1,7 @@
 /**
- * Оршин суугчийн хуудсуудын хүрээ — дээр нь header, доор нь голлосон агуулга. LiveFlash — realtime өөрчлөлтийг гэрэлтүүлнэ
+ * Оршин суугчийн хуудсуудын хүрээ.
+ * Ашигладаг газрууд:
+ * App
  */
 
 import { Outlet } from 'react-router-dom'
@@ -13,13 +15,11 @@ export default function ResidentLayout({ user, onLogout, onUserChange }) {
     <div className="resident">
       <ResidentHeader user={user} />
       <main className="resident-main">
-
         <Outlet context={{ user, onLogout, onUserChange }} />
       </main>
 
       <ChatWidget userId={user.id} mode="resident" />
       <LiveFlash />
-
     </div>
   )
 }

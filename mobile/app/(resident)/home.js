@@ -1,11 +1,3 @@
-/**
- * Оршин суугчийн нүүр — /home (вэбийн resident/Home.jsx, дизайны Main)
- * Хар хөх hero: огноо, мэндчилгээ, од (→ /room), чат товч, орцны байшин (төлсөн айл гэрэлтэй, дарвал /room).
- * Доор: энэ сарын төлбөрийн карт (→ /pay), удахгүй болох хурал (→ /meeting), сүүлийн зарлал, миний хүсэлтийн явц, камер.
- * GET /api/resident/home → { unit, entrance: { units: [{ id, floor, paid }] }, bill, news, meeting, request: { latest, done_count } }
- * GET /api/resident/cameras — эхний 2 камер (дарвал /cameras-д видеог нь үзнэ)
- * "AI туслах" товч (ChatbotFab) → /assistant
- */
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

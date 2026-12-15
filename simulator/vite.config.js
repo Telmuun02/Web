@@ -1,9 +1,3 @@
-/**
- * Realtime симулятор — тусдаа dev апп, http://localhost:5174 (npm run dev)
- * /api/* хүсэлтийг SIM_TARGET руу (локал wrangler dev эсвэл cloud) дамжуулж, X-Sim-Key толгойг энд нэмнэ —
- * түлхүүр хөтөчид (bundle-д) хэзээ ч орохгүй. Тохиргоо: simulator/.env (.env.example-ийг хуулна)
- * clips/ (gitignore) — камерын mp4-ууд, /parking.mp4 гэх мэтээр үйлчилнэ (R2-ийн clips/-тэй ижил файлууд)
- */
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 

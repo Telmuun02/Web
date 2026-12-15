@@ -1,12 +1,3 @@
-/**
- * Push мэдэгдэл (expo-notifications) — backend lib/push.js шинэ зарлал, нэхэмжлэл, хүсэлтийн төлөв г.м-ийг илгээнэ.
- * Апп нээлттэй үед ч баннер гарна. Мэдэгдэл дээр дарвал data.url хуудсыг нээнэ (/news, /pay, /admin/requests …).
- * Android-д FCM тохиргоо (EAS credentials) шаардлагатай; Expo Go, эмулятор дээр token авч чадахгүй бол чимээгүй өнгөрнө.
- *
- * usePush(user) - нэвтэрсэн үед зөвшөөрөл асууж token-ыг POST /api/push руу бүртгэнэ, дарсан мэдэгдлийн хуудсыг нээнэ
- * unregisterPush() - гарахаас өмнө: DELETE /api/push { token }
- * pushToken() - (дотоод) зөвшөөрөл аваад Expo push token (эсвэл null)
- */
 import { useEffect } from 'react'
 import { Platform } from 'react-native'
 import { router } from 'expo-router'

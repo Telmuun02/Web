@@ -1,12 +1,3 @@
-/**
- * Төлбөр — /pay (вэбийн resident/Pay.jsx, дизайны Pay). Нүүрний төлбөрийн картаас орно.
- * Энэ сарын задаргаа, QR (жишээ — QPay холбогдох хүртэл), банкууд, төлбөрийн түүх.
- * GET /api/resident/pay → { unit, invoice: { period, due_date, amount, paid, lines }, debt, entrance_light: { units, paid }, history }
- * POST /api/resident/pay — төлсөн мэт бүртгэнэ (демо) → дээрхтэй ижил + { stars, starsAdded }
- *
- * Түүхийн мөр бүрт "PDF" — баримтыг PDF болгож хуваалцана (lib/receipt.js)
- * payDemo() - демо төлбөр; төлөгдсөн бол "Таны гэрэл асаалаа" (+од авсан бол Миний өрөө товч)
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'

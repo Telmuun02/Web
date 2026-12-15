@@ -1,9 +1,3 @@
-/**
- * Цайвар / бараан горим — <html data-theme>-д тавьж, localStorage-д санана.
- * Эхний утгыг index.html-ийн script аль хэдийн тавьсан байгаа (анивчихгүй).
- *   const { theme, toggle } = useTheme()   // theme: 'light' | 'dark'
- */
-
 import { useEffect, useState } from 'react'
 
 function initialTheme() {

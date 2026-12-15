@@ -1,13 +1,5 @@
 /**
- * Announcements - СӨХ-өөс оршин суугчдад зарлал (announcements хүснэгт)
- * DB-д entrance_id (NULL = бүх орц), FE-д audience ('all' эсвэл орцны дугаар '2') болгож өгнө
- *
- * base: all, where, update, remove
- * toAudience(row) - (дотоод) entrance_number → audience
- * list(limit) - зарлалууд шинээс нь, ажилтны нэр, орцны дугаар, сэтгэгдлийн тоотой (comment_count)
- * find(id) - нэг зарлал, list-тэй ижил хэлбэрээр
- * create(data) - шинэ зарлал нэмээд audience-тэй нь буцаана
- * forEntrance(entranceId, limit) - оршин суугчид харагдах: бүх орцынх + өөрийн орцных, сэтгэгдлийн тоо, зарласан хурал (meeting_id)-тай
+ * Зарлал (announcements): жагсаалт, үүсгэх, орцонд хамаарах зарлал.
  */
 
 var db = require('..');

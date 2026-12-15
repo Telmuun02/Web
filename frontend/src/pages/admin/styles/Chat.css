@@ -39,7 +39,6 @@
   align-items: stretch;
 }
 
-/* ---------- Жагсаалт ---------- */
 .admin-chat-list {
   flex: 1 1 340px;
   min-width: 0;
@@ -146,7 +145,6 @@
   color: var(--muted-text);
 }
 
-/* ---------- Нээлттэй чат ---------- */
 .admin-chat-room {
   flex: 2 1 520px;
   min-width: 0;
@@ -220,7 +218,6 @@
   }
 }
 
-/* Жижиг дэлгэц: нэг удаад жагсаалт эсвэл чат л харагдана (утасны дизайн шиг) */
 @media (max-width: 860px) {
   .admin-chat-list {
     max-width: none;

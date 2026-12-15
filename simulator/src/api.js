@@ -1,9 +1,3 @@
-/**
- * /api/sim руу хүсэлт (vite proxy → SIM_TARGET, X-Sim-Key-ийг proxy нэмнэ)
- *
- * call(method, path, body) - JSON хариу; алдаа гарвал { error }
- */
-
 export async function call(method, path, body) {
   const res = await fetch(`/api/sim${path}`, {
     method,

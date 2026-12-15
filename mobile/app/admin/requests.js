@@ -1,11 +1,3 @@
-/**
- * Засварын хүсэлт — /admin/requests (вэбийн admin/Requests.jsx, дизайны AdminPhoneRequests)
- * Шатаар шүүх (тоотой), мөр дээр дарвал дэлгэрэнгүй: явц, засварчин хуваарилах, дараагийн шат руу шилжүүлэх / татгалзах.
- * GET /api/admin/requests?stage= → { rows }; GET /api/admin/requests/counts; GET /api/admin/staff
- * PATCH /api/admin/requests/:id { assigned_to } | { status: 'in_progress' | 'resolved' | 'rejected' }
- *
- * update(body) - хүсэлтийг шинэчилж, жагсаалт ба тоог дахин татна
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'

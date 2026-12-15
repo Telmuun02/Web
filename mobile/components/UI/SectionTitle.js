@@ -1,6 +1,3 @@
-/**
- * SectionTitle({ title, action, onPress }) — хэсгийн гарчиг, баруун талд холбоос ("Камер · Бүгдийг харах (6)")
- */
 import { Pressable, View } from 'react-native'
 import Text from './Text'
 

@@ -1,6 +1,7 @@
 /**
- * Оршин суугчийн дээд цэс. NavLink — идэвхтэй хуудсанд "active" класс, aria-current="page" өөрөө тавина
- * Мэдэгдлийн хонх — NotificationBell (GET /api/resident/notifications)
+ * Оршин суугчийн толгой хэсэг.
+ * Ашигладаг газрууд:
+ * components/resident/ResidentLayout
  */
 
 import { NavLink } from 'react-router-dom'

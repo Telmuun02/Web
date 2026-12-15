@@ -1,10 +1,3 @@
-/**
- * Миний профайл — /admin/profile (вэбийн admin/Profile.jsx). Цэснээс орно.
- * Нэр, утас, имэйл солих — одоогийн нууц үгээр баталгаажуулна.
- * PUT /api/profile { name, phone, email, password } → шинэчлэгдсэн хэрэглэгч
- *
- * save() - хадгалаад useAuth-ийн хэрэглэгчийг шинэчилнэ
- */
 import { useState } from 'react'
 import { useAuth } from '../../lib/auth'
 import api from '../../lib/api'

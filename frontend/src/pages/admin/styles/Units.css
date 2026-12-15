@@ -12,7 +12,6 @@
   gap: 16px;
 }
 
-/* Табууд ба хайлт */
 .units-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -49,7 +48,6 @@
   flex-basis: 100%;
 }
 
-/* Жагсаалт ба дэлгэрэнгүй — нарийн дэлгэцэнд доошоо орно */
 .units-columns {
   display: flex;
   flex-wrap: wrap;
@@ -65,7 +63,6 @@
   flex: 2 1 300px;
 }
 
-/* Тоотын мөр — товч өндөр тул нүдний дээд доод зайг багасгана */
 tr.units-row td {
   padding-top: 6px;
   padding-bottom: 6px;
@@ -75,7 +72,6 @@ tr.units-row.selected {
   background: var(--page-bg);
 }
 
-/* Тоотын дугаар — дарахад баруун талд дэлгэрэнгүй нь гарна */
 .units-code {
   min-height: 40px;
   margin-left: -10px;
@@ -124,7 +120,6 @@ tr.units-row.selected {
   color: var(--muted-text);
 }
 
-/* Баруун талын дэлгэрэнгүй */
 .units-detail-head {
   display: flex;
   flex-direction: column;
@@ -195,23 +190,12 @@ tr.units-row.selected {
   text-decoration: none;
 }
 
-/* Хоёр товч тэнцүү өргөнтэй */
-.units-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.units-actions > * {
-  flex: 1;
-}
-
 .units-note {
   font-size: 12px;
   line-height: 1.5;
   color: var(--muted-text);
 }
 
-/* Тоотын бүртгэлтэй утас — хасах, нэмэх */
 .units-phone-remove {
   width: 36px;
   height: 36px;
@@ -254,7 +238,6 @@ tr.units-row.selected {
   padding-left: 18px;
 }
 
-/* Холбогдоогүй бүртгэл */
 .units-pending {
   border: 2px solid var(--yellow);
 }

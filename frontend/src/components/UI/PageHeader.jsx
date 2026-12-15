@@ -1,6 +1,27 @@
 /**
- * Хуудасны толгой: дээр нь жижиг тайлбар, доор нь гарчиг (h1), баруун талд товчнууд (children)
- * note — гарчгийн доор нэмэлт мөр (самбарын "ШУУД · 14:03:22" гэх мэт)
+ * Хуудасны гарчиг.
+ * Ашигладаг газрууд:
+ * pages/admin/Announcements
+ * pages/admin/Chat
+ * pages/admin/Invoices
+ * pages/admin/Meeting
+ * pages/admin/Polls
+ * pages/admin/Recording
+ * pages/admin/Reports
+ * pages/admin/Requests
+ * pages/admin/Settings
+ * pages/admin/Units
+ * pages/resident/Cameras
+ * pages/resident/News
+ * pages/resident/Pay
+ * pages/resident/Requests
+ * pages/resident/Room
+ * pages/resident/Transparency
+ * pages/super/Admins
+ * pages/super/Audit
+ * pages/super/Dashboard
+ * pages/super/Logs
+ * pages/super/Profile
  */
 
 import './PageHeader.css'

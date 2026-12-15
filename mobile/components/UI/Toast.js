@@ -1,7 +1,3 @@
-/**
- * Toast({ message, onHide }) — доод талд түр гарах мэдэгдэл ("Хүсэлт илгээгдлээ"). message хоосон биш үед 3 сек харагдаад onHide()
- *   const [toast, setToast] = useState('');  <Toast message={toast} onHide={() => setToast('')} />
- */
 import { useEffect } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'

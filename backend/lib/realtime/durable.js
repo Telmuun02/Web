@@ -1,26 +1,3 @@
-/**
- * Realtime — Cloudflare дээр. Durable Object: бүх WebSocket холболтыг нэг газар барьдаг жижиг "сервер".
- * Компьютер дээр ч (npm run dev → wrangler dev) яг энэ ажиллана.
- *
- * Урсгал: worker.js хүнийг таньж (identify) → fetch() холболтыг хүлээн авна.
- *   API өгөгдөл өөрчилсний дараа worker.js → kick() → alarm шууд ажиллана → run() change_log-ийн
- *   шинэ мөрүүдийг хүн бүрт тохируулж илгээнэ. API-аар ороогүй өөрчлөлтөд 30 сек тутмын alarm нөөц болно.
- *   Alarm нэг зэрэг хоёр ажиллахгүй тул нэг өөрчлөлт давхар илгээгдэхгүй.
- * Hibernation: идэвхгүй үед Cloudflare DO-г унтраадаг, холболт тасрахгүй. Хэн бэ гэдэг нь
- *   холболт бүрт serializeAttachment-аар хадгалагдана. 'ping' → 'pong'-ийг DO сэрээлгүй хариулна.
- *
- * Онлайн хурал: JSON мессежийг meeting.js боловсруулна (signaling). Холболт бүрийн { id, host, joined } attachment-д хадгалагдана.
- *
- * fetch(request) - шинэ WebSocket холболт (x-realtime-client толгойд { role, unitId })
- * kick() - өгөгдөл өөрчлөгдлөө: холболт байвал alarm-ыг одоо ажиллуулна
- * alarm() - шалгалт (kick-ээр эсвэл 30 сек тутам)
- * hub() - (дотоод) meeting.js-д өгөх холболтуудын жагсаалт ба attachment унших/бичих
- * webSocketMessage(ws, message) - хурлын signaling мессеж
- * webSocketClose(ws, code) - client хаахад хариу хаалт (1005/1006 шиг хориотой кодыг 1000 болгоно)
- * run() - (дотоод) шинэ өөрчлөлтүүдийг уншиж client бүрт өөрт нь харагдах хүснэгтүүдийг илгээнэ
- * schedule() - (дотоод) холболт байвал дараагийн alarm-ыг тавина
- */
-
 import { DurableObject } from 'cloudflare:workers';
 import changes from './changes.js';
 import meeting from './meeting.js';
@@ -85,9 +62,7 @@ export class RealtimeHub extends DurableObject {
     log.info({ role: client.role, unitId: client.unitId, code: code }, 'Realtime саллаа');
     try {
       ws.close(code >= 3000 || code === 1000 ? code : 1000);
-    } catch (err) {
-      // аль хэдийн хаагдсан
-    }
+    } catch (err) {}
   }
 
   async run() {

@@ -1,13 +1,7 @@
 /**
- * enehuu file dotor bid navigation gee haruulah zamaar ajillaj baigaa uund
- * admin bolon user ees hamaarch ali ali item iig haruulahiig ni hiij baigaa
- * ingehdee roles deer ni admin bolon user gej uguh ba role oos ni hamaarch haragdah baidlaar hiih bolono
- * icon — MUI-ийн дүрсний компонент
- *
- * ene hesegt nav bar aa uusgeh ba <nav> ashiglah ni isActive ashiglahad amar bolgono
- * /super/... хуудсууд дээр супер админы цэс (superItems) гарна.
- * Супер админ /admin хуудсанд орохгүй тул /super дээр профайл нь /super/profile руу, мэдэгдлийн хонх (/api/admin/notifications) гарахгүй
- * Профайлын доор "Мэдэгдэл" — NotificationBell (GET /api/admin/notifications), жагсаалт sidebar-ийн хажууд нээгдэнэ
+ * Ажилтны цэс.
+ * Ашигладаг газрууд:
+ * components/admin/Layout
  */
 
 import { NavLink, useLocation } from 'react-router-dom'
@@ -33,23 +27,23 @@ import TerminalOutlined from '@mui/icons-material/TerminalOutlined'
 import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
 
 const menuItems = [
-  { path: '/admin',               label: 'Самбар',             roles: ['admin', 'user'], icon: DashboardOutlined },
-  { path: '/admin/invoices',      label: 'Нэхэмжлэл ба төлбөр', roles: ['admin', 'user'],         icon: ReceiptLongOutlined },
-  { path: '/admin/requests',      label: 'Засварын хүсэлт',     roles: ['admin', 'user'], icon: BuildOutlined },
-  { path: '/admin/announcements', label: 'Зарлал',              roles: ['admin', 'user'], icon: CampaignOutlined },
-  { path: '/admin/polls',         label: 'Санал хураалт',       roles: ['admin', 'user'], icon: HowToVoteOutlined },
-  { path: '/admin/meeting',       label: 'Хурал',               roles: ['admin'],         icon: VideocamOutlined },
-  { path: '/admin/chat',          label: 'Чат',                 roles: ['admin', 'user'], icon: ForumOutlined },
-  { path: '/admin/units',         label: 'Тоот ба оршин суугч', roles: ['admin'],         icon: PeopleOutlined },
-  { path: '/admin/reports',       label: 'Тайлан',              roles: ['admin', 'user'],         icon: BarChartOutlined },
-  { path: '/admin/settings',      label: 'Тохиргоо',            roles: ['admin'],         icon: SettingsOutlined },
+  { path: '/admin', label: 'Самбар', icon: DashboardOutlined },
+  { path: '/admin/invoices', label: 'Нэхэмжлэл ба төлбөр', icon: ReceiptLongOutlined },
+  { path: '/admin/requests', label: 'Засварын хүсэлт', icon: BuildOutlined },
+  { path: '/admin/announcements', label: 'Зарлал', icon: CampaignOutlined },
+  { path: '/admin/polls', label: 'Санал хураалт', icon: HowToVoteOutlined },
+  { path: '/admin/meeting', label: 'Хурал', icon: VideocamOutlined },
+  { path: '/admin/chat', label: 'Чат', icon: ForumOutlined },
+  { path: '/admin/units', label: 'Тоот ба оршин суугч', icon: PeopleOutlined },
+  { path: '/admin/reports', label: 'Тайлан', icon: BarChartOutlined },
+  { path: '/admin/settings', label: 'Тохиргоо', icon: SettingsOutlined },
 ]
 
 const superItems = [
-  { path: '/super',       label: 'Хяналтын самбар',  icon: DashboardOutlined },
-  { path: '/super/staff', label: 'Админууд ба эрх',  icon: AdminPanelSettingsOutlined },
+  { path: '/super', label: 'Хяналтын самбар', icon: DashboardOutlined },
+  { path: '/super/staff', label: 'Админууд ба эрх', icon: AdminPanelSettingsOutlined },
   { path: '/super/audit', label: 'Үйлдлийн бүртгэл', icon: HistoryOutlined },
-  { path: '/super/logs',  label: 'Лог',              icon: TerminalOutlined },
+  { path: '/super/logs', label: 'Лог', icon: TerminalOutlined },
 ]
 
 const iconSx = { fontSize: 18 }
@@ -58,33 +52,28 @@ const notifyLive = ['requests', 'payments', 'users', 'announcement_comments']
 
 export default function Navbar({ user, onLogout }) {
   const onSuper = useLocation().pathname.startsWith('/super')
-  const visibleItems = onSuper ? superItems : menuItems.filter((item) =>
-    item.roles.includes(user?.role)
-  )
+  const items = onSuper ? superItems : menuItems
 
   return (
     <nav className="sidebar" aria-label="Үндсэн цэс">
       <Brand />
 
-      {user && (
-        <NavLink to={onSuper ? '/super/profile' : '/admin/profile'} className="sidebar-profile" title={user.name}>
+      <NavLink to={onSuper ? '/super/profile' : '/admin/profile'} className="sidebar-profile" title={user.name}>
+        <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
+        <span className="sidebar-profile-text">
+          <span className="sidebar-profile-name">{user.name}</span>
+          <span className="sidebar-profile-role">{onSuper ? 'Супер админ' : 'Админ'}</span>
+        </span>
+      </NavLink>
 
-          <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
-          <span className="sidebar-profile-text">
-            <span className="sidebar-profile-name">{user.name}</span>
-            <span className="sidebar-profile-role">{onSuper ? 'Супер админ' : user.role === 'admin' ? 'Админ' : 'Оршин суугч'}</span>
-          </span>
-        </NavLink>
-      )}
-
-      {user && !onSuper && (
+      {!onSuper && (
         <NotificationBell url="/admin/notifications" live={notifyLive} className="sidebar-link sidebar-bell" countClassName="sidebar-badge" side>
           <NotificationsNoneOutlined sx={iconSx} />
           <span className="sidebar-label">Мэдэгдэл</span>
         </NotificationBell>
       )}
 
-      {visibleItems.map((item) => (
+      {items.map((item) => (
         <NavLink key={item.path} to={item.path} end={item.path === '/admin' || item.path === '/super'} className="sidebar-link" title={item.label}>
           <item.icon sx={iconSx} />
           <span className="sidebar-label">{item.label}</span>
@@ -93,12 +82,10 @@ export default function Navbar({ user, onLogout }) {
 
       <ThemeToggle className="sidebar-link sidebar-theme" labelClassName="sidebar-label" />
 
-      {user && (
-        <button className="sidebar-link logout" onClick={onLogout} title="Гарах">
-          <LogoutOutlined sx={iconSx} />
-          <span className="sidebar-label">Гарах</span>
-        </button>
-      )}
+      <button type="button" className="sidebar-link logout" onClick={onLogout} title="Гарах">
+        <LogoutOutlined sx={iconSx} />
+        <span className="sidebar-label">Гарах</span>
+      </button>
     </nav>
   )
 }

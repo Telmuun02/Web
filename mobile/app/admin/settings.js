@@ -1,8 +1,3 @@
-/**
- * Тохиргоо — /admin/settings (вэбийн admin/Settings.jsx-ийн товч хувилбар). Цэснээс орно.
- * Ажилтнуудын жагсаалт (албан тушаал, утас). Хураамж, төлбөрийн арга, автомат үйлдлийн тохиргоо вэб дээр.
- * GET /api/admin/staff → [{ id, name, phone, email, position }]
- */
 import { useTheme } from '../../lib/theme'
 import useApi from '../../lib/useApi'
 import { positions } from '../../lib/labels'

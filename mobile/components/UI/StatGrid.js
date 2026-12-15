@@ -1,7 +1,3 @@
-/**
- * StatGrid({ items }) — хар хөх карт дотор 3 багана тоо (admin: өнөөдрийн орлого, төлөлт, хүсэлт)
- * items: [{ label, value }]
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Card from './Card'

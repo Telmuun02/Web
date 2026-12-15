@@ -1,7 +1,3 @@
-/**
- * EventCard({ date, kicker, title, sub, onPress }) — хар хөх карт, зүүн талд шар огнооны блок (хурал)
- * date — Date; kicker — шар жижиг бичиг ("Онлайн хурал · Пүрэв 19:00"), sub — саарал ("3 асуудал")
- */
 import { View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

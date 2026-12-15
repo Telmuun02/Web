@@ -1,6 +1,8 @@
 /**
- * LocalVideo — өөрийн камерын дүрс (толин тусгал байдлаар)
- * Props: stream (MediaStream), on (камер асаалттай эсэх). Track нэмэгдэх бүрт srcObject-ийг дахин онооно.
+ * Өөрийн видео.
+ * Ашигладаг газрууд:
+ * components/Meeting/CallRoom
+ * components/Meeting/CallScreen
  */
 
 import { useEffect, useRef } from 'react'

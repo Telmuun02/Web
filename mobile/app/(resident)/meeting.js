@@ -1,9 +1,3 @@
-/**
- * Хурал — /meeting (вэбийн resident/Meeting.jsx, дизайны Meeting)
- * Удахгүй болох / явагдаж буй хурал: огноо, хуралд хэрхэн харагдах (аватар, микрофон) — оршин суугч камер ашиглахгүй.
- * "Хуралд нэгдэх" → /meeting/live (шууд хурал, development build хэрэгтэй). Доор нь өмнөх хурлын бичлэгүүд.
- * GET /api/resident/meeting → { meeting: { title, starts_at, ends_at, location } | null }
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
@@ -31,20 +25,19 @@ export default function Meeting() {
   const [micOff, setMicOff] = useState(true)
   if (!data) return <Loading error={error} onRetry={reload} />
 
-  const m = data.meeting
-  const startsAt = m && new Date(m.starts_at)
-  const endsAt = m && new Date(m.ends_at)
-
   return (
     <Screen onRefresh={reload} refreshing={loading}>
-      {m ? (
+      {data.meetings.length ? (
         <>
-          <EventCard
-            date={startsAt}
-            kicker={startsAt <= new Date() ? 'Хурал явагдаж байна' : 'Удахгүй эхэлнэ'}
-            title={m.title}
-            sub={`${weekdays[startsAt.getDay()]} ${hhmm(startsAt)}–${hhmm(endsAt)} · ${m.location}`}
-          />
+          {data.meetings.map((m) => (
+            <EventCard
+              key={m.id}
+              date={new Date(m.starts_at)}
+              kicker={new Date(m.starts_at) <= new Date() ? 'Хурал явагдаж байна' : 'Удахгүй эхэлнэ'}
+              title={m.title}
+              sub={`${weekdays[new Date(m.starts_at).getDay()]} ${hhmm(new Date(m.starts_at))}–${hhmm(new Date(m.ends_at))} · ${m.location}`}
+            />
+          ))}
           <Button title="Хуралд нэгдэх" icon="videocam" onPress={() => router.push('/meeting/live')} />
 
           <Card>

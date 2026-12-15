@@ -1,8 +1,3 @@
-/**
- * IconButton({ icon, label, onPress, badge, light }) — 48×48 дүрстэй товч (MaterialIcons)
- * Анхдагч нь хар хөх дэвсгэр дээрх хагас тунгалаг; light — цагаан карт шиг. badge — баруун дээд буланд тоо
- * label — дэлгэц уншигчид (дүрс л байгаа тул заавал)
- */
 import { Pressable } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

@@ -1,4 +1,3 @@
--- Push мэдэгдэл (утасны апп): төхөөрөмжийн Expo token хэрэглэгчтэйгээ, push_cursor — change_log-ийн аль мөр хүртэл илгээсэн (lib/push.js)
 CREATE TABLE push_tokens (
   token TEXT PRIMARY KEY,
   user_type TEXT NOT NULL CHECK (user_type IN ('user', 'admin')),

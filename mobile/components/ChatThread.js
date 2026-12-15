@@ -1,8 +1,3 @@
-/**
- * ChatThread({ chat, me, placeholder, banner }) — мессежүүдийн жагсаалт (доороос дээш) + доод талд ChatInput
- * chat — useChatRoom(); me — { type: 'user' | 'admin', id } (өөрийн мессеж баруун талд шар); banner — дээд талд (тогтоосон зарлал)
- * Нуусан (hidden) мессеж "Нуугдсан мессеж" гэж харагдана
- */
 import { useState } from 'react'
 import { FlatList, KeyboardAvoidingView, View } from 'react-native'
 import { useTheme } from '../lib/theme'

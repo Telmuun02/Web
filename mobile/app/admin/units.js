@@ -1,13 +1,3 @@
-/**
- * Тоот ба оршин суугч — /admin/units (вэбийн admin/Units.jsx). Цэснээс орно.
- * Тоот/нэрээр хайх, жагсаалт (оршин суугч, өр). Дарвал дэлгэрэнгүй: утаснууд (хасах), утас нэмэх.
- * Дээр нь холбогдохыг хүлээж буй бүртгэлүүд — тоотын кодыг бичээд холбох эсвэл татгалзах.
- * GET /api/admin/units?q=; GET /api/admin/units/:id → { code, residents: [{ id, name, phone, activated }] }
- * POST /api/admin/units/:id/phones { phone }; DELETE /api/admin/units/:id/phones/:userId
- * GET /api/admin/units/pending; POST /api/admin/units/pending/:userId { unitId }; DELETE /api/admin/units/pending/:userId
- *
- * act(fn) - үйлдэл хийгээд жагсаалт, дэлгэрэнгүйг дахин татна; link(p) - хүлээгдэж буй бүртгэлийг тоотод холбоно
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'

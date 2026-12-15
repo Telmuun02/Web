@@ -1,12 +1,8 @@
 /**
- * Зарлалын пост — сошиал feed-ийн хэлбэр: зохиогч, цаг, хэнд → гарчиг, агуулга → товч → сэтгэгдэл.
- * Ажилтны Зарлал (/admin/announcements), оршин суугчийн Зарлал (/news) хоёулаа хэрэглэнэ.
- *   <FeedPost post={a} author="СӨХ" meta="1-р орц · Апп · SMS" action={<Link .../>} />
- * post — id, title, body, important, created_at, comment_count
- * tag — баруун дээд буланд тэмдэг ("Санал хураалт · 11/30 хүртэл")
- * action — агуулгын доорх товч (хурал руу орох гэх мэт), children — постын дотор нэмэлт хэсэг (санал өгөх)
- * comments — false бол сэтгэгдлийн хэсэг гарахгүй (санал хураалт)
- * onSave({ title, body }) — өгвөл баруун дээд буланд "Засах" товч гарч, пост дотроо input болж засагдана
+ * Нэг зарлалын пост.
+ * Ашигладаг газрууд:
+ * pages/admin/Announcements
+ * pages/resident/News
  */
 
 import { useState } from 'react'

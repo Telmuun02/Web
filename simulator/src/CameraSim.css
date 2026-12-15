@@ -1,7 +1,3 @@
-/**
- * Камерын симулятор — тоглуулагч, камер сонгох, үзэгдлийн жагсаалт. Өнгө Simulator.css-ийн token-оос
- */
-
 .cam-left { flex: 3 1 620px; }
 .mono { font-family: ui-monospace, monospace; }
 .sim-btn.dark { background: var(--navy); }

@@ -1,135 +1,71 @@
 /**
- * Микрофоноос дуу бичнэ (браузерын MediaRecorder).
- * Браузер webm/ogg-оор бичдэг — Chimege-д 16kHz, mono, 16-bit WAV хэрэгтэй тул энд хөрвүүлнэ.
- *   recording — одоо бичиж байгаа эсэх
- *   seconds   — бичиж эхэлснээс хойш өнгөрсөн секунд
- *   start()   — микрофоны зөвшөөрөл асууж, бичиж эхэлнэ. Зөвшөөрөөгүй бол алдаа шиднэ
- *   stop()    — зогсоож, WAV Blob буцаана (Promise)
- *   cancel()  — зогсоож, бичсэнийг хаяна
- * Сонголт: maxSeconds — дээд урт (анхдагч 15, Chimege түүнээс уртыг авахгүй), onLimit() — хүрэхэд дуудагдана
+ * Микрофоноос дуу бичнэ (чатботоос дуугаар асуух).
+ * Ашигладаг газрууд:
+ * components/Chat/ChatWidget
  */
 
 import { useEffect, useRef, useState } from 'react'
 
-async function toWav(blob, maxSeconds, rate = 16000) {
-  const ctx = new AudioContext()
-  const decoded = await ctx.decodeAudioData(await blob.arrayBuffer())
-  ctx.close()
+const MAX_SECONDS = 15
+const RATE = 16000
 
-  const length = Math.min(Math.ceil(decoded.duration * rate), Math.floor(maxSeconds * rate))
-  const offline = new OfflineAudioContext(1, length, rate)
-  const source = offline.createBufferSource()
-  source.buffer = decoded
-  source.connect(offline.destination)
-  source.start()
-  const pcm = (await offline.startRendering()).getChannelData(0)
+export async function toWav(blob) {
+  const audio = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await blob.arrayBuffer())
+  const samples = audio.getChannelData(0).slice(0, MAX_SECONDS * RATE)
+  const size = samples.length * 2
 
-  const view = new DataView(new ArrayBuffer(44 + pcm.length * 2))
-  const write = (offset, s) => [...s].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)))
-  write(0, 'RIFF')
-  view.setUint32(4, 36 + pcm.length * 2, true)
-  write(8, 'WAVE')
-  write(12, 'fmt ')
+  const view = new DataView(new ArrayBuffer(44 + size))
+  const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)))
+  text(0, 'RIFF')
+  view.setUint32(4, 36 + size, true)
+  text(8, 'WAVEfmt ')
   view.setUint32(16, 16, true)
   view.setUint16(20, 1, true)
   view.setUint16(22, 1, true)
-  view.setUint32(24, rate, true)
-  view.setUint32(28, rate * 2, true)
+  view.setUint32(24, RATE, true)
+  view.setUint32(28, RATE * 2, true)
   view.setUint16(32, 2, true)
   view.setUint16(34, 16, true)
-  write(36, 'data')
-  view.setUint32(40, pcm.length * 2, true)
-  pcm.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 0x7fff, true))
+  text(36, 'data')
+  view.setUint32(40, size, true)
+  samples.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 0x7fff, true))
 
   return new Blob([view], { type: 'audio/wav' })
 }
 
-export function useRecorder({ maxSeconds = 15, onLimit } = {}) {
-  const [recording, setRecording] = useState(false)
-  const [seconds, setSeconds] = useState(0)
-  const recorderRef = useRef(null)
-  const chunksRef = useRef([])
-  const timerRef = useRef(null)
-  const onLimitRef = useRef(onLimit)
+export function useRecorder(onDone) {
+  const recorder = useRef(null)
+  const [left, setLeft] = useState(0)
 
   useEffect(() => {
-    onLimitRef.current = onLimit
-  })
+    if (left === 0) return
+    const timer = setTimeout(() => (left > 1 ? setLeft(left - 1) : stop()), 1000)
+    return () => clearTimeout(timer)
+  }, [left])
 
-  function release() {
-    clearInterval(timerRef.current)
-    recorderRef.current?.stream.getTracks().forEach((t) => t.stop())
-    recorderRef.current = null
-    setRecording(false)
-    setSeconds(0)
-  }
-
-  function startTimer() {
-    const startedAt = Date.now()
-    timerRef.current = setInterval(() => {
-      const elapsed = (Date.now() - startedAt) / 1000
-      setSeconds(Math.min(Math.floor(elapsed), maxSeconds))
-      if (elapsed >= maxSeconds) {
-        clearInterval(timerRef.current)
-        onLimitRef.current?.()
-      }
-    }, 250)
-  }
+  useEffect(() => cancel, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function start() {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      throw new Error('Таны браузер дуу бичихийг дэмжихгүй байна')
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    const rec = new MediaRecorder(stream)
+    rec.ondataavailable = (e) => onDone(e.data)
+    rec.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop())
+      setLeft(0)
     }
-
-    let stream
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    } catch {
-      throw new Error('Микрофоны зөвшөөрөл өгөөгүй байна')
-    }
-
-    const recorder = new MediaRecorder(stream)
-    chunksRef.current = []
-    recorder.ondataavailable = (e) => {
-      if (e.data.size) chunksRef.current.push(e.data)
-    }
-    recorder.start()
-    recorderRef.current = recorder
-    setRecording(true)
-    startTimer()
+    rec.start()
+    recorder.current = rec
+    setLeft(MAX_SECONDS)
   }
 
   function stop() {
-    const recorder = recorderRef.current
-    if (!recorder) return Promise.resolve(null)
-
-    return new Promise((resolve, reject) => {
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType })
-        release()
-        if (!blob.size) return resolve(null)
-        toWav(blob, maxSeconds).then(resolve, () => reject(new Error('Бичлэгийг боловсруулж чадсангүй')))
-      }
-      clearInterval(timerRef.current)
-      recorder.stop()
-    })
+    if (recorder.current?.state === 'recording') recorder.current.stop()
   }
 
   function cancel() {
-    const recorder = recorderRef.current
-    if (!recorder) return
-    recorder.onstop = null
-    recorder.stop()
-    release()
+    if (recorder.current) recorder.current.ondataavailable = null
+    stop()
   }
 
-  useEffect(
-    () => () => {
-      clearInterval(timerRef.current)
-      recorderRef.current?.stream.getTracks().forEach((t) => t.stop())
-    },
-    []
-  )
-
-  return { recording, seconds, maxSeconds, start, stop, cancel }
+  return { recording: left > 0, left, start, stop, cancel }
 }

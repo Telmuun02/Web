@@ -1,5 +1,3 @@
--- Орцны нэг давхарт хэдэн айл байгаа. Байгаа орцуудад тоотуудын хамгийн олон айлтай давхраас бөглөнө
-
 ALTER TABLE entrances ADD COLUMN units_per_floor INTEGER;
 
 UPDATE entrances SET units_per_floor = (

@@ -14,7 +14,6 @@
   color: var(--on-red);
 }
 
-/* ---------- Өрөөнүүд ---------- */
 .res-chat-rooms {
   flex: 1 1 260px;
   min-width: 0;
@@ -114,7 +113,6 @@
   color: var(--muted-text);
 }
 
-/* ---------- Яриа ---------- */
 .res-chat-main {
   flex: 3 1 520px;
   min-width: 0;
@@ -169,7 +167,6 @@
   text-decoration: none;
 }
 
-/* ---------- Баруун тал ---------- */
 .res-chat-side {
   flex: 1 1 240px;
   min-width: 0;

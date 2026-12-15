@@ -1,9 +1,3 @@
--- Realtime: хүснэгтүүдийн өөрчлөлтийг change_log-д тэмдэглэнэ (PostgreSQL-ийн NOTIFY-ийн оронд)
--- INSERT/UPDATE/DELETE бүрт trigger нэг мөр нэмнэ: аль хүснэгт, аль мөр, аль тоотод хамаатай, ямар үйлдэл.
--- lib/realtime/ үүнийг уншиж WebSocket-оор ажилтан, оршин суугчдад дамжуулна.
--- requests-ийн төлөв өөрчлөгдөхөд тусдаа 'status' үйлдэл бичнэ (оршин суугчид мэдэгдэл явуулахад).
--- change_log сүүлийн 1000 мөрөөс илүүг өөрөө устгана.
-
 CREATE TABLE change_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tbl TEXT NOT NULL,

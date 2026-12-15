@@ -1,6 +1,3 @@
-/**
- * Switch({ label, sub, value, onChange }) — нэртэй асаах/унтраах мөр (Нэрээ нууцлах, Микрофон унтраалттай орох, мэдэгдэл)
- */
 import { Switch as RNSwitch, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import Text from './Text'

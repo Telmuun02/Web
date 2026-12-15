@@ -1,8 +1,3 @@
-/**
- * Тайлан — /admin/reports (вэбийн admin/Reports.jsx). Цэснээс орно.
- * Нийт нэхэмжилсэн / цуглуулсан, хэтэрсэн өр, нөөц сан, сар бүрийн цуглуулалт, хүсэлтийн төрлүүд.
- * GET /api/admin/reports → { months, totals, overdue, categories, avg_resolve_hours, reserve }
- */
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import useApi from '../../lib/useApi'

@@ -1,6 +1,10 @@
 /**
- * Хайлтын талбар — томруулдаг шилний дүрстэй.
- * onChange(текст) — event биш, шууд бичсэн текстийг өгнө. placeholder нь дэлгэц уншигчид нэр болно
+ * Хайлтын талбар.
+ * Ашигладаг газрууд:
+ * pages/admin/Chat
+ * pages/admin/Invoices
+ * pages/admin/Units
+ * pages/super/Logs
  */
 
 import SearchOutlined from '@mui/icons-material/SearchOutlined'

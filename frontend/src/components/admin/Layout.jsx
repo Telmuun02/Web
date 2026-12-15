@@ -1,8 +1,7 @@
 /**
- * Ажилтны хуудсуудын хүрээ — зүүн талд Navbar, баруун талд хуудас (Outlet), чатбот.
- * Хуудсууд useOutletContext()-оор user, onLogout, onUserChange-ийг авна.
- * LiveFlash — realtime-оор өөрчлөгдсөн хэсгийг гэрэлтүүлнэ. PaymentSound — төлбөр орж ирэхэд дуу.
- * Супер админы хуудсууд (/super) ч энэ хүрээг ашиглана — тэнд чатбот (/api/admin/chat) гарахгүй
+ * Ажилтны хуудсуудын хүрээ.
+ * Ашигладаг газрууд:
+ * App
  */
 
 import { Outlet } from 'react-router-dom'
@@ -17,14 +16,12 @@ export default function Layout({ user, onLogout, onUserChange }) {
     <div className="layout">
       <Navbar user={user} onLogout={onLogout} />
       <main className="content">
-
         <Outlet context={{ user, onLogout, onUserChange }} />
       </main>
 
       {user.level !== 'super' && <ChatWidget userId={user.id} mode="admin" />}
       {user.level !== 'super' && <PaymentSound />}
       <LiveFlash />
-
     </div>
   )
 }

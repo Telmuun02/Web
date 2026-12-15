@@ -1,12 +1,5 @@
 /**
- * room_items — айлын 3D өрөөнд байгаа тавилга (тоотынх)
- *
- * base: all, find, where, create, update, remove
- * forUnit(unitId) - тоотын тавилгууд
- * sell(unitId, id, refund) - тавилгыг устгаад одыг буцаана (db.batch — нэг transaction)
- * buy(unitId, furniture, spot, color) - одыг хасаад (хүрэлцэхгүй бол false) тавилгыг spot ({ x, z, rotation }) -д нэмнэ → шинэ мөр
- * snapshot(year) - бүх айлын өрөөг room_album-д тэр оных болгож хадгална (байвал шинэчилнэ)
- * album(unitId) - тоотын альбом [{ year, items }], шинэ он эхэндээ
+ * 3D өрөөний тавилга (room_items): худалдаж авах, зарах, жилийн альбом.
  */
 
 var db = require('..');

@@ -1,11 +1,3 @@
-/**
- * Realtime — сервертэй нэг WebSocket холболт (вэбийн api/realtime.js-тэй ижил), token нь ?token= (утсанд cookie алга)
- *   const off = subscribe((msg) => { ... })   // msg: { type: 'change', tables: [...] } | { type: 'connected', reconnect }
- * Эхний subscribe холболтыг нээж, сүүлийнх гарснаас 1 сек хойш хаана. Тасарвал 1с → 2с ... 30с хүлээгээд дахин холбогдоно.
- * 4001 — нэвтрэлт дууссан: дахин холбогдохгүй. 25 сек тутам 'ping'.
- * send(msg) - JSON мессеж илгээнэ (онлайн хурал). Холболт нээлттэй биш бол false
- * useTableChange(tables, onChange) - тэдгээр хүснэгт өөрчлөгдөх эсвэл дахин холбогдоход onChange (300мс-д нэг удаа)
- */
 import { useEffect, useRef } from 'react'
 import { BASE, getToken } from './api'
 

@@ -1,12 +1,3 @@
-/**
- * Камерын симулятор — /camera-sim
- * Оршин суугчид R2-ийн clips/*.mp4-ийг EPOCH-оор ижил агшнаас "шууд" мэт үздэг (backend lib/cameras.js).
- * Энд ижил файлыг (simulator/clips/, vite publicDir) ижил агшинд тоглуулж, бичлэг доторх бэлдсэн үзэгдэлд хүрэхэд
- * POST /api/sim/emit { type: 'camera.motion', camera, label } — давталт бүрт нэг удаа (Лог хуудсанд харагдана).
- * Жинхэнэ системд энэ ажлыг камерын хөдөлгөөн илрүүлэгч хийнэ.
- *
- * mmss(s) - секундийг 'M:SS.s'
- */
 import { useEffect, useRef, useState } from 'react'
 import { call, clock } from './api'
 import Header from './Header'

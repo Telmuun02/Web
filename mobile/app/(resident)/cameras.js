@@ -1,11 +1,3 @@
-/**
- * Камер — /cameras (вэбийн resident/Cameras.jsx, дизайны Cameras). Нүүрний "Камер"-аас орно.
- * Дээр сонгосон камер том (expo-video, дуугүй, давтана), доор бүх камер 2 баганаар — дарвал сонгоно.
- * Видео нь R2 дахь урьдчилан бичсэн mp4 — бүх үзэгч ижил агшныг харна: currentTime = (одоо - epoch) % урт (вэбтэй ижил).
- * GET /api/resident/cameras → { epoch, cameras: [{ id, name }] }; видео /api/resident/cameras/:id/video (Authorization толгойтой)
- *
- * LiveView({ cam, epoch, token }) - сонгосон камерын видео: бэлэн болмогц одоогийн агшинд аваачна, алдаа гарвал "Дохио алга"
- */
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useEventListener } from 'expo'

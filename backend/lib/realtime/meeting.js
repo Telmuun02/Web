@@ -1,26 +1,3 @@
-/**
- * Онлайн хурлын зохицуулалт. Дуу, дүрс Cloudflare SFU-ээр дамжина (controllers/sfuController.js proxy). Энд зөвхөн хэн хуралд байгаа,
- * хэн SFU-д ямар track нийтэлснийг хадгалж, хуралд байгаа бүх хүнд түгээнэ. Хурлын чатыг chat_messages-д ('meeting:<хугацаа>' өрөө) хадгална.
- * durable.js ашиглана. hub: { sockets(), info(ws), set(ws, patch) } — холболтууд ба тэдгээрийн
- * { id, role, userId, name, unit, entrance, host, joined, session, tracks } (host-д мөн title, room).
- * Хурал бүх байрных (entrance = null) эсвэл нэг орцных. Орцны хурлыг зөвхөн тэр орцны оршин суугчид харж, нэгдэнэ.
- *
- * Мессежүүд (client → сервер):
- *   { type: 'status' }                — одоо явагдаж буй хурал: { type: 'live', meeting: { title, entrance } | null }
- *   { type: 'host', title, entrance } — ажилтан хурал нээнэ (нэг л host). Өөр host байвал { type: 'meeting', busy: true }.
- *                                       Харах эрхтэй бүх хүнд { type: 'live', meeting } илгээнэ
- *   { type: 'join' }                  — оршин суугч орно. Хурал алга бол { type: 'meeting', open: false }, байвал { type: 'meeting', open: true, title }
- *                                       Host ба орсон хүнд { type: 'chat-history', messages, me: { type, id, name, unit } } илгээнэ
- *   { type: 'publish', session, tracks } — SFU-д нийтэлсэн session ба асаалттай track-ууд. Хуралд байгаа бүгдэд
- *                                       { type: 'tracks', list: [{ id, name, unit, host, session, tracks }] } илгээнэ
- *   { type: 'chat', body }            — хурлын чатад бичнэ: хадгалаад бүгдэд { type: 'chat', message } илгээнэ
- *   { type: 'leave' }                 — гарна. Host гарвал оролцогчдод { type: 'ended' }, бүгдэд { type: 'live', meeting: null };
- *                                       оролцогч гарвал бусдад шинэ { type: 'tracks', list }
- *
- * handle(ws, msg, hub) - нэг мессежийг боловсруулна
- * leave(ws, hub) - хурлаас гаргана (холболт тасрахад ч дуудна)
- */
-
 var messages = require('../../db/models/messages');
 var log = require('../logger').child({ module: 'meeting' });
 

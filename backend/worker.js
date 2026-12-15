@@ -1,29 +1,3 @@
-/**
- * Cloudflare Workers-ийн эхлэлийн цэг — компьютер дээрх bin/www-ийн оронд ажиллана.
- * Express app-ыг өөрчлөлтгүйгээр node:http серверт залгаж, Cloudflare-ийн хүсэлтийг түүн рүү дамжуулна.
- *   /api/realtime → WebSocket: хүнийг таньж Durable Object (RealtimeHub) руу дамжуулна
- *   /api/*        → энэ Worker (Express). GET биш хүсэлтийн дараа hub-д kick() — шинэ өөрчлөлтийг шууд илгээнэ
- *   бусад бүх зам → frontend/dist (wrangler.jsonc → assets), Worker ажиллахгүй
- *
- * hub() - (дотоод) бүх хүнд ганц RealtimeHub ('hub' нэртэй)
- * connectRealtime(request) - (дотоод) token шалгаад холболтыг hub руу өгнө, буруу бол 4001-ээр хаана
- * downloadApk() - (дотоод) /api/app.apk → R2-аас Android апп (sukh-hub.apk)-ыг шууд урсгана
- * media(request, pathname) - (дотоод) видео файлуудыг Express-ээр биш R2-оос шууд урсгана (бусад зам бол null):
- *   /api/resident/cameras/:id/video (lib/cameras.js), /api/{admin|resident}/recordings/:id/file (бэлэн бичлэг).
- *   admin зам — ажилтан, resident зам — оршин суугч. Token: Authorization: Bearer (mobile), cookie эсвэл ?token=.
- *   Express-ээр дамжуулбал файлыг санах ойд уншдаг тул
- *   production-д Worker-ийн CPU хязгаараас хэтэрч видео гардаггүй байсан
- * video(key, type, request) - (дотоод) R2 объектыг Range толгойгоор нь (206) эсвэл бүтнээр (200) урсгана, байхгүй бол 404
- * recordPart(request, pathname) - (дотоод) PUT /api/admin/recordings/:id/parts/:n — хурлын бичлэгийн нэг хэсгийг (бие нь видео байт)
- *   Express-ээр биш R2 руу шууд урсгана → { partNumber, etag } (бусад зам бол null). Зөвхөн бичлэгийг эхлүүлсэн ажилтан
- * saveLogs() - (дотоод) logger-ийн дараалсан мөрүүдийг logs хүснэгтэд бичнэ. Хүсэлт, cron бүрийн дараа ctx.waitUntil-ээр
- *   (хариуг удаашруулахгүй). Алдаа гарвал зөвхөн console-д — logger-оор бичвэл дахин дараалалд орно
- * fetch(request, env, ctx) - Cloudflare-ийн хүсэлт бүр эндээс эхэлнэ
- * scheduled(event, env, ctx) - cron (wrangler.jsonc → triggers):
- *   өдөр бүр 00:05 (Монгол, DAILY) энэ сарын нэхэмжлэл үүсээгүй бол үүсгэнэ (Invoices.ensureMonth),
- *   жилийн сүүлд бүх айлын өрөөг альбомд хадгална. GET биш хүсэлт, cron-ий дараа push мэдэгдэл (lib/push.js)
- */
-
 import http from 'node:http';
 import { httpServerHandler } from 'cloudflare:node';
 import { env } from 'cloudflare:workers';
@@ -156,18 +130,28 @@ var express = httpServerHandler({ port: PORT });
 export default {
   async fetch(request, env, ctx) {
     var pathname = new URL(request.url).pathname;
+    
     if (pathname === '/api/realtime') return connectRealtime(request);
+    
     if (pathname === '/api/app.apk') return downloadApk();
+
     var file = await media(request, pathname);
+    
     if (file) return file;
+    
     var part = await recordPart(request, pathname);
+    
     if (part) {
       ctx.waitUntil(saveLogs());
       return part;
     }
+    
     var response = await express.fetch(request, env, ctx);
+    
     if (request.method !== 'GET' && request.method !== 'HEAD') ctx.waitUntil(Promise.all([hub().kick(), push.run()]));
+    
     ctx.waitUntil(saveLogs());
+    
     return response;
   },
   async scheduled(event, env, ctx) {

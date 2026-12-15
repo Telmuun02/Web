@@ -1,4 +1,3 @@
-var express = require('express');
 var homeController = require('../controllers/user/homeController');
 var payController = require('../controllers/user/payController');
 var requestsController = require('../controllers/user/requestsController');
@@ -13,11 +12,7 @@ var transparencyController = require('../controllers/user/transparencyController
 var recordingsController = require('../controllers/admin/recordingsController');
 var camerasController = require('../controllers/user/camerasController');
 
-/**
- * resident хуудастай холбоотой api ууд ба доор байдлаар харагдана.
- */
-
-var router = express.Router();
+var router = require('../lib/router')();
 
 router.get('/home', homeController.show);
 
@@ -53,6 +48,5 @@ router.get('/profile', profileController.show);
 router.post('/chat', chatController.send);
 
 router.post('/transcribe', voiceController.transcribe);
-
 
 module.exports = router;

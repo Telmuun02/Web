@@ -1,7 +1,3 @@
-/**
- * Header({ title, sub, back, children }) — хар хөх толгой (navigator-ийн header-гүй хуудсанд: Нүүр, Профайл)
- * sub — дээд жижиг бичиг ("Нарны хотхон · 45 тоот"), back — буцах товч, children — баруун талын IconButton-ууд
- */
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

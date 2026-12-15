@@ -6,14 +6,12 @@
   gap: 20px;
 }
 
-/* Шинэ санал хураалтын маягт */
 .polls-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
 }
 
-/* Асуулт бүтэн мөрөөр */
 .polls-question {
   grid-column: 1 / -1;
 }
@@ -24,7 +22,6 @@
   gap: 10px;
 }
 
-/* Идэвхтэй санал хураалтын толгой */
 .polls-head {
   display: flex;
   flex-wrap: wrap;
@@ -36,7 +33,7 @@
 .polls-title {
   display: flex;
   flex-direction: column;
-  align-items: flex-start; /* шошго бүтэн өргөнөөр сунахгүй */
+  align-items: flex-start;
   gap: 6px;
 }
 
@@ -54,13 +51,6 @@
   color: var(--muted-text);
 }
 
-.polls-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* Ирц ба дүн — хоёр багана, нарийн дэлгэцэнд доошоо орно */
 .polls-body {
   display: flex;
   flex-wrap: wrap;
@@ -106,27 +96,6 @@
   color: var(--on-red);
 }
 
-/* Орц бүрийн ирц */
-.polls-entrances {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.polls-entrance {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 64px;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-}
-
-.polls-entrance b {
-  text-align: right;
-}
-
-/* Одоогийн дүн */
 .polls-result {
   display: flex;
   flex-direction: column;
@@ -157,7 +126,6 @@
   color: var(--muted-text);
 }
 
-/* Шинэ санал хураалтын хариултууд — бүтэн мөрөөр */
 .polls-options {
   grid-column: 1 / -1;
   display: grid;

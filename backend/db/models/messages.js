@@ -1,28 +1,9 @@
 /**
- * Messages - чат (chat_messages, chat_reads хүснэгтүүд)
- * Өрөө: 'entrance:<орцны id>' — орцны групп, 'soh:<тоотын id>' — тоот ↔ СӨХ (тоотын бүх утас нэг ярианд)
- *
- * entranceRoom(id), sohRoom(unitId) - өрөөний нэр
- * parseRoom(room) - 'entrance:34' → { kind: 'entrance', id: 34 }, буруу бол null
- * canAccess(who, room) - who = { role, id, unitId, entranceId }: ажилтан бүх өрөөнд, оршин суугч өөрийн орц ба өөрийн тоотын СӨХ чатад
- * list(room, before, limit) - өрөөний мессежүүд хуучнаас шинэ рүү, before өгвөл түүнээс өмнөх
- * find(id) - нэг мессеж илгээгчийн нэртэй
- * create(room, senderType, senderId, body) - мессеж нэмээд буцаана
- * setHidden(id, hidden) - мессежийг нуух / буцааж харуулах (ажилтан)
- * markRead(room, readerType, readerId) - өрөөний сүүлийн мессеж хүртэл уншсан гэж тэмдэглэнэ
- * unread(room, readerType, readerId) - уншаагүй мессежийн тоо (өөрийнхөө бичснийг тоолохгүй)
- * last(room) - сүүлийн мессеж
- * sohThreads(adminId) - СӨХ-тэй бичигдсэн бүх тоотын чат: тоот, утаснууд, сүүлийн мессеж, уншаагүй
- * entranceGroups() - орц бүрийн групп: айл, сүүлийн мессеж (бүх орцныг 2 query-гээр)
- * residentsOf(entranceId) - орцны оршин суугчид (онлайн жагсаалтад)
- *
- * withSender() - (дотоод) мессеж + илгээгчийн нэр, тоот / албан тушаал
- * toMessage(row) - (дотоод) мөрийг frontend-ийн хэлбэрт
+ * Чатын мессеж (chat_messages): өрөөний нэр, эрх шалгах, мессеж жагсаах, бичих, уншсан тэмдэглэгээ.
  */
 
 var db = require('..');
-
-var positionLabel = { chairman: 'СӨХ-ийн дарга', accountant: 'Нягтлан', technician: 'Засварчин', staff: 'Ажилтан' };
+var { positionNames } = require('../../lib/labels');
 
 function entranceRoom(id) {
   return 'entrance:' + id;
@@ -69,7 +50,7 @@ function toMessage(row) {
       type: row.sender_type,
       id: row.sender_id,
       name: (admin ? row.admin_name : row.user_name) || 'Хэрэглэгч',
-      sub: admin ? 'СӨХ · ' + (positionLabel[row.position] || 'Ажилтан') : '',
+      sub: admin ? 'СӨХ · ' + (positionNames[row.position] || 'Ажилтан') : '',
     },
   };
 }

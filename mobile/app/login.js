@@ -1,11 +1,3 @@
-/**
- * Нэвтрэх хуудас — /login (вэбийн pages/Login.jsx-тэй ижил)
- * Утас (оршин суугч) эсвэл и-мэйл (ажилтан) + нууц үг, аль эрхээр нэвтрэхийг сонгоно. Сүүлд сонгосныг SecureStore-д санана.
- * POST /api/auth/login { login, password, as } → { token } → useAuth().login(token) (GET /api/auth/me) → / (role-оор нь нүүр рүү)
- * params.login — бүртгүүлэх, нууц үг сэргээхээс буцахад утсыг нь бөглөнө
- *
- * submit() - нэвтэрнэ, алдаа гарвал улаан Notice-д харуулна
- */
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'

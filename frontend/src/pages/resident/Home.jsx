@@ -1,19 +1,9 @@
-/**
- * Оршин суугчийн нүүр — /
- * Таны орцны шөнийн зураг (энэ сард төлсөн айл гэрэлтэй), энэ сарын төлбөр, сүүлийн зарлал, миний хүсэлтийн явц, камер.
- * Байшингийн зураг эсвэл мэндчилгээний доорх од (тоотын од) дээр дарвал /room (3D өрөө) руу орно.
- * GET /api/resident/home. Камерууд түр жишээ өгөгдөл (samples/resident/home.js)
- */
-
 import { Link, useOutletContext } from 'react-router-dom'
 import LightbulbOutlined from '@mui/icons-material/LightbulbOutlined'
 import StarRounded from '@mui/icons-material/StarRounded'
-import CameraThumb from '../../components/resident/CameraThumb'
 import ProgressBar from '../../components/UI/ProgressBar'
 import useApi from '../../hooks/useApi'
-import { money, monthDay, monthOf, relativeDay } from '../../utils/format'
-
-import { sampleCameras, totalCameras } from '../../samples/resident/home'
+import { money, monthDay, monthOf, relativeDay, requestNote } from '../../utils/format'
 import './styles/Home.css'
 
 const weekdays = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба']
@@ -23,15 +13,7 @@ const stars = [
   [300, 20], [480, 200], [560, 260], [640, 300], [400, 160], [350, 280], [700, 230], [20, 220],
 ]
 
-const stageStep = { new: 0, assigned: 1, progress: 2, done: 3 }
-const requestSteps = 4
-
-function requestNote(r) {
-  if (r.stage === 'new') return 'СӨХ хүлээн авахыг хүлээж байна'
-  if (r.stage === 'assigned') return `${r.assigned_name ?? 'Ажилтан'} хариуцлаа`
-  if (r.stage === 'progress') return `Хийгдэж байна${r.assigned_name ? ` · ${r.assigned_name}` : ''}`
-  return r.status === 'rejected' ? 'Татгалзсан' : 'Шийдэгдсэн'
-}
+const stages = ['new', 'assigned', 'progress', 'done']
 
 export default function Home() {
   const { user } = useOutletContext()
@@ -186,8 +168,8 @@ export default function Home() {
               <span className="home-request-title">{latest.title}</span>
 
               <span className="home-steps" aria-hidden="true">
-                {Array.from({ length: requestSteps }, (_, i) => (
-                  <span key={i} className={i <= stageStep[latest.stage] ? 'home-step done' : 'home-step'} />
+                {stages.map((s, i) => (
+                  <span key={s} className={i <= stages.indexOf(latest.stage) ? 'home-step done' : 'home-step'} />
                 ))}
               </span>
               <span className="home-muted small">{requestNote(latest)}</span>
@@ -198,16 +180,6 @@ export default function Home() {
           {otherDone > 0 && <span className="home-muted small">Өөр {otherDone} хүсэлт шийдэгдсэн</span>}
         </section>
       </div>
-
-      <section className="home-cams" aria-labelledby="cam-title">
-        <div className="home-card-head">
-          <h2 id="cam-title">Камер</h2>
-          <Link to="/cameras" className="home-card-link">Бүгдийг харах ({totalCameras})</Link>
-        </div>
-        <div className="home-cams-grid">
-          {sampleCameras.map((c) => <CameraThumb key={c.id} camera={c} />)}
-        </div>
-      </section>
     </div>
   )
 }

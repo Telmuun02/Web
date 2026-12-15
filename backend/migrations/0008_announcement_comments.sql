@@ -1,7 +1,3 @@
--- Зарлалын сэтгэгдэл: оршин суугч (user) ба ажилтан (admin) хоёулаа бичнэ
--- author_type + author_id: users.id эсвэл admins.id. Зарлал устахад сэтгэгдэл нь хамт устана
--- Realtime: change_log-оор шинэ сэтгэгдэл нээлттэй байгаа хүмүүст шууд харагдана
-
 CREATE TABLE announcement_comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,

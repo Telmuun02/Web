@@ -64,7 +64,6 @@
 | Сан | Хувилбар | Юунд ашигладаг вэ |
 | --- | --- | --- |
 | `wrangler` | ^4.166.0 | Cloudflare CLI: deploy, D1 migration, `wrangler tail` (лог) |
-| `mysql2` | ^3.24.6 | Зөвхөн хуучин MySQL-ээс өгөгдөл шилжүүлэхэд (`db/import-mysql.js`) |
 
 Chimege (яриа → текст), verify.mn (SMS), Cloudflare SFU нь тусдаа сан биш. Тэдгээрийн HTTP API-г шууд дууддаг (`services/chimegeService.js`, `lib/verify.js`, `controllers/sfuController.js`).
 
@@ -269,7 +268,6 @@ backend/
 │   ├── knexfile.js          # Seed-ийн тохиргоо
 │   ├── migrate.js           # migrations/*.sql-ийг локал SQLite-д хэрэгжүүлнэ
 │   ├── export.js            # Локал өгөгдлийг .data/seed.sql болгоно (d1:seed)
-│   ├── import-mysql.js      # Хуучин MySQL-ээс өгөгдөл шилжүүлэх
 │   ├── check.js             # Холболт шалгах скрипт
 │   ├── create-user.js       # Хэрэглэгч үүсгэх скрипт
 │   ├── models/              # base.js (нийтлэг CRUD) + хүснэгт бүрт нэг файл

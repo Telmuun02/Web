@@ -1,16 +1,3 @@
-/**
- * RoomScene({ items, catalog, ghost, onPick, onPlace }) (style — гадна View-ийн) — 3D өрөө утсанд (вэбийн components/Room/RoomScene.jsx-ийн хуулбар,
- *   @react-three/fiber/native + expo-gl). Шал, хойд хана (PVC цонх), зүүн хана (хаалга) — дарвал нээгдэнэ/хаагдана.
- * Вэбээс ялгаа: OrbitControls (DOM) биш — хуруугаар хажуу тийш чирэхэд өрөө эргэнэ (PanResponder, capture — товшилт 3D руу очно),
- *   хэмжээ нь дэлгэцийн өргөнд таарна; hover байхгүй тул шалан дээр товшилт бүр onPlace(x, z) — эхнийх нь тэнд аваачна (Room хуудас).
- * Тавилга дээр дарвал onPick(id). ghost ({ id?, item, x, z, rotation, color, ok }) — байрлуулж буй тавилга, доор нь цэнхэр/улаан.
- * Өнгө нь 3D материал тул theme токен биш, энд тогтмол.
- *
- * Wall, Swing, PvcWindow, Door, Placed — вэбийнхтэй ижил
- * Camera({ angle }) - изометр камерыг angle өнцөгт тавина, zoom — canvas-ийн өргөнөөс
- */
-
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PanResponder, View } from 'react-native'
 import { Canvas, useFrame, useThree } from '@react-three/fiber/native'

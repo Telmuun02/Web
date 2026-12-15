@@ -1,27 +1,6 @@
-/**
- * "ШУУД" мөр - /api/admin/live/:page
- * Хуудас: admin Invoices, Requests, Polls, Units, Announcements, Reports, Settings, Profile (дээд талын статистик, үйл явдал)
- *
- * show - тухайн хуудасны { stats, events }
- *   GET /api/admin/live/invoices | requests | polls | units | announcements | reports | settings | profile
- *
- * Дотоод туслах:
- *   money(n) - 1275000 → '1,275,000₮'
- *   invoices, requests, polls, units - хуудас бүрийн өгөгдөл
- *   announcements - энэ сарын зарлал, чухал, SMS-тэйн тоо, сүүлийн зарлалууд
- *   reports - өнөөдрийн орлого, сарын цуглуулалт, хэтэрсэн өр, сүүлийн орлогууд
- *   settings - ажилтан, тоот, энэ сарын нэхэмжлэлийн тоо, ажилтнуудын жагсаалт
- *   profile(req) - нэвтэрсэн ажилтны өнөөдөр бүртгэсэн төлбөр, сүүлд бүртгэсэн төлбөрүүд
- */
-
 var { Invoices, Payments, Requests, Polls, Units, Users, Announcements, Admins } = require('../../db/models');
 var time = require('../../lib/time');
-
-var methodLabel = { qpay: 'QPay', bank: 'Банк', cash: 'Бэлэн', card: 'Карт' };
-
-function money(n) {
-  return Number(n || 0).toLocaleString('en-US') + '₮';
-}
+var { positionNames, methodNames, money } = require('../../lib/labels');
 
 async function invoices() {
   var [today, month, overdue, recent] = await Promise.all([
@@ -42,7 +21,7 @@ async function invoices() {
       },
     ],
     events: recent.map(function (p) {
-      return methodLabel[p.method] + ': ' + p.code + ' тоот ' + money(p.amount) + ' төлөв';
+      return methodNames[p.method] + ': ' + p.code + ' тоот ' + money(p.amount) + ' төлөв';
     }),
   };
 }
@@ -119,8 +98,6 @@ async function units() {
   };
 }
 
-var positionLabel = { chairman: 'Дарга', accountant: 'Нягтлан', technician: 'Засварчин', staff: 'Ажилтан' };
-
 async function announcements() {
   var list = await Announcements.list(50);
   var monthStart = time.monthStartDate();
@@ -169,7 +146,7 @@ async function settings() {
       { label: 'Энэ сарын нэхэмжлэл', value: month.total + ' ширхэг', tone: 'yellow' },
     ],
     events: staff.map(function (a) {
-      return (positionLabel[a.position] || 'Ажилтан') + ': ' + a.name;
+      return (positionNames[a.position] || 'Ажилтан') + ': ' + a.name;
     }),
   };
 }
@@ -191,15 +168,11 @@ async function profile(req) {
 
 var pages = { invoices, requests, polls, units, announcements, reports, settings, profile };
 
-async function show(req, res, next) {
+async function show(req, res) {
   if (!Object.hasOwn(pages, req.params.page)) {
     return res.status(404).json({ error: 'Ийм хуудас алга' });
   }
-  try {
-    res.json(await pages[req.params.page](req));
-  } catch (err) {
-    next(err);
-  }
+  res.json(await pages[req.params.page](req));
 }
 
 module.exports = { show };

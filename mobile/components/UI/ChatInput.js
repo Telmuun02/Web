@@ -1,7 +1,3 @@
-/**
- * ChatInput({ value, onChangeText, onSend, onAttach, placeholder }) — чатын доод мөр: зураг хавсаргах, бичих талбар, шар илгээх товч
- * Хоосон үед илгээх товч идэвхгүй
- */
 import { TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fonts, useTheme } from '../../lib/theme'

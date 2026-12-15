@@ -1,18 +1,3 @@
-/**
- * Төвлөрсөн logger — log.info({ id: 1 }, 'Нэвтэрлээ') гэж хэрэглэнэ
- * console руу JSON мөр бичнэ: компьютер дээр (wrangler dev) терминалд,
- * Cloudflare дээр dashboard → Workers → Logs-д (npm run logs:production)
- * Хөгжүүлэлтэд debug хүртэл, production-д info-оос дээш бичнэ (LOG_LEVEL-ээр солино)
- * Worker дээр info-оос дээш мөрийг мөн дараалалд хийнэ — хүсэлтийн дараа worker.js → saveLogs() logs хүснэгтэд бичнэ.
- *   Мөр бүрт adminId — тухайн хүсэлтийн нэвтэрсэн ажилтан (middleware/auth.js → context.run), байхгүй бол хоосон
- * Нууц үг, token логт хэзээ ч бичигдэхгүй. level, msg-ийг obj дотрх ижил нэртэй талбар дарж чадахгүй
- *
- * create(bindings) - (дотоод) info, warn, error, child... бүхий logger; bindings мөр бүрт нэмэгдэнэ
- * clean(obj) - (дотоод) нууц талбарыг нууж, Error-ийг { message, stack } болгоно
- * drain() - DB-д бичигдээгүй мөрүүдийг ({ adminId, line }) авч дарааллыг хоослоно (worker.js)
- * context - AsyncLocalStorage: context.run({ adminId }, next) — дотор нь бичсэн лог тэр ажилтанд хамаарна
- */
-
 var { AsyncLocalStorage } = require('node:async_hooks');
 var { isWorker } = require('./runtime');
 

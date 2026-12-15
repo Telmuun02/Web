@@ -1,10 +1,8 @@
 /**
- * Чатбот — баруун доод буланд бөөрөнхий товч, дарахад чатын цонх гарна. Дуугаар асууж болно (useRecorder).
- * mode: 'resident' (ResidentLayout) | 'admin' (Layout) — өөр API, мэндчилгээтэй.
- * Ажилтны бот өмнөх 10 мессежийг хамт авч үргэлжилсэн асуултыг ойлгоно,
- * оршин суугчийнх зардал хэмнэхийн тулд зөвхөн одоогийн мессежийг авна.
- * Хариулт stream-ээр ирнэ (fetch + TextDecoderStream): ботын мессеж { streaming: true } үүсэж, ирсэн хэсэг бүрээр нэмэгдэнэ.
- *   Эхний хэсэг ирэх хүртэл "..." харагдана; stream-ийн үеэр шинэ мессеж илгээхгүй (waiting)
+ * Чатботын цонх.
+ * Ашигладаг газрууд:
+ * components/admin/Layout
+ * components/resident/ResidentLayout
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -15,7 +13,7 @@ import SendOutlined from '@mui/icons-material/SendOutlined'
 import SmartToyOutlined from '@mui/icons-material/SmartToyOutlined'
 import StopRounded from '@mui/icons-material/StopRounded'
 import api from '../../api/client'
-import { useRecorder } from '../../hooks/useRecorder'
+import { toWav, useRecorder } from '../../hooks/useRecorder'
 import './ChatWidget.css'
 
 const MODES = {
@@ -62,8 +60,7 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
   const listRef = useRef(null)
   const inputRef = useRef(null)
 
-  const recorder = useRecorder({ maxSeconds: 15, onLimit: () => finishVoice() })
-  const left = recorder.maxSeconds - recorder.seconds
+  const recorder = useRecorder(finishVoice)
 
   const last = messages[messages.length - 1]
   const thinking = last.from === 'user' || (last.streaming && !last.text)
@@ -98,24 +95,22 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
   }
 
   async function toggleVoice() {
-    if (!recorder.recording) {
-      try {
-        await recorder.start()
-      } catch (err) {
-        showError(err.message)
-      }
-      return
+    if (recorder.recording) return recorder.stop()
+    try {
+      await recorder.start()
+    } catch {
+      showError('Микрофон нээгдсэнгүй. Browser-ийн зөвшөөрлөө шалгана уу.')
     }
-    finishVoice()
   }
 
-  async function finishVoice() {
+  async function finishVoice(blob) {
+    if (!blob.size) return
     setTranscribing(true)
     try {
-      const wav = await recorder.stop()
-      if (!wav) return
-      const text = await transcribe(wav)
-
+      const wav = await toWav(blob).catch(() => {
+        throw new Error('Бичлэгийг боловсруулж чадсангүй')
+      })
+      const { text } = await api.post(config.transcribe, wav, { headers: { 'Content-Type': 'audio/wav' } })
       if (text && inputRef.current) {
         inputRef.current.value = text
         autoGrow()
@@ -126,13 +121,6 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
     } finally {
       setTranscribing(false)
     }
-  }
-
-  async function transcribe(wav) {
-    const { text } = await api.post(config.transcribe, wav, {
-      headers: { 'Content-Type': 'audio/wav' },
-    })
-    return text
   }
 
   function autoGrow() {
@@ -227,8 +215,8 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
             />
 
             {recorder.recording && (
-              <span className={`chat-timer${left <= 5 ? ' chat-timer-low' : ''}`} aria-live="polite">
-                0:{String(left).padStart(2, '0')}
+              <span className={`chat-timer${recorder.left <= 5 ? ' chat-timer-low' : ''}`} aria-live="polite">
+                0:{String(recorder.left).padStart(2, '0')}
               </span>
             )}
 

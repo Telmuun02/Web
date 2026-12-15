@@ -1,9 +1,3 @@
-/**
- * Vite тохиргоо
- * server.proxy — /api-аар эхэлсэн хүсэлтийг backend (:3000) руу дамжуулна, ws: true — /api/realtime WebSocket-ийг ч мөн
- * build codeSplitting — React, MUI-г тусдаа файл болгоно: код шинэчлэгдэхэд тэд өөрчлөгдөхгүй тул browser-ийн кэшээс уншина
- */
-
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 

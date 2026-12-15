@@ -1,10 +1,7 @@
-// Хэрэглэгч нэмэх / нууц үгийг нь шинэчлэх:
-//   npm run user:create -- --email a@b.mn --name "Нэр" [--role admin] [--position chairman] [--unit 1-12] [--phone 99112233] [--password ...]
-// --role admin     — ажилтан (admins хүснэгт). --position: chairman, accountant, technician, staff
-// --role user      — оршин суугч (users хүснэгт, анхдагч). --unit 1-12 — тоотод холбоно (нэвтрэхэд хэрэгтэй)
-// Байрандаа амьдардаг ажилтан хоёр тусдаа бүртгэлтэй: нэг удаа --role admin, нэг удаа --role user
-// --password өгөхгүй бол санамсаргүй нууц үг үүсгээд нэг удаа хэвлэнэ.
-// Тухайн хүснэгтэд ийм имэйлтэй хүн байвал мэдээллийг нь шинэчилнэ.
+/**
+ * Командын мөрөөс ажилтан эсвэл оршин суугчийн бүртгэл үүсгэх, шинэчлэх скрипт.
+ */
+
 var crypto = require('crypto');
 var bcrypt = require('bcryptjs');
 var db = require('./index');

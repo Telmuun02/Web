@@ -1,9 +1,3 @@
-/**
- * Цайвар / бараан горим солих товч (сар / нар дүрс).
- * className — байрлах газрын загвар (sidebar-д 'sidebar-link', header-т 'res-icon-btn')
- * labelClassName — өгвөл icon-ы хажууд бичиг харуулна (sidebar), өгөхгүй бол зөвхөн icon (header)
- */
-
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined'
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined'
 import { useTheme } from './useTheme'

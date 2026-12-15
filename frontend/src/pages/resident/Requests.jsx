@@ -1,63 +1,46 @@
-/**
- * Санал хүсэлт — /requests
- * Засвар, гомдол, санал илгээх (төрөл сонгоно), өөрийн хүсэлтүүдийн явц.
- * GET/POST /api/resident/requests
- */
-
 import { useState } from 'react'
-import AddPhotoAlternateOutlined from '@mui/icons-material/AddPhotoAlternateOutlined'
 import Field from '../../components/UI/Field'
 import Switch from '../../components/UI/Switch'
 import PageHeader from '../../components/UI/PageHeader'
 import Toast from '../../components/UI/Toast'
 import api from '../../api/client'
 import useApi from '../../hooks/useApi'
-import { monthDay } from '../../utils/format'
+import { categoryNames, monthDay, requestNote } from '../../utils/format'
 import './styles/Requests.css'
 
-const requestTypes = [
-  { id: 'plumbing', label: 'Сантехник', tint: 'var(--tint-navy)' },
-  { id: 'electrical', label: 'Цахилгаан', tint: 'var(--tint-yellow)' },
-  { id: 'elevator', label: 'Лифт', tint: 'var(--tint-orange)' },
-  { id: 'cleaning', label: 'Цэвэрлэгээ', tint: 'var(--tint-green)' },
-  { id: 'other', label: 'Бусад', tint: 'var(--tint-red)' },
-]
-
-const requestSteps = ['Илгээсэн', 'Хүлээн авсан', 'Хийгдэж байна', 'Шийдсэн']
-
-const stageStep = { new: 1, assigned: 2, progress: 3, done: 4 }
-
-function requestNote(r) {
-  if (r.stage === 'new') return 'СӨХ хүлээн авахыг хүлээж байна'
-  if (r.stage === 'assigned') return `${r.assigned_name ?? 'Ажилтан'} хариуцлаа`
-  if (r.stage === 'progress') return `Хийгдэж байна${r.assigned_name ? ` · ${r.assigned_name}` : ''}`
-  return r.status === 'rejected' ? 'Татгалзсан' : 'Шийдэгдсэн'
+const tints = {
+  plumbing: 'var(--tint-navy)',
+  electrical: 'var(--tint-yellow)',
+  elevator: 'var(--tint-orange)',
+  cleaning: 'var(--tint-green)',
+  other: 'var(--tint-red)',
 }
 
-const emptyForm = { type: 'plumbing', title: '', body: '', anonymous: false }
+const requestSteps = ['Илгээсэн', 'Хүлээн авсан', 'Хийгдэж байна', 'Шийдсэн']
+const stageStep = { new: 1, assigned: 2, progress: 3, done: 4 }
 
 export default function Requests() {
-  const [form, setForm] = useState(emptyForm)
-  const [status, setStatus] = useState({ sending: false, toast: '', freshId: null })
-
+  const [form, setForm] = useState({ type: 'plumbing', title: '', body: '', anonymous: false })
+  const [sending, setSending] = useState(false)
+  const [toast, setToast] = useState('')
   const { data: list, loading, error, reload } = useApi('/resident/requests', null, { fallback: [] })
+
   const { type, title, body, anonymous } = form
-
-  const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
-
-  const cantSend = title.trim().length < 3 || status.sending
+  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
 
   async function send() {
-    if (cantSend) return
-    setStatus({ sending: true, toast: '', freshId: null })
+    setSending(true)
+    setToast('')
     try {
-      const created = await api.post('/resident/requests', { category: type, title: title.trim(), description: body.trim(), anonymous })
-      setForm((f) => ({ ...f, title: '', body: '' }))
-      setStatus({ sending: false, toast: 'Хүсэлт илгээгдлээ. Явцыг энд харна.', freshId: created.id })
+      await api.post('/resident/requests', { category: type, title: title.trim(), description: body.trim(), anonymous })
+      set('title', '')
+      set('body', '')
+      setToast('Хүсэлт илгээгдлээ. Явцыг энд харна.')
       reload()
     } catch (err) {
-      setStatus({ sending: false, toast: err.message, freshId: null })
+      setToast(err.message)
     }
+    setSending(false)
   }
 
   return (
@@ -65,23 +48,21 @@ export default function Requests() {
       <PageHeader sub="Засвар, гомдол, санал — СӨХ-д шууд хүрнэ" title="Санал хүсэлт" />
 
       <div className="rq-columns">
-
-        <section className="rq-form" aria-labelledby="form-title">
-          <h2 id="form-title">Шинэ хүсэлт</h2>
+        <section className="rq-form">
+          <h2>Шинэ хүсэлт</h2>
 
           <fieldset className="rq-types">
             <legend>Юуны тухай вэ?</legend>
             <div className="rq-types-grid">
-              {requestTypes.map((t) => (
+              {Object.entries(categoryNames).map(([id, label]) => (
                 <button
-                  key={t.id}
+                  key={id}
                   type="button"
-                  aria-pressed={type === t.id}
-                  className={type === t.id ? 'rq-type on' : 'rq-type'}
-                  onClick={() => set('type')(t.id)}
+                  className={type === id ? 'rq-type on' : 'rq-type'}
+                  onClick={() => set('type', id)}
                 >
-                  <span className="rq-type-letter" style={{ background: t.tint }} aria-hidden="true">{t.label[0]}</span>
-                  {t.label}
+                  <span className="rq-type-letter" style={{ background: tints[id] }}>{label[0]}</span>
+                  {label}
                 </button>
               ))}
             </div>
@@ -91,7 +72,7 @@ export default function Requests() {
             <input
               value={title}
               maxLength={150}
-              onChange={(e) => { set('title')(e.target.value); setStatus((s) => ({ ...s, toast: '' })) }}
+              onChange={(e) => set('title', e.target.value)}
               placeholder="Жишээ: Угаалтуурын доор ус дусаж байна"
             />
           </Field>
@@ -101,46 +82,36 @@ export default function Requests() {
               rows="4"
               maxLength={2000}
               value={body}
-              onChange={(e) => set('body')(e.target.value)}
+              onChange={(e) => set('body', e.target.value)}
               placeholder="Хаана, хэзээнээс, ямар байдалтай байгааг бичнэ үү"
             />
           </Field>
 
-          <Switch label="Нэрээ нууцлах" hint="Зөвхөн СӨХ-ийн дарга харна" checked={anonymous} onChange={set('anonymous')} />
+          <Switch label="Нэрээ нууцлах" hint="Зөвхөн СӨХ-ийн дарга харна" checked={anonymous} onChange={(v) => set('anonymous', v)} />
 
-          <div className="rq-extras">
+          <Toast>{toast}</Toast>
 
-            <button type="button" className="rq-photo">
-              <AddPhotoAlternateOutlined sx={{ fontSize: 22 }} /> Зураг нэмэх · 3 хүртэл
-            </button>
-          </div>
-
-          <Toast>{status.toast}</Toast>
-
-          <button type="button" className="rq-send" onClick={send} disabled={cantSend}>
-            {status.sending ? 'Илгээж байна…' : 'Илгээх'}
+          <button type="button" className="rq-send" onClick={send} disabled={title.trim().length < 3 || sending}>
+            {sending ? 'Илгээж байна…' : 'Илгээх'}
           </button>
         </section>
 
-        <section className="rq-mine" aria-labelledby="mine-title">
-          <h2 id="mine-title">Миний хүсэлт ({list.length})</h2>
+        <section className="rq-mine">
+          <h2>Миний хүсэлт ({list.length})</h2>
           {error && <p role="alert">{error}</p>}
-          {!error && loading && list.length === 0 && <p>Ачааллаж байна…</p>}
-          {!error && !loading && list.length === 0 && <p>Та одоогоор хүсэлт илгээгээгүй байна</p>}
-          {list.map((r) => {
-            const label = requestTypes.find((t) => t.id === r.category)?.label ?? r.category
-            const step = stageStep[r.stage]
-            const done = step === requestSteps.length
-            return (
-              <article key={r.id} className={r.id === status.freshId ? 'rq-item fresh' : 'rq-item'}>
-                <span className="rq-meta">{label} · {monthDay(r.created_at)}</span>
-                <span className="rq-title">{r.title}</span>
+          {!error && list.length === 0 && <p>{loading ? 'Ачааллаж байна…' : 'Та одоогоор хүсэлт илгээгээгүй байна'}</p>}
 
-                <ol className={done ? 'rq-steps done' : 'rq-steps'} aria-label={`Явц: ${requestSteps[step - 1]}`}>
+          {list.map((r) => {
+            const step = stageStep[r.stage]
+            return (
+              <article key={r.id} className="rq-item">
+                <span className="rq-meta">
+                  {categoryNames[r.category] ?? r.category} · {monthDay(r.created_at)}
+                </span>
+                <span className="rq-title">{r.title}</span>
+                <ol className={step === 4 ? 'rq-steps done' : 'rq-steps'}>
                   {requestSteps.map((s, i) => (
-                    <li key={s} className={`${i < step ? 'reached' : ''}${i === step - 1 ? ' current' : ''}`.trim() || undefined}>
-                      <span className="rq-bar" />{s}
-                    </li>
+                    <li key={s} className={i < step ? 'reached' : undefined}><span className="rq-bar" />{s}</li>
                   ))}
                 </ol>
                 <span className="rq-note">{requestNote(r)}</span>

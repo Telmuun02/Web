@@ -1,16 +1,5 @@
-/**
- * Камер — /cameras
- * Нийтийн талбайн камерууд: том дэлгэц (бүтэн дэлгэцээр харж болно), доор нь жагсаалт.
- * Одоохондоо R2 дахь урьдчилан бичсэн mp4-ийг "шууд" мэт тоглуулна: бүх үзэгч EPOCH-оос тооцсон ижил агшинг харна
- * (currentTime = (now - epoch) % duration). Видео татагдахгүй бол "Дохио алга".
- * GET /api/resident/cameras, видео: /api/resident/cameras/:id/video
- *
- * sync(video, epoch) - видеог одоогийн агшинд аваачна
- */
-
 import { useRef, useState } from 'react'
 import FullscreenOutlined from '@mui/icons-material/FullscreenOutlined'
-import HistoryOutlined from '@mui/icons-material/HistoryOutlined'
 import Button from '../../components/UI/Button'
 import PageHeader from '../../components/UI/PageHeader'
 import useApi from '../../hooks/useApi'
@@ -31,10 +20,6 @@ export default function Cameras() {
   const list = data.cameras
   const cam = list.find((c) => c.id === selectedId) || list[0]
   const src = (c) => `/api/resident/cameras/${c.id}/video`
-
-  function fullscreen() {
-    viewRef.current?.requestFullscreen?.()
-  }
 
   return (
     <div className="res-cameras">
@@ -64,12 +49,8 @@ export default function Cameras() {
             </div>
 
             <div className="cm-actions">
-              <Button variant="dark" onClick={fullscreen}>
+              <Button variant="dark" onClick={() => viewRef.current.requestFullscreen?.()}>
                 <FullscreenOutlined sx={{ fontSize: 18 }} /> Бүтэн дэлгэцээр
-              </Button>
-
-              <Button>
-                <HistoryOutlined sx={{ fontSize: 18 }} /> Өмнөх бичлэг
               </Button>
             </div>
             <span className="cm-note">Зөвхөн нийтийн талбайн камер харагдана. Бичлэг 7 хоног хадгалагдаж, хэн үзсэн нь бүртгэгдэнэ.</span>

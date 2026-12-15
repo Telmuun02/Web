@@ -1,10 +1,3 @@
-/**
- * useApi(path, live) — хуудас нээгдэхэд (мөн буцаж ирэх бүрд — useFocusEffect) GET хийнэ
- *   → { data, error, loading, reload, setData }; reload() — дахин татна (доош татаж шинэчлэх)
- * path null бол татахгүй
- * live — хүснэгтийн нэрс (вэбийн useApi-ийн live шиг): тэдгээр нь DB-д өөрчлөгдөхөд WebSocket-оор (lib/realtime) чимээгүй дахин татна —
- *   loading асахгүй тул "доош татах" эргэлдэгч гарахгүй. Жишээ: useApi('/resident/pay', ['invoices', 'payments'])
- */
 import { useCallback, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
 import api from './api'

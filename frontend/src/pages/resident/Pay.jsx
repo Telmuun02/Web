@@ -1,10 +1,3 @@
-/**
- * Төлбөр — /pay
- * Энэ сарын нэхэмжлэл, задаргаа, төлбөрийн түүх, баримт хэвлэх (шинэ цонхонд, PDF болгож болно).
- * Дансаар шилжүүлэх: admin Тохиргоонд оруулсан данс, гүйлгээний утга = тоот.
- * GET /api/resident/pay, POST /api/resident/pay — жишээ төлбөр (QPay-ийн оронд түр). Төлсний дараа starsAdded > 0 бол "+5 од" (од хөөрөх хөдөлгөөн), Миний өрөө холбоос.
- */
-
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import LightbulbOutlined from '@mui/icons-material/LightbulbOutlined'
@@ -15,7 +8,8 @@ import Table from '../../components/UI/Table'
 import Toast from '../../components/UI/Toast'
 import api from '../../api/client'
 import useApi from '../../hooks/useApi'
-import { money, monthDay, monthOf } from '../../utils/format'
+import { printReport } from '../../utils/export'
+import { methodNames, money, monthDay, monthOf } from '../../utils/format'
 import './styles/Pay.css'
 
 const historyColumns = [
@@ -26,37 +20,20 @@ const historyColumns = [
   { label: 'Баримт', align: 'right' },
 ]
 
-const methodNames = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлнээр', card: 'Картаар' }
-
-function escapeHtml(text) {
-  return String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-}
-
 function printReceipt(payment, unit, user) {
-  const win = window.open('', '_blank', 'width=480,height=640')
-  if (!win) return
   const paidAt = new Date(payment.paid_at)
-  const rows = [
-    ['Баримтын дугаар', `P-${payment.id}`],
-    ['Төлөгч', user.name],
-    ['Тоот', `${unit.code} тоот`],
-    ['Сар', `${monthOf(payment.period)}-р сарын хураамж`],
-    ['Төлсөн огноо', `${paidAt.toLocaleDateString('en-CA')} ${paidAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`],
-    ['Хэлбэр', methodNames[payment.method] ?? payment.method],
-  ]
-  win.document.write(`<!doctype html><html lang="mn"><head><meta charset="utf-8"><title>Төлбөрийн баримт P-${payment.id}</title>
-<style>body{font-family:system-ui,sans-serif;color:#1a1547;margin:32px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 20px;color:#5b5775}
-table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border-bottom:1px solid #e3e0ef}td:last-child{text-align:right;font-weight:600}
-.total{display:flex;justify-content:space-between;margin-top:20px;font-size:18px;font-weight:800}</style></head><body>
-<h1>СӨХ Hub — төлбөрийн баримт</h1><p>Энэхүү баримт нь төлбөр хүлээн авсныг баталгаажуулна.</p>
-<table>${rows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join('')}</table>
-<div class="total"><span>Нийт</span><span>${escapeHtml(money(payment.amount))}</span></div>
-</body></html>`)
-  win.document.close()
-  win.focus()
-  win.print()
+  return printReport('СӨХ Hub — төлбөрийн баримт', 'Энэхүү баримт нь төлбөр хүлээн авсныг баталгаажуулна.', [{
+    title: `Баримт P-${payment.id}`,
+    columns: ['Төлөгч', user.name],
+    rows: [
+      ['Тоот', `${unit.code} тоот`],
+      ['Сар', `${monthOf(payment.period)}-р сарын хураамж`],
+      ['Төлсөн огноо', `${paidAt.toLocaleDateString('en-CA')} ${paidAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`],
+      ['Хэлбэр', methodNames[payment.method] ?? payment.method],
+      ['Нийт', money(payment.amount)],
+    ],
+  }])
 }
-
 
 export default function Pay() {
   const { user } = useOutletContext()
@@ -208,7 +185,7 @@ export default function Pay() {
                 <td className="dim">{methodNames[h.method] ?? h.method}</td>
                 <td className="num bold">{money(h.amount)}</td>
                 <td className="num">
-                  <button type="button" className="pay-receipt" onClick={() => printReceipt(h, unit, user)} aria-label={`${monthOf(h.period)}-р сарын баримт (PDF)`}>PDF</button>
+                  <button type="button" className="pay-receipt" onClick={() => printReceipt(h, unit, user).catch((err) => setState({ sending: false, message: err.message }))} aria-label={`${monthOf(h.period)}-р сарын баримт (PDF)`}>PDF</button>
                 </td>
               </tr>
             ))}

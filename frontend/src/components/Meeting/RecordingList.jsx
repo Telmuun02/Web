@@ -1,7 +1,8 @@
 /**
- * RecordingList — хурлын хуудасны доорх "Хурлын бичлэгүүд": огноо, сэдэв, үргэлжлэх хугацаа, хэмжээ. Мөр дээр дарвал үзэх хуудас руу.
- * side — 'admin' (/admin/meeting) эсвэл 'resident' (/meeting): API ба үзэх хуудасны зам үүгээр солигдоно
- * GET /api/{side}/recordings → { recordings: [{ id, title, size, duration, created_at, admin_name }] } — бичлэг бэлэн болоход realtime-аар шинэчилнэ (migration 0030)
+ * Хурлын бичлэгүүдийн жагсаалт.
+ * Ашигладаг газрууд:
+ * pages/admin/Meeting
+ * pages/resident/Meeting
  */
 
 import { Link } from 'react-router-dom'

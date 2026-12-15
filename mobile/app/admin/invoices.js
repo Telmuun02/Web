@@ -1,13 +1,3 @@
-/**
- * Төлбөр (нэхэмжлэл) — /admin/invoices (вэбийн admin/Invoices.jsx, дизайны AdminPhoneInvoices)
- * Төлөвөөр шүүх (тоотой), тоот/нэрээр хайх, 30-аар хуудаслана ("Цааш үзэх").
- * Мөр дээр дарвал төлбөр бүртгэх цонх: дүн (анхдагч үлдэгдэл), хэлбэр.
- * GET /api/admin/invoices?status=&q=&offset= → { rows, has_more, next_offset }; GET /api/admin/invoices/counts
- * POST /api/admin/invoices/:id/payments { amount, method }
- *
- * load(offset) - жагсаалт татна (0 бол шинээр, бусад үед араас нь залгана); pay() - төлбөр бүртгэнэ
- * Нэхэмжлэл, төлбөр өөрчлөгдөхөд (realtime) жагсаалтыг эхнээс нь дахин татна
- */
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'

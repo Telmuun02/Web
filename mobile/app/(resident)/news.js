@@ -1,11 +1,3 @@
-/**
- * Зарлал ба санал хураалт — /news (вэбийн resident/News.jsx, дизайны News)
- * Segmented: "Зарлал" (СӨХ-ийн зарлалууд, хурал дээр хураах саналууд) | "Санал хураалт" (идэвхтэй — санал өгөх/өөрчлөх, дууссан — дүн)
- * GET /api/resident/news → { posts, active_polls, past_polls, meeting_votes }
- * POST /api/resident/polls/:id/vote { option_id } → шинэчлэгдсэн санал хураалт
- *
- * PollCard({ poll, onVoted }) - идэвхтэй санал хураалт: санал өгөөгүй бол сонголтын товчнууд, өгсөн бол хувь + "Саналаа өөрчлөх"
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'

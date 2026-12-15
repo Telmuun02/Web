@@ -1,6 +1,3 @@
-/**
- * UI component-ууд — нэг газраас: import { Button, Card, Text } from '../../components/UI'
- */
 export { default as Badge } from './Badge'
 export { default as BottomSheet } from './BottomSheet'
 export { default as BuildingHero } from './BuildingHero'

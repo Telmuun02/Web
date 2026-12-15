@@ -1,8 +1,3 @@
--- СӨХ Hub — D1 (SQLite) анхны бүтэц
--- MySQL дээрх 15 knex migration-ий эцсийн төлөвийг нэг файлд буулгав.
--- Огноо-цагийг Монголын цагаар (UTC+8) 'YYYY-MM-DD HH:MM:SS' текстээр хадгална.
--- enum → CHECK, tinyint(1) → INTEGER 0/1, decimal → REAL.
-
 CREATE TABLE buildings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,

@@ -1,6 +1,3 @@
-/**
- * / — нэвтрээгүй бол /login, супер админ бол /super, ажилтан бол /admin, оршин суугч бол /home
- */
 import { Redirect } from 'expo-router'
 import { useAuth } from '../lib/auth'
 

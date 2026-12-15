@@ -1,6 +1,6 @@
 .live-number {
   position: relative;
-  font-variant-numeric: tabular-nums; /* оронгийн өргөн тэнцүү — тоо өсөхөд хөдлөхгүй */
+  font-variant-numeric: tabular-nums;
 }
 
 .live-number-delta {

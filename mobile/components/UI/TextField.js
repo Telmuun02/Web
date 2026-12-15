@@ -1,7 +1,3 @@
-/**
- * TextField({ label, multiline, ...props }) — label-тай бичих талбар (радиус 14). props нь TextInput руу
- *   (value, onChangeText, placeholder, keyboardType, secureTextEntry ...). multiline — 4 мөр өндөр (TextArea)
- */
 import { TextInput, View } from 'react-native'
 import { fonts, useTheme } from '../../lib/theme'
 import Text from './Text'

@@ -1,10 +1,3 @@
-/**
- * Санал асуулга — /admin/polls (вэбийн admin/Polls.jsx). Цэснээс орно.
- * Санал хураалтууд (идэвхтэй / дууссан, оролцоо, тийм-ийн хувь), "Шинэ санал хураалт" — гарчиг, тайлбар, дуусах огноо, босго, сонголтууд.
- * GET /api/admin/polls; POST /api/admin/polls { title, description, ends_at ('YYYY-MM-DD'), threshold_percent, options: [..] }
- *
- * save() - үүсгэнэ
- */
 import { useState } from 'react'
 import { useTheme } from '../../lib/theme'
 import api from '../../lib/api'

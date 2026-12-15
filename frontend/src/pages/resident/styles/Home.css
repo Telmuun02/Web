@@ -13,7 +13,6 @@
   font-size: 13px;
 }
 
-/* ---------- Дээд мөр: орц | төлбөр ---------- */
 .home-top {
   display: flex;
   flex-wrap: wrap;
@@ -48,7 +47,6 @@
   animation: home-twinkle 3s ease-in-out infinite;
 }
 
-/* Хавирган сар — сүүдрээр зурна */
 .home-moon {
   position: absolute;
   right: 48px;
@@ -131,7 +129,6 @@
   animation: home-lit 3.2s ease-in-out infinite;
 }
 
-/* Таны цонх — тасархай хүрээгээр анивчина */
 .home-window.mine {
   outline: 2px dashed var(--yellow);
   outline-offset: 3px;
@@ -236,7 +233,6 @@
   text-align: center;
 }
 
-/* ---------- Хурал | зарлал | хүсэлт ---------- */
 .home-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -394,26 +390,6 @@
   background: var(--accent);
 }
 
-/* ---------- Камер ---------- */
-.home-cams {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.resident-main .home-cams h2 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.home-cams-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-/* Нарийн дэлгэцэнд байрны зураг бичгийн доор, урсгалд орно */
 @media (max-width: 700px) {
   .home-hero {
     padding: 24px 20px 0;

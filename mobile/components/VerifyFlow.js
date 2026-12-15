@@ -1,13 +1,3 @@
-/**
- * VerifyFlow({ mode }) — утсаар бүртгүүлэх / нууц үг сэргээх (вэбийн ForgotPassword.jsx-тэй ижил, verify.mn reverse SMS):
- *   phone    — утас → POST /api/auth/verify → { id, shortcode, code, smsUri, expiresAt }
- *   sms      — хэрэглэгч кодоо shortcode руу SMS-ээр илгээнэ ("SMS илгээх" — мессеж бэлэн бичигдсэн нээгдэнэ), 3 сек тутам GET /api/auth/verify/:id
- *   password — POST /api/auth/verify/:id/complete { password } → { token } (шууд нэвтэрнэ) эсвэл { pending: true }
- *   pending  — тоотод холбогдоогүй: СӨХ холбох хүртэл хүлээнэ
- * mode: 'register' (/register) | 'reset' (/forgot-password) — урсгал адилхан, бичиг нь өөр
- *
- * start() - код авна; complete() - нууц үг хадгална
- */
 import { useEffect, useState } from 'react'
 import { Linking, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'

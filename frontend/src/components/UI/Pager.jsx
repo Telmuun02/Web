@@ -1,0 +1,47 @@
+/**
+ * Нэг хуудсанд харуулах мөрийн тоо, өмнөх, дараагийн хуудас руу шилжих товчнууд.
+ * Ашигладаг газрууд:
+ * pages/admin/Invoices
+ * pages/admin/Requests
+ */
+
+import Button from './Button'
+import './Pager.css'
+
+const sizes = [10, 30, 50, 100]
+
+export default function Pager({ page, size, total = 0, onPage, onSize }) {
+  const pages = Math.max(1, Math.ceil(total / size))
+
+  function go(e) {
+    const n = Math.min(Math.max(Number(e.target.value) || 1, 1), pages)
+    e.target.value = n
+    onPage(n - 1)
+  }
+
+  return (
+    <div className="ui-pager">
+      <label>
+        Нэг хуудсанд
+        <select value={size} onChange={(e) => { onSize(Number(e.target.value)); onPage(0) }}>
+          {sizes.map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </label>
+      <Button size="small" disabled={page === 0} onClick={() => onPage(page - 1)}>← Өмнөх</Button>
+      <label>
+        <input
+          key={page}
+          type="number"
+          min="1"
+          max={pages}
+          defaultValue={page + 1}
+          aria-label="Хуудасны дугаар"
+          onBlur={go}
+          onKeyDown={(e) => e.key === 'Enter' && go(e)}
+        />
+        / {pages} хуудас
+      </label>
+      <Button size="small" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}>Дараах →</Button>
+    </div>
+  )
+}

@@ -1,19 +1,3 @@
-/**
- * Чатбот - оршин суугчийн мессежид Claude-оор хариулт бичүүлнэ
- * Хэн дууддаг: controllers/user/chatController.js (POST /api/resident/chat)
- * Хуудас: оршин суугчийн бүх хуудсан дээрх чатбот цонх (ChatWidget)
- *
- * reply(text, context, me, onText) - НЭГ мессежид хариулна (түүхгүй, зардал хэмнэнэ) → { text, tools: [{ name, input }] (дуудсан функцүүд) }
- *   Хариулт бичигдэх тусам onText(хэсэг)-ийг дуудна (streaming — controller шууд browser руу дамжуулна). text — onText-ээр илгээсэн бүгд
- *   Хамгийн ихдээ 2 хүсэлт:
- *     1. tool_choice 'auto' - шууд хариулна, эсвэл хэрэгтэй функцүүдээ (chatTools) нэг дор хүснэ
- *     2. функцүүдийн үр дүнг өгч tool_choice 'none' - заавал эцсийн хариугаа бичнэ
- * Загвар: Haiku — асуултууд энгийн (төлбөр, хүсэлт, санал), хурдан бөгөөд хямд. Haiku-д server-side fallback байхгүй
- *
- * request(system, messages, toolChoice, onText) - (дотоод) хоёр хүсэлтийн нийтлэг тохиргоо, stream-ээр
- * logUsage(response, step) - (дотоод) токены хэрэглээг логлоно
- */
-
 var Anthropic = require('@anthropic-ai/sdk').default;
 var chatTools = require('./chatTools');
 var log = require('../lib/logger').child({ module: 'chat' });

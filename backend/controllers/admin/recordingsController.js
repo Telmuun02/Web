@@ -1,69 +1,36 @@
-/**
- * Хурлын бичлэг - /api/admin/recordings (index, show нь /api/resident/recordings-д ч бас — зөвхөн үзэх)
- * Хуудас: admin Meeting (/admin/meeting) — хөтлөгчийн "Бичих" товч (frontend hooks/useMeetingRecorder.js)
- * Видео файл нь R2-д (lib/storage.js), мэдээлэл нь recordings хүснэгтэд.
- *
- * index - бэлэн бичлэгүүд, шинээс нь
- *   GET /api/admin/recordings → { recordings }
- * start - бичлэг эхлүүлнэ: мөр үүсгээд R2-д хэсэгчилсэн файл нээнэ
- *   POST /api/admin/recordings { title } → { id }
- * Хэсгүүд (PUT /api/admin/recordings/:id/parts/:n) Express-ээр биш worker.js → recordPart()-оор R2 руу шууд урсна
- * finish - хэсгүүдийг нийлүүлж бэлэн болгоно
- *   POST /api/admin/recordings/:id/finish { parts: [{ partNumber, etag }], duration } → { recording }
- * show - нэг бичлэгийн мэдээлэл
- *   GET /api/admin/recordings/:id → { recording }
- * Видео (GET /api/{admin|resident}/recordings/:id/file) Express-ээр биш worker.js → media()-оор R2-оос шууд урсна
- */
-
 var { Recordings } = require('../../db/models');
 var storage = require('../../lib/storage');
 
 var TYPE = 'video/webm';
 
-async function index(req, res, next) {
-  try {
-    res.json({ recordings: await Recordings.recent(50) });
-  } catch (err) {
-    next(err);
-  }
+async function index(req, res) {
+  res.json({ recordings: await Recordings.recent(50) });
 }
 
-async function start(req, res, next) {
-  try {
-    var key = 'recordings/' + Date.now() + '.webm';
-    var uploadId = await storage.begin(key, TYPE);
-    var row = await Recordings.create({
-      title: (req.body && req.body.title) || 'Хурал',
-      admin_id: req.user.id,
-      file_key: key,
-      upload_id: uploadId,
-    });
-    res.status(201).json({ id: row.id });
-  } catch (err) {
-    next(err);
-  }
+async function start(req, res) {
+  var key = 'recordings/' + Date.now() + '.webm';
+  var uploadId = await storage.begin(key, TYPE);
+  var row = await Recordings.create({
+    title: (req.body && req.body.title) || 'Хурал',
+    admin_id: req.user.id,
+    file_key: key,
+    upload_id: uploadId,
+  });
+  res.status(201).json({ id: row.id });
 }
 
-async function finish(req, res, next) {
-  try {
-    var rec = await Recordings.find(req.params.id);
-    if (!rec || rec.status !== 'recording') return res.status(404).json({ error: 'Бичлэг олдсонгүй' });
-    var file = await storage.finish(rec.file_key, rec.upload_id, req.body.parts || []);
-    var recording = await Recordings.update(rec.id, { status: 'ready', size: file.size, duration: Number(req.body.duration) || null, upload_id: null });
-    res.json({ recording: recording });
-  } catch (err) {
-    next(err);
-  }
+async function finish(req, res) {
+  var rec = await Recordings.find(req.params.id);
+  if (!rec || rec.status !== 'recording') return res.status(404).json({ error: 'Бичлэг олдсонгүй' });
+  var file = await storage.finish(rec.file_key, rec.upload_id, req.body.parts || []);
+  var recording = await Recordings.update(rec.id, { status: 'ready', size: file.size, duration: Number(req.body.duration) || null, upload_id: null });
+  res.json({ recording: recording });
 }
 
-async function show(req, res, next) {
-  try {
-    var rec = await Recordings.find(req.params.id);
-    if (!rec || rec.status !== 'ready') return res.status(404).json({ error: 'Бичлэг олдсонгүй' });
-    res.json({ recording: { id: rec.id, title: rec.title, size: rec.size, duration: rec.duration, created_at: rec.created_at } });
-  } catch (err) {
-    next(err);
-  }
+async function show(req, res) {
+  var rec = await Recordings.find(req.params.id);
+  if (!rec || rec.status !== 'ready') return res.status(404).json({ error: 'Бичлэг олдсонгүй' });
+  res.json({ recording: { id: rec.id, title: rec.title, size: rec.size, duration: rec.duration, created_at: rec.created_at } });
 }
 
 module.exports = { index, start, finish, show };

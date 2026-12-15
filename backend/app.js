@@ -6,13 +6,7 @@ var apiRouter = require('./routes/api');
 
 var app = express();
 
-// Cloudflare-аар дамжих тул req.ip-г X-Forwarded-For-оос авна.
 app.set('trust proxy', true);
-
-/**
- * Доорх нь middleware уудыг хийсэн ба эдгээрээр дамжиж хүсэлт ирэх болно.
- * Хүсэлт бүр wrangler-ийн терминал болон Cloudflare Logs-д өөрөө бүртгэгдэнэ.
- */
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -30,6 +24,7 @@ app.use(function (err, req, res, next) {
   var status = err.status || 500;
 
   if (status < 500) {
+    if (err.expose) return res.status(status).json({ error: err.message });
     log.warn({ method: req.method, url: req.originalUrl, reason: err.message }, 'Буруу хүсэлт');
     return res.status(status).json({ error: 'Хүсэлт буруу байна' });
   }

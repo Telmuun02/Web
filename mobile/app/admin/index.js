@@ -1,10 +1,3 @@
-/**
- * Самбар — /admin (вэбийн admin/Dashboard.jsx, дизайны AdminPhone)
- * Өнөөдрийн орлого, сарын төлөлт, нээлттэй хүсэлт; орц бүрийн төлөлтийн зураг; идэвхтэй санал хураалт;
- * сүүлийн төлбөр, шинэ хүсэлт, их өртэй айлууд.
- * Доод буланд "AI туслах" товч (ChatbotFab) → /admin/assistant
- * GET /api/admin/dashboard → { today, month, openRequests, building: [{ number, perFloor, units: [{ code, paid }] }], payments, requests, poll, debtors }
- */
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import { useTheme } from '../../lib/theme'

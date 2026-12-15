@@ -1,7 +1,3 @@
-/**
- * OptionCard({ title, sub, icon, selected, onPress, style }) — 2px хүрээтэй сонголтын карт
- * (хүсэлтийн төрөл: Лифт, Ус ...; хуралд камертай / аватараар орох). Сонгогдвол хүрээ нь accent
- */
 import { Pressable } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useTheme } from '../../lib/theme'

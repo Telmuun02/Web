@@ -1,8 +1,3 @@
-/**
- * Чат — /chat (вэбийн resident/Chat.jsx, дизайны Chat): орцны групп ба СӨХ-тэй хувийн чат, Segmented-ээр солино.
- * Шинэ мессеж WebSocket-оор шууд ирнэ (lib/useChatRoom). Групп чатад тогтоосон зарлал дээр харагдана (→ /news).
- * GET /api/messages → { rooms: [{ key, room, title, unread }], pinned, homes, staff, neighbors }
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'

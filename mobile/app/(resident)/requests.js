@@ -1,11 +1,3 @@
-/**
- * Санал хүсэлт — /requests (вэбийн resident/Requests.jsx, дизайны Request)
- * Дээр Segmented: "Миний хүсэлт" (явцтай жагсаалт) | "Шинэ хүсэлт" (төрөл, гарчиг, дэлгэрэнгүй, нэрээ нууцлах).
- * GET /api/resident/requests → [{ id, category, title, stage, status, assigned_name, created_at }]
- * POST /api/resident/requests { category, title, description, anonymous } → { id, ... }
- *
- * send() - илгээгээд жагсаалт руу шилжиж, Toast харуулна
- */
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../lib/theme'

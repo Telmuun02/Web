@@ -1,8 +1,3 @@
-/**
- * Тоо, огноог дэлгэцэнд харуулах жижиг функцүүд (вэбийн utils/format.js-ийн хуулбар)
- * 85000 → '85,000₮'; monthDay → '11/25'; relativeDay → 'Өнөөдөр' | 'Өчигдөр' | '11/25'; duration(725) → '12 мин 05 сек'; dateTime → '11/25 14:05'
- */
-
 export function money(n) {
   return `${Number(n || 0).toLocaleString('en-US')}₮`
 }

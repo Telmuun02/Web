@@ -1,15 +1,5 @@
 /**
- * Локал D1-ийн (эсвэл SQLITE_PATH файлын) өгөгдлийг Cloudflare D1 руу илгээх SQL файл болгоно (npm run d1:seed)
- * Гаралт: .data/seed.sql — хүснэгт бүрийг цэвэрлээд мөр бүрийг INSERT болгоно.
- * Дараа нь: wrangler d1 execute sukh-hub-asia --remote --file .data/seed.sql
- *
- * D1 файл импортлохдоо foreign key-г мөр бүрт шууд шалгадаг (defer_foreign_keys тоохгүй).
- * entrances.leader_id → users, admins.super_id → admins, announcements.meeting_id → meetings нь заасан мөрөөсөө өмнө орох тул эхлээд NULL-оор оруулж, төгсгөлд нь UPDATE хийнэ.
- *
- * TABLES - хуулах хүснэгтүүд (import-mysql.js-тэй ижил)
- * LATER - INSERT-ийн дараа UPDATE-ээр тавих баганууд { хүснэгт: [багана] }
- * literal(v) - (дотоод) утгыг SQL текст болгоно
- * main() - seed.sql-ийг бичнэ
+ * Локал сангийн үндсэн 16 хүснэгтийг DELETE + INSERT бүхий .data/seed.sql болгон гаргана. Production руу хуулдаг тул болгоомжтой.
  */
 
 var fs = require('fs');

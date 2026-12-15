@@ -25,11 +25,6 @@
   color: var(--muted-text);
 }
 
-.ui-stat-note.good {
-  color: var(--on-green);
-  font-weight: 600;
-}
-
 .ui-stat.bad .ui-stat-value {
   color: var(--on-red);
 }

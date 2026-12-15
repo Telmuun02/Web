@@ -1,12 +1,3 @@
-/**
- * Assistant({ mode }) — AI туслах (вэбийн Chat/ChatWidget-ийн утасны хувилбар): мессежүүд доороос дээш, доор ChatInput
- * mode: 'resident' → POST /api/resident/chat { text }, 'admin' → POST /api/admin/chat { text, history } (сүүлийн 10 мессеж —
- *   "тэр тоот" гэх мэт үргэлжилсэн асуулт). Хариулт бичигдэх тусам ирнэ (stream): expo/fetch-ийн res.body-г уншиж ботын
- *   мессежид залгана. Эхний хэсэг ирэх хүртэл "..." харагдана; хариулж байх үед шинэ мессеж илгээхгүй.
- * Ярианы түүх зөвхөн апп нээлттэй үед (module-ийн saved) — хуудас солиод буцахад үлдэнэ
- *
- * ask(mode, text, history, onChunk) - (дотоод) хүсэлт илгээж stream-ийг уншина, алдаа бол backend-ийн { error }-тэй Error
- */
 import { useEffect, useState } from 'react'
 import { FlatList, KeyboardAvoidingView, View } from 'react-native'
 import { fetch } from 'expo/fetch'

@@ -1,8 +1,3 @@
-/**
- * Хяналтын самбар — /super (вэбийн super/Dashboard.jsx)
- * Өөрийн ажилтнуудын тоо, энэ сарын үйлдэл, сүүлийн 10 үйлдэл
- * GET /api/super/dashboard
- */
 import { router } from 'expo-router'
 import useApi from '../../lib/useApi'
 import { dateTime } from '../../lib/format'

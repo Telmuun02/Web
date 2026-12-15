@@ -1,14 +1,3 @@
-/**
- * RoleTabs({ role, level, pages }) — доод талын tab-ууд + хамгаалалт (вэбийн RequireRole шиг)
- * Нэвтрээгүй бол /login, өөр role (эсвэл level өгсөн бол өөр level — admin | super) -той бол / (тэндээс өөрийнх нь нүүр рүү) шилжүүлнэ.
- * pages: [{ name, title, icon? }] — name нь тухайн хавтас дахь файлын зам (жишээ нь 'meeting/recordings/[id]').
- *   icon (MaterialIcons) байвал доод tab-д гарна, байхгүй бол нуугдана — тэр хуудас руу router.push/Link-ээр орно.
- *   header: false — navigator-ийн толгойг нууна (хуудас өөрийн Header-тэй). Нуугдмал хуудасны толгойд буцах товч
- *   (router.back, түүх байхгүй бол role-ийн нүүр рүү). full: true — толгой, tab bar хоёулаа нуугдана (шууд хурал)
- * Дизайн: хар хөх tab bar, идэвхтэй tab — шар "pill" дотор хар хөх дүрс, шар бичиг
- * Утасны доод товчнууд (Android 3 товч, iPhone-ий зураас) — tab bar доод зайгаа (insets.bottom) нэмж, хар хөх нь тэдний ард үргэлжилнэ
- */
-
 import { Pressable, View } from 'react-native'
 import { Redirect, router, Tabs } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

@@ -1,15 +1,9 @@
-var express = require('express');
 var dashboardController = require('../controllers/super/dashboardController');
 var adminsController = require('../controllers/super/adminsController');
 var auditController = require('../controllers/super/auditController');
 var logsController = require('../controllers/super/logsController');
 
-/**
- * Супер админы хуудастай холбоотой api ууд — /api/super/...
- * Зөвхөн level = 'super' ажилтан (routes/api.js: requireRole('admin', 'super'))
- */
-
-var router = express.Router();
+var router = require('../lib/router')();
 
 router.get('/dashboard', dashboardController.show);
 

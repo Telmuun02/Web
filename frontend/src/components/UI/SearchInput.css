@@ -12,7 +12,6 @@
   color: var(--muted-text);
 }
 
-/* Бичиж байхад бүхэл хайрцагны хүрээ тодорно */
 .ui-search:focus-within {
   border-color: var(--accent);
 }

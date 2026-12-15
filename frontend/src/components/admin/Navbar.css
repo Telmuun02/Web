@@ -1,13 +1,12 @@
-/* Хажуугийн цэс */
 .sidebar {
-  flex: 0 0 88px; /* анхнаасаа зөвхөн icon-ы өргөнтэй (56px зай + 2×16px padding) */
+  flex: 0 0 88px;
   position: sticky;
   top: 0;
-  z-index: 10; /* дэлгэгдэхдээ контентын дээгүүр гарна */
+  z-index: 10;
   height: 100vh;
   overflow-x: hidden;
   overflow-y: auto;
-  transition: flex-basis 0.25s ease, margin-right 0.25s ease, padding 0.25s ease; /* өргөн зөөлөн өөрчлөгдөнө */
+  transition: flex-basis 0.25s ease, margin-right 0.25s ease, padding 0.25s ease;
   box-sizing: border-box;
   padding: 16px 16px;
   display: flex;
@@ -21,10 +20,9 @@
   padding: 0 8px 12px;
 }
 
-/* Лого доорх профайл карт — /profile руу шилжинэ */
 .sidebar-profile {
   display: flex;
-  flex-direction: column; /* зураг дээр, нэр role доор */
+  flex-direction: column;
   align-items: center;
   gap: 6px;
   margin-bottom: 8px;
@@ -69,7 +67,7 @@
   font-size: 14px;
   font-weight: 600;
   overflow: hidden;
-  text-overflow: ellipsis; /* урт нэрийг ... болгоно */
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -95,16 +93,14 @@
   color: #fff;
 }
 
-/* NavLink идэвхтэй замд "active" класс автоматаар нэмдэг — цагаан хүрээ (inset тул хэмжээ өөрчлөгдөхгүй) */
 .sidebar-link.active {
   color: var(--on-brand);
   font-weight: 600;
   box-shadow: inset 0 0 0 2px var(--on-brand);
 }
 
-/* Цэсний хажуугийн тоо (нээлттэй засварын хүсэлт гэх мэт) */
 .sidebar-link {
-  position: relative; /* хумигдсан үед тоо icon-ы буланд байрлана */
+  position: relative;
 }
 
 .sidebar-badge {
@@ -126,7 +122,6 @@
   cursor: pointer;
 }
 
-/* Мэдэгдлийн хонх — цэсний мөр шиг, нээлттэй үед сонгосон цэс шиг цагаан хүрээтэй */
 .sidebar-bell {
   width: 100%;
   border: 0;
@@ -141,7 +136,6 @@
   box-shadow: inset 0 0 0 2px var(--on-brand);
 }
 
-/* Theme солих товч — "Гарах"-ын дээр, хамт доод хэсэгт */
 .sidebar-theme {
   margin-top: auto;
   border: 0;
@@ -155,35 +149,26 @@
   margin-top: 0;
 }
 
-/* Дэлгэх/хумих үед бичвэр 2 мөр болж эвдрэхгүй */
 .sidebar-link,
 .brand {
   white-space: nowrap;
 }
 
-/* Hover хийхэд 240px болно. Сөрөг margin нь нэмэгдсэн 152px-ийг нөхөж,
-   контентыг түлхэлгүй дээгүүр нь давхарлаж гарна */
 .sidebar:hover {
   flex-basis: 240px;
   margin-right: -152px;
 }
 
-/* Хулгана гадна байхад — зөвхөн өргөн нарийсна.
-   Өндөр, padding, avatar, icon-ы хэмжээ дэлгэгдсэн үеийнхтэй яг адил тул юу ч дээш доош үсрэхгүй */
-
-/* Бичвэрийг устгахгүй, өргөнийг нь 0 болгоно — мөрийн өндөр нь хэвээр үлдэнэ */
 .sidebar:not(:hover) .brand-text,
 .sidebar:not(:hover) .sidebar-label {
   width: 0;
   overflow: hidden;
 }
 
-/* Нэр, role нуугдах ч зай нь үлдэнэ */
 .sidebar:not(:hover) .sidebar-profile-text {
   visibility: hidden;
 }
 
-/* Бичвэргүй үед icon голдоо байрлана (gap нь icon-ыг хажуу тийш түлхэхгүй) */
 .sidebar:not(:hover) .brand,
 .sidebar:not(:hover) .sidebar-link {
   justify-content: center;
@@ -194,7 +179,6 @@
   padding: 0 0 12px;
 }
 
-/* Хумигдсан үед тоо icon-ы баруун дээд буланд жижгээр */
 .sidebar:not(:hover) .sidebar-badge {
   position: absolute;
   top: 4px;
@@ -203,13 +187,11 @@
   font-size: 10px;
 }
 
-/* 44px avatar 56px зайд багтана. Хумигдсан үед картын дэвсгэр арилж, зөвхөн avatar үлдэнэ */
 .sidebar:not(:hover) .sidebar-profile {
   padding: 10px 0;
   background: none;
 }
 
-/* Доод хоёр товч — бусад цэснээс ялгарна: theme хүрээтэй, Гарах улаавтар */
 .sidebar-theme {
   border: 1px solid rgba(255, 255, 255, 0.14);
 }

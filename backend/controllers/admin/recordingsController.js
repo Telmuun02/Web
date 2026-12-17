@@ -1,5 +1,5 @@
 /**
- * Хурлын бичлэг - /api/admin/recordings
+ * Хурлын бичлэг - /api/admin/recordings (index, show, file нь /api/resident/recordings-д ч бас — зөвхөн үзэх)
  * Хуудас: admin Meeting (/admin/meeting) — хөтлөгчийн "Бичих" товч (frontend hooks/useMeetingRecorder.js)
  * Видео файл нь R2-д (lib/storage.js, local дээр backend/.data/files/), мэдээлэл нь recordings хүснэгтэд.
  *

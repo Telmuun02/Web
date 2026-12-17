@@ -12,6 +12,8 @@
  *   400 — шалнаас гарсан, өөр тавилгатай давхацсан, эсвэл өнгө буруу; 404 — тавилга олдсонгүй
  * sell - тавилга зарна: устгагдаж, үнийн тал нь (дээш бүхэлчилсэн) од буцна
  *   DELETE /api/resident/room/items/:id → { stars }; 404 — тавилга олдсонгүй
+ * album - жил бүрийн сүүлд хадгалагдсан өрөө (RoomItems.snapshot)
+ *   GET /api/resident/room/album → [{ year, items }]
  *
  * Дотоод туслах (x, z — тавилгын хойд-зүүн нүд; rotation 1, 3 үед w, d солигдоно):
  *   cells(item) - тавилгын эзлэх нүднүүд ['x,z', ...]
@@ -143,4 +145,14 @@ async function sell(req, res, next) {
   }
 }
 
-module.exports = { show, buy, update, sell };
+async function album(req, res, next) {
+  try {
+    var me = await currentResident(req);
+    if (!me || !me.unit) return noUnit(req, res);
+    res.json(await RoomItems.album(me.unit.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { show, buy, update, sell, album };

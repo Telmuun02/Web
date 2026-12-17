@@ -2,7 +2,8 @@
  * Хурал — /meeting
  * Онлайн хурлын өрөө (CallRoom): ажилтан хурал нээсэн бол "Нэгдэх" дарж WebRTC-ээр орно.
  * Удахгүй болох хурал, хэлэлцэх асуудал, хуралд орох тохиргоо (камертай эсвэл аватараар нүүрээ нууцлах).
- * GET /api/resident/meeting
+ * Доор нь өмнөх хурлын бичлэгүүд (RecordingList) — дарвал /meeting/recordings/:id.
+ * GET /api/resident/meeting, GET /api/resident/recordings
  */
 
 import { useState } from 'react'
@@ -10,6 +11,7 @@ import { useOutletContext } from 'react-router-dom'
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
 import Switch from '../../components/UI/Switch'
 import CallRoom from '../../components/Meeting/CallRoom'
+import RecordingList from '../../components/Meeting/RecordingList'
 import useApi from '../../hooks/useApi'
 import './styles/Meeting.css'
 
@@ -52,7 +54,7 @@ export default function Meeting() {
 
   if (error) return <div className="res-meeting"><p role="alert">{error}</p></div>
   if (!data) return <div className="res-meeting"><p>Ачааллаж байна…</p></div>
-  if (!data.meeting) return <div className="res-meeting"><CallRoom /></div>
+  if (!data.meeting) return <div className="res-meeting"><CallRoom /><div className="mt-recordings"><RecordingList side="resident" /></div></div>
 
   const meeting = data.meeting
   const startsAt = new Date(meeting.starts_at)
@@ -142,6 +144,8 @@ export default function Meeting() {
 
         <Switch label="Микрофон унтраалттай орох" checked={micOff} onChange={set('micOff')} />
       </section>
+
+      <div className="mt-recordings"><RecordingList side="resident" /></div>
     </div>
   )
 }

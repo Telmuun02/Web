@@ -8,6 +8,7 @@ var chatController = require('../controllers/user/chatController');
 var voiceController = require('../controllers/user/voiceController');
 var meetingController = require('../controllers/user/meetingController');
 var roomController = require('../controllers/user/roomController');
+var recordingsController = require('../controllers/admin/recordingsController');
 
 /**
  * resident хуудастай холбоотой api ууд ба доор байдлаар харагдана.
@@ -28,7 +29,12 @@ router.post('/polls/:id(\\d+)/vote', newsController.vote);
 
 router.get('/meeting', meetingController.show);
 
+router.get('/recordings', recordingsController.index);
+router.get('/recordings/:id(\\d+)', recordingsController.show);
+router.get('/recordings/:id(\\d+)/file', recordingsController.file);
+
 router.get('/room', roomController.show);
+router.get('/room/album', roomController.album);
 router.post('/room/items', roomController.buy);
 router.patch('/room/items/:id(\\d+)', roomController.update);
 router.delete('/room/items/:id(\\d+)', roomController.sell);

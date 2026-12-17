@@ -1,8 +1,8 @@
 /**
- * Хурлын бичлэг үзэх (ажилтан) — /admin/meeting/recordings/:id
+ * Хурлын бичлэг үзэх — /admin/meeting/recordings/:id (ажилтан), /meeting/recordings/:id (оршин суугч, side="resident")
  * Хурлын хуудасны "Хурлын бичлэгүүд"-ээс орно. Видео нь R2-оос (backend Range дэмждэг тул гүйлгэж болно).
  * Гар: ← / → — 5 секунд ухрах / урагшлах (бичих талбарт байхад ажиллахгүй).
- * GET /api/admin/recordings/:id → { recording }; видео: /api/admin/recordings/:id/file
+ * GET /api/{side}/recordings/:id → { recording }; видео: /api/{side}/recordings/:id/file
  */
 
 import { useEffect, useRef } from 'react'
@@ -12,9 +12,9 @@ import { duration } from '../../utils/format'
 import useApi from '../../hooks/useApi'
 import './styles/Meeting.css'
 
-export default function Recording() {
+export default function Recording({ side = 'admin' }) {
   const { id } = useParams()
-  const { data, error } = useApi(`/admin/recordings/${id}`)
+  const { data, error } = useApi(`/${side}/recordings/${id}`)
   const rec = data?.recording
   const video = useRef(null)
 
@@ -33,10 +33,10 @@ export default function Recording() {
   return (
     <div className="meeting">
       <PageHeader sub={rec ? `${rec.created_at.slice(0, 16).replace('T', ' ')} · ${duration(rec.duration)}` : 'Хурлын бичлэг'} title={rec?.title ?? 'Бичлэг'}>
-        <Link to="/admin/meeting">Буцах</Link>
+        <Link to={side === 'admin' ? '/admin/meeting' : '/meeting'}>Буцах</Link>
       </PageHeader>
       {error && <p role="alert">{error}</p>}
-      {rec && <video ref={video} className="rec-video" src={`/api/admin/recordings/${id}/file`} controls autoPlay />}
+      {rec && <video ref={video} className="rec-video" src={`/api/${side}/recordings/${id}/file`} controls autoPlay />}
     </div>
   )
 }

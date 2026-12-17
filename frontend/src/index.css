@@ -68,3 +68,18 @@ code {
   padding: 4px 8px;
   background: var(--line-soft);
 }
+
+/* Хуудасны JS татагдаж байх үеийн нимгэн зураас (App.jsx → PageLoading) */
+.page-loading {
+  height: 3px;
+  margin: 8px 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent) 0 0 / 40% 100% no-repeat;
+  opacity: 0.35;
+  animation: page-loading 0.9s linear infinite;
+}
+
+@keyframes page-loading {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}

@@ -4,13 +4,13 @@
  * Сонгосон өрөө URL-д: /chat (групп), /chat?tab=soh
  */
 
+import "./styles/Chat.css"
 import { Link, useOutletContext } from 'react-router-dom'
 import PushPinOutlined from '@mui/icons-material/PushPinOutlined'
 import ChatThread from '../../components/Chat/ChatThread'
 import useApi from '../../hooks/useApi'
 import useChatRoom from '../../hooks/useChatRoom'
 import useTabParam from '../../hooks/useTabParam'
-import './styles/Chat.css'
 
 const positionLabel = { chairman: 'СӨХ-ийн дарга', accountant: 'Нягтлан', technician: 'Засварчин', staff: 'Ажилтан' }
 

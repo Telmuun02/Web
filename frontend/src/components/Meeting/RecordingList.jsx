@@ -1,6 +1,7 @@
 /**
  * RecordingList — хурлын хуудасны доорх "Хурлын бичлэгүүд": огноо, сэдэв, үргэлжлэх хугацаа, хэмжээ. Мөр дээр дарвал үзэх хуудас руу.
- * GET /api/admin/recordings → { recordings: [{ id, title, size, duration, created_at, admin_name }] } — 20 сек тутам шинэчилнэ (хурал дууссаны дараа шинэ бичлэг гарна)
+ * side — 'admin' (/admin/meeting) эсвэл 'resident' (/meeting): API ба үзэх хуудасны зам үүгээр солигдоно
+ * GET /api/{side}/recordings → { recordings: [{ id, title, size, duration, created_at, admin_name }] } — 20 сек тутам шинэчилнэ (хурал дууссаны дараа шинэ бичлэг гарна)
  */
 
 import { Link } from 'react-router-dom'
@@ -10,8 +11,9 @@ import useApi from '../../hooks/useApi'
 import { duration } from '../../utils/format'
 import './Meeting.css'
 
-export default function RecordingList() {
-  const { data, error } = useApi('/admin/recordings', null, { refreshEvery: 20 })
+export default function RecordingList({ side = 'admin' }) {
+  const { data, error } = useApi(`/${side}/recordings`, null, { refreshEvery: 20 })
+  const base = side === 'admin' ? '/admin/meeting' : '/meeting'
   const list = data?.recordings ?? []
 
   return (
@@ -21,7 +23,7 @@ export default function RecordingList() {
       <ul className="rec-list">
         {list.map((r) => (
           <li key={r.id}>
-            <Link to={`/admin/meeting/recordings/${r.id}`}>
+            <Link to={`${base}/recordings/${r.id}`}>
               <PlayCircleOutlineRounded aria-hidden="true" />
               <span className="rec-title">{r.title}</span>
               <span className="dim">{r.created_at.slice(0, 16).replace('T', ' ')}</span>

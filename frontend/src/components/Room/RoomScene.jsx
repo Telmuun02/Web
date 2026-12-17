@@ -4,7 +4,7 @@
  * Хэмжээ 8×8 нүд (нэг нүд = 1 нэгж), хана 2 өндөр, шал 0.3 зузаан хавтан (дээд тал нь y = 0). Тавилга: items ([{ id, item, x, z, rotation, color }]) — нүд (x, z) нь хойд-зүүн булангаас, catalog-оос w × d (rotation 1, 3 үед солигдоно), Furniture.jsx.
  * Тавилга дээр дарвал onPick(id). Курсор шалан дээгүүр явахад onHover(x, z) — нүд. ghost ({ id?, item, x, z, rotation, color, ok }) — байрлуулж буй
  *   тавилга курсорыг дагана: доор нь цэнхэр (багтана) эсвэл улаан (багтахгүй); шалан дээр дарвал onPlace(x, z). ghost байхад OrbitControls zoom унтарна (дугуй эргүүлэхэд).
- * Чирж эргүүлэхэд дарсанд тооцохгүй.
+ * Чирж эргүүлэхэд дарсанд тооцохгүй. preserveDrawingBuffer — canvas-аас PNG татах боломжтой (Room альбом).
  * Өнгө нь 3D материал тул CSS токен биш, энд тогтмол.
  *
  * Хойд хананы голд вакум (PVC) цонх, зүүн хананы урд булангаас бага зэрэг дотогш хаалга.
@@ -220,7 +220,7 @@ export default function RoomScene({ items = [], catalog = [], ghost, onPick, onH
   const cell = (e) => [Math.floor(e.point.x + SIZE / 2), Math.floor(e.point.z + SIZE / 2)]
 
   return (
-    <Canvas orthographic camera={{ position: [10, 10, 10], zoom: 45 }}>
+    <Canvas orthographic camera={{ position: [10, 10, 10], zoom: 45 }} gl={{ preserveDrawingBuffer: true }}>
       <Controls zoom={!ghost} />
       <ambientLight intensity={1.6} />
       <directionalLight position={[6, 10, 4]} intensity={1.8} />

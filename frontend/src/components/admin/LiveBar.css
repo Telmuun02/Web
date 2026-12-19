@@ -5,8 +5,8 @@
   align-items: center;
   gap: 12px 28px;
   border-radius: 18px;
-  background: var(--brand-bg);
-  color: #fff;
+  background: var(--sky);
+  color: var(--on-sky);
 }
 
 .live-bar-clock {
@@ -41,7 +41,7 @@
 
 .live-bar-label {
   font-size: 11px;
-  color: var(--link);
+  color: var(--on-sky-soft);
 }
 
 .live-bar-value {
@@ -52,6 +52,10 @@
 
 .live-bar-value.yellow { color: var(--yellow); }
 .live-bar-value.green { color: #7ce0a8; }
+
+[data-theme='light'] .live-bar :is(.live-bar-clock, .live-bar-value, .live-bar-event) {
+  color: var(--accent);
+}
 
 @keyframes live-bar-in {
   from { opacity: 0; transform: translateY(-6px); }

@@ -1,22 +1,33 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useAuth } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
 import api from '../../lib/api'
 import useApi from '../../lib/useApi'
 import { money, monthDay, monthOf } from '../../lib/format'
 import { shareReceipt } from '../../lib/receipt'
-import { Button, Card, Loading, Notice, PayQR, Screen, Text } from '../../components/UI'
+import { Button, Card, Loading, Notice, PageTitle, PayQR, ProgressBar, Screen, Text } from '../../components/UI'
 
 const methodNames = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлнээр', card: 'Картаар' }
-const banks = ['Хаан', 'Голомт', 'ХХБ', 'Бусад']
+
+function LitWindow() {
+  const c = useTheme()
+  return (
+    <View accessibilityRole="image" accessibilityLabel="Таны цонх асав" style={{ width: 150, height: 118, borderRadius: 12, borderWidth: 8, borderColor: c.roof, backgroundColor: c.yellow, marginVertical: 8 }}>
+      <View style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 6, marginLeft: -3, backgroundColor: c.roof }} />
+      <View style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 6, marginTop: -3, backgroundColor: c.roof }} />
+    </View>
+  )
+}
 
 function Line({ label, value, bold }) {
+  const c = useTheme()
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Text weight={bold ? 'black' : 'regular'}>{label}</Text>
-      <Text weight={bold ? 'black' : 'semibold'}>{value}</Text>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+      <Text weight={bold ? 'bold' : 'regular'} color={bold ? c.text : c.mutedText}>{label}</Text>
+      <Text size={bold ? 22 : 15} display={bold} weight="semibold" selectable>{value}</Text>
     </View>
   )
 }
@@ -29,7 +40,7 @@ export default function Pay() {
   const [message, setMessage] = useState('')
   if (!data) return <Loading error={error} onRetry={reload} />
 
-  const { unit, invoice, debt, entrance_light: light, history } = data
+  const { unit, invoice, debt, entrance_light: light, history, bank } = data
   const left = invoice ? invoice.amount - invoice.paid : 0
   const paid = Boolean(invoice) && left <= 0
   const month = invoice ? monthOf(invoice.period) : new Date().getMonth() + 1
@@ -46,17 +57,32 @@ export default function Pay() {
     }
   }
 
+  const breakdown = invoice && (
+    <Card>
+      <Text size={17} weight="black" accessibilityRole="header">Задаргаа</Text>
+      {invoice.lines.map((l) => <Line key={l.name} label={l.name} value={money(l.amount)} />)}
+      {invoice.paid > 0 && <Line label="Төлсөн" value={`−${money(invoice.paid)}`} />}
+      {debt > 0 && <Line label="Өмнөх саруудын өр" value={money(debt)} />}
+      <View style={{ height: 1, backgroundColor: c.line }} />
+      <Line label="Энэ сард төлөх" value={money(Math.max(left, 0))} bold />
+    </Card>
+  )
+
   return (
+    <View style={{ flex: 1 }}>
+    <PageTitle back title="Төлбөр төлөх" sub={invoice ? `${month}-р сар · ${unit.code} тоот · ${monthDay(invoice.due_date)} хүртэл` : `${unit.code} тоот`} />
     <Screen onRefresh={reload} refreshing={loading}>
-      <Text size={14} color={c.mutedText}>
-        {invoice ? `${month}-р сар · ${unit.code} тоот · төлөх хугацаа ${monthDay(invoice.due_date)}` : `${unit.code} тоот`}
-      </Text>
+      {!paid && breakdown}
 
       {paid ? (
         <Card navy style={{ alignItems: 'center' }}>
-          <Text size={22} weight="black" color={c.yellow}>Таны гэрэл асаалаа</Text>
-          <Text color={c.white} style={{ textAlign: 'center' }}>Баярлалаа, {user.name}. {month}-р сарын төлбөр {money(invoice.amount)} бүрэн төлөгдлөө.</Text>
-          <Text size={14} color={c.link}>{light.units} айлын {light.paid} нь төлсөн</Text>
+          <LitWindow />
+          <Text size={20} display color={c.white} style={{ textAlign: 'center' }}>Таны гэрэл асаалаа</Text>
+          <Text color={c.link} style={{ textAlign: 'center' }}>Баярлалаа, {user.name}. {month}-р сарын төлбөр бүрэн төлөгдлөө.</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 18, backgroundColor: c.yellow }}>
+            <MaterialIcons name="check" size={26} color={c.navy} />
+            <Text size={24} display color={c.navy}>{money(invoice.amount)}</Text>
+          </View>
           {data.starsAdded > 0 && <Text weight="black" color={c.yellow}>+{data.starsAdded} од авлаа! Одоо {data.stars} одтой</Text>}
           {data.starsAdded > 0 && <Button title="Миний өрөө" variant="ghost" small onPress={() => router.push('/room')} />}
         </Card>
@@ -64,10 +90,15 @@ export default function Pay() {
         <Card>
           <PayQR />
           <Text weight="black" style={{ textAlign: 'center' }}>Банкны апп-аараа QR уншуулна уу</Text>
-          <Text size={14} color={c.mutedText} style={{ textAlign: 'center' }}>эсвэл банкаа сонгоно уу</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {banks.map((b) => <Button key={b} title={b} variant="outline" small style={{ flexBasis: '47%', flexGrow: 1 }} />)}
-          </View>
+          {bank && (
+            <>
+              <Text size={14} color={c.mutedText} style={{ textAlign: 'center' }}>эсвэл дансаар шилжүүлнэ үү</Text>
+              <Line label="Банк" value={bank.name ?? '—'} />
+              <Line label="Данс" value={bank.account} />
+              <Line label="Хүлээн авагч" value={bank.receiver ?? '—'} />
+              <Line label="Гүйлгээний утга" value={bank.reference} />
+            </>
+          )}
           {message ? <Notice tone="red">{message}</Notice> : null}
           <Button title={sending ? 'Бүртгэж байна…' : `Төлсөн гэж дуурайх (демо) · ${money(left)}`} variant="dark" onPress={payDemo} disabled={sending} />
         </Card>
@@ -77,20 +108,11 @@ export default function Pay() {
         </Card>
       )}
 
-      {invoice && (
-        <Card>
-          <Text size={17} weight="black" accessibilityRole="header">Задаргаа</Text>
-          {invoice.lines.map((l) => <Line key={l.name} label={l.name} value={money(l.amount)} />)}
-          {invoice.paid > 0 && <Line label="Төлсөн" value={`−${money(invoice.paid)}`} />}
-          {debt > 0 && <Line label="Өмнөх саруудын өр" value={money(debt)} />}
-          <View style={{ height: 1, backgroundColor: c.line }} />
-          <Line label="Энэ сард төлөх" value={money(Math.max(left, 0))} bold />
-        </Card>
-      )}
+      {paid && breakdown}
 
-      <Notice tone="yellow" icon="lightbulb-outline">
-        Төлмөгц орцны зураг дээр таны цонх гэрэлтэнэ. Одоогоор {light.units} айлын {light.paid} нь гэрэлтэй.
-      </Notice>
+      <Card>
+        <ProgressBar value={light.units ? light.paid / light.units : 0} label={`Орцны ${light.units} айлын ${light.paid} нь төлж, цонх нь гэрэлтсэн`} />
+      </Card>
 
       <Card>
         <Text size={17} weight="black" accessibilityRole="header">Төлбөрийн түүх</Text>
@@ -107,5 +129,6 @@ export default function Pay() {
         ))}
       </Card>
     </Screen>
+    </View>
   )
 }

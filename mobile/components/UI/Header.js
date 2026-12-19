@@ -10,7 +10,7 @@ export default function Header({ title, sub, back, children }) {
   const { top } = useSafeAreaInsets()
 
   return (
-    <View style={{ backgroundColor: c.navy, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <View style={{ backgroundColor: c.brandBg, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       {back && <IconButton icon="arrow-back" label="Буцах" onPress={() => router.back()} />}
       <View style={{ flex: 1, gap: 4 }}>
         {sub && <Text size={14} color={c.link}>{sub}</Text>}

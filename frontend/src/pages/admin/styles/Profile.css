@@ -22,8 +22,8 @@
   gap: 20px;
   padding: 28px;
   border-radius: 24px;
-  background: var(--brand-bg);
-  color: #fff;
+  background: var(--sky);
+  color: var(--on-sky);
 }
 
 .profile-avatar {
@@ -34,7 +34,7 @@
   box-sizing: border-box;
   border-radius: 50%;
   border: 3px solid var(--yellow);
-  background: #2a2366;
+  background: var(--wall);
   color: var(--yellow);
   display: flex;
   align-items: center;
@@ -54,12 +54,12 @@
 
 .content .profile-who h1 {
   font-size: 26px;
-  color: #fff;
+  color: inherit;
 }
 
 .profile-sub {
   font-size: 15px;
-  color: var(--link);
+  color: var(--on-sky-soft);
 }
 
 .profile-stats {
@@ -75,7 +75,7 @@
   gap: 4px;
   padding: 14px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--sky-glass);
 }
 
 .profile-stat-value {
@@ -86,7 +86,7 @@
 
 .profile-stat-label {
   font-size: 12px;
-  color: var(--link);
+  color: var(--on-sky-soft);
 }
 
 .profile-columns {

@@ -12,7 +12,8 @@ async function canSee(req, announcement) {
   var me = await currentResident(req);
   return Boolean(me && me.unit) && me.unit.entrance_id === announcement.entrance_id;
 }
-
+ 
+// 
 async function index(req, res) {
   var announcement = await Announcements.find(Number(req.params.id));
   if (!(await canSee(req, announcement))) return res.status(404).json(NOT_FOUND);

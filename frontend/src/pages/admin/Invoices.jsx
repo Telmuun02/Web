@@ -157,7 +157,7 @@ export default function Invoices() {
                 <td className="dim">{r.last}</td>
                 <td className="num">
                   {r.status !== 'paid' && (
-                    <Button size="small" onClick={() => { setSelected(r); setToast('') }}>Бэлэн бүртгэх</Button>
+                    <Button size="small" onClick={() => { setSelected(r); setToast('') }}>Гараар бүртгэх</Button>
                   )}
                 </td>
               </tr>

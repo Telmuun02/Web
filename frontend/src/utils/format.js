@@ -67,6 +67,19 @@ export function relativeDay(value) {
   return monthDay(d)
 }
 
+export function daysUntil(value) {
+  return Math.round((new Date(new Date(value).toDateString()) - new Date(new Date().toDateString())) / 86400000)
+}
+
+export function dueText(days) {
+  if (days < 0) return `${-days} өдөр хэтэрсэн`
+  return days === 0 ? 'Өнөөдөр сүүлийн өдөр' : `${days} өдөр үлдсэн`
+}
+
+export function clock(s) {
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
 export function duration(s) {
   if (!s) return '—'
   const m = Math.floor(s / 60)

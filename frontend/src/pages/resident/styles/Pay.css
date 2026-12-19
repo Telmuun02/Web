@@ -97,9 +97,14 @@
   color: #fff;
 }
 
+.pay-qpay:has(.pay-done) {
+  background: var(--sky);
+  color: var(--on-sky);
+}
+
 .resident-main .pay-qpay h2 {
   font-size: 20px;
-  color: #fff;
+  color: inherit;
 }
 
 .pay-banks {
@@ -219,12 +224,12 @@
 
 .pay-done-thanks {
   font-size: 16px;
-  color: var(--link);
+  color: var(--on-sky-soft);
 }
 
 .pay-done-light {
   font-size: 14px;
-  color: #ffe7b0;
+  color: var(--on-sky-soft);
 }
 
 .pay-done-actions {

@@ -1,0 +1,59 @@
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow span {
+  position: absolute;
+  top: -60px;
+  color: var(--snow);
+  opacity: 0.8;
+  animation: snow-fall linear infinite;
+}
+
+@keyframes snow-fall {
+  to { transform: translate(40px, calc(100vh + 120px)) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}
+
+.resident:has(> .snow) {
+  --snow-cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18'%3E%3Cpath fill='%23fff' d='M0 0H120V7C112 7 112 13 104 13S96 8 88 8 80 17 70 17 60 9 52 9 44 14 36 14 28 8 20 8 8 7 0 7Z'/%3E%3C/svg%3E");
+}
+
+.resident:has(> .snow) :is(
+  .ui-card, .home-hero, .home-bill, .home-card, .home-meeting, .pay-breakdown,
+  .pay-qpay, .pay-history, .pf-hero, .pf-card, .rq-form, .mt-hero
+) {
+  position: relative;
+}
+
+.resident:has(> .snow) :is(
+  .ui-card, .home-hero, .home-bill, .home-card, .home-meeting, .pay-breakdown,
+  .pay-qpay, .pay-history, .pf-hero, .pf-card, .rq-form, .mt-hero, .res-header
+)::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 20px;
+  right: 20px;
+  height: 18px;
+  border-radius: 7px;
+  background: var(--snow-cap) round;
+  filter: drop-shadow(0 2px 1px var(--snow-shade));
+  pointer-events: none;
+}
+
+.resident:has(> .snow) .res-header::before {
+  top: 100%;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+}

@@ -9,10 +9,10 @@ export default function Card({ children, navy, onPress, style }) {
     padding: 16,
     gap: 12,
     shadowColor: c.shadow,
-    shadowOpacity: navy || c.dark ? 0 : 0.1,
+    shadowOpacity: navy ? 0 : 0.1,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
-    elevation: navy || c.dark ? 0 : 3,
+    elevation: navy ? 0 : 3,
   }
 
   if (!onPress) return <View style={[look, style]}>{children}</View>

@@ -1,6 +1,9 @@
 import * as SecureStore from 'expo-secure-store'
+import Constants from 'expo-constants'
 
-export const BASE = (process.env.EXPO_PUBLIC_API_URL || 'https://sukh-hub.b-telmuun0325.workers.dev') + '/api'
+const dev = __DEV__ && Constants.expoConfig?.hostUri
+
+export const BASE = (dev ? `http://${dev}` : 'https://sukh-hub.b-telmuun0325.workers.dev') + '/api'
 
 export const getToken = () => SecureStore.getItemAsync('token')
 export const setToken = (token) => (token ? SecureStore.setItemAsync('token', token) : SecureStore.deleteItemAsync('token'))

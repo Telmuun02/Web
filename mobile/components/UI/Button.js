@@ -6,7 +6,8 @@ import Text from './Text'
 export default function Button({ title, label, onPress, variant = 'primary', icon, small, disabled, style }) {
   const c = useTheme()
   const look = {
-    primary: { bg: c.yellow, fg: c.navy },
+    primary: { bg: c.accent, fg: c.onAccent },
+    yellow: { bg: c.yellow, fg: c.navy },
     dark: { bg: c.accent, fg: c.onAccent },
     outline: { bg: c.surface, fg: c.text, border: c.line },
     danger: { bg: c.surface, fg: c.onRed, border: c.line },

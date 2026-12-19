@@ -9,6 +9,7 @@ import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutl
 import Brand from '../App/Brand'
 import NotificationBell from '../Notifications/NotificationBell'
 import ThemeToggle from '../../theme/ThemeToggle'
+import { isNewYear } from '../../utils/season'
 import './ResidentHeader.css'
 
 const notifyLive = ['announcements', 'polls', 'meetings', 'requests', 'invoices']
@@ -28,7 +29,7 @@ export default function ResidentHeader({ user }) {
   return (
     <header className="res-header">
       <div className="res-header-inner">
-        <Brand />
+        <Brand showSub={false} hat={isNewYear()} />
 
         <nav className="res-nav" aria-label="Үндсэн цэс">
           {menuItems.map((item) => (

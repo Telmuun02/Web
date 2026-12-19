@@ -1,12 +1,15 @@
 :root {
   color-scheme: light;
 
-  --navy: #0e2a47;
+  --navy: #2a2466;
   --yellow: #ffc24b;
+  --mine: #3ddc97;
+  --santa: #d92d20;
+  --window-lit: #d9b56a;
 
-  --brand-bg: #1865c6;
-  --link: #e8f2ff;
-  --muted: #d6e8fd;
+  --brand-bg: #2a2466;
+  --link: #e3e2ec;
+  --muted: #cfcde0;
   --on-brand: #fff;
 
   --call-bg: #08111f;
@@ -17,27 +20,41 @@
   --call-glass: rgba(255, 255, 255, 0.1);
   --call-backdrop: rgba(4, 10, 20, 0.65);
 
-  --page-bg: #eef5fd;
+  --page-bg: #e6f0fb;
   --surface: #fff;
-  --text: #0e2a47;
-  --text-soft: #31475f;
-  --muted-text: #52677e;
-  --line: #dbe6f3;
-  --line-soft: #e8f0f9;
-  --field-border: #c3d3e6;
+  --text: #1c1b29;
+  --text-soft: #3b3a4e;
+  --muted-text: #5a5969;
+  --line: #d5e2f0;
+  --line-soft: #e1eaf4;
+  --field-border: #b9cbde;
 
-  --accent: #1865c6;
+  --accent: #2a2466;
   --on-accent: #fff;
+  --btn: #2a2466;
+  --on-btn: #fff;
 
   --tint-red: #fde7e5;
-  --on-red: #b42318;
-  --tint-green: #ddf5e9;
-  --on-green: #0b5c38;
+  --on-red: #b3261e;
+  --tint-green: #ddf3ee;
+  --on-green: #0e7c72;
   --tint-yellow: #ffe7b0;
   --on-yellow: #3a2600;
   --tint-orange: #ffe9c2;
   --on-orange: #7a4300;
-  --tint-navy: #e1edfb;
+  --tint-navy: #e6e8f7;
+
+  --sky: #a9d2f7;
+  --on-sky: #1c1b29;
+  --on-sky-soft: #3b3a4e;
+  --sky-glass: rgba(255, 255, 255, 0.5);
+  --wall: #2a2466;
+  --roof: #2a2466;
+  --window-off: #4a4488;
+  --ground: #9a9da3;
+  --ground-edge: #bfc2c7;
+  --snow: #8fbdea;
+  --snow-shade: rgba(42, 80, 130, 0.35);
 }
 
 [data-theme='dark'] {
@@ -59,6 +76,8 @@
 
   --accent: #c9c4ec;
   --on-accent: #1a1547;
+  --btn: #ffc24b;
+  --on-btn: #1a1547;
 
   --tint-red: rgba(244, 107, 94, 0.18);
   --on-red: #ff9d92;
@@ -69,4 +88,16 @@
   --tint-orange: rgba(255, 160, 60, 0.16);
   --on-orange: #ffc48a;
   --tint-navy: rgba(201, 196, 236, 0.16);
+
+  --sky: #332c7d;
+  --on-sky: #fff;
+  --on-sky-soft: #c9c4ec;
+  --sky-glass: rgba(255, 255, 255, 0.08);
+  --wall: #2a2366;
+  --roof: #3a3190;
+  --window-off: #3a3190;
+  --ground: #63666e;
+  --ground-edge: #83868e;
+  --snow: #fff;
+  --snow-shade: rgba(0, 0, 0, 0.4);
 }

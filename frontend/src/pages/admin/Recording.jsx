@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import RecordingList from '../../components/Meeting/RecordingList'
 import PageHeader from '../../components/UI/PageHeader'
 import { duration } from '../../utils/format'
 import useApi from '../../hooks/useApi'
@@ -29,7 +30,12 @@ export default function Recording({ side = 'admin' }) {
         <Link to={side === 'admin' ? '/admin/meeting' : '/meeting'}>Буцах</Link>
       </PageHeader>
       {error && <p role="alert">{error}</p>}
-      {rec && <video ref={video} className="rec-video" src={`/api/${side}/recordings/${id}/file`} controls autoPlay />}
+      {rec && (
+        <div className="rec-watch">
+          <video ref={video} className="rec-video" src={`/api/${side}/recordings/${id}/file`} controls autoPlay />
+          <div className="rec-side"><RecordingList side={side} except={rec.id} /></div>
+        </div>
+      )}
     </div>
   )
 }

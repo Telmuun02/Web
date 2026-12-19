@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useEventListener } from 'expo'
 import { useVideoPlayer, VideoView } from 'expo-video'
 import { BASE, getToken } from '../../lib/api'
 import { useTheme } from '../../lib/theme'
 import useApi from '../../lib/useApi'
-import { CameraTile, Loading, Screen, Text } from '../../components/UI'
+import { Button, CameraTile, Loading, Notice, PageTitle, Screen, Text } from '../../components/UI'
 
-function LiveView({ cam, epoch, token }) {
+function LiveView({ cam, epoch, token, view }) {
   const c = useTheme()
   const [failed, setFailed] = useState(false)
   const player = useVideoPlayer({ uri: `${BASE}/resident/cameras/${cam.id}/video`, headers: { Authorization: `Bearer ${token}` } }, (p) => {
@@ -23,12 +23,12 @@ function LiveView({ cam, epoch, token }) {
 
   if (failed) {
     return (
-      <View style={{ height: 220, borderRadius: 16, backgroundColor: c.callBg, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ height: 220, borderRadius: 20, backgroundColor: c.callBg, alignItems: 'center', justifyContent: 'center' }}>
         <Text weight="bold" color={c.link}>Дохио алга</Text>
       </View>
     )
   }
-  return <VideoView player={player} nativeControls={false} allowsFullscreen contentFit="cover" style={{ width: '100%', height: 220, borderRadius: 16, backgroundColor: c.callBg }} />
+  return <VideoView ref={view} player={player} nativeControls={false} allowsFullscreen contentFit="cover" style={{ width: '100%', height: 220, borderRadius: 20, backgroundColor: c.callBg }} />
 }
 
 export default function Cameras() {
@@ -36,6 +36,7 @@ export default function Cameras() {
   const { data, error, reload } = useApi('/resident/cameras')
   const [selected, setSelected] = useState(null)
   const [token, setToken] = useState(null)
+  const view = useRef(null)
   const [now, setNow] = useState(new Date())
 
   useEffect(() => {
@@ -49,17 +50,19 @@ export default function Cameras() {
   if (!cam) return <Loading error="Камер алга" onRetry={reload} />
 
   return (
+    <View style={{ flex: 1 }}>
+    <PageTitle back title="Камер" sub={`Нийтийн талбай · ${data.cameras.length} камер`} />
     <Screen>
       <View>
-        <LiveView key={cam.id} cam={cam} epoch={data.epoch} token={token} />
+        <LiveView key={cam.id} cam={cam} epoch={data.epoch} token={token} view={view} />
         <View style={{ position: 'absolute', left: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, backgroundColor: c.backdrop }}>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.live }} />
           <Text size={11} weight="black" color={c.white}>ШУУД</Text>
         </View>
         <Text size={12} weight="bold" color={c.white} style={{ position: 'absolute', right: 10, top: 10 }}>{now.toLocaleTimeString('en-GB')}</Text>
-        <Text size={13} weight="bold" color={c.white} style={{ position: 'absolute', left: 10, bottom: 8 }}>{cam.name}</Text>
+        <Text size={17} weight="black" color={c.white} style={{ position: 'absolute', left: 14, bottom: 12 }}>{cam.name}</Text>
       </View>
-      <Text size={13} color={c.mutedText}>Зөвхөн нийтийн талбайн камер харагдана. Бичлэг 7 хоног хадгалагдана.</Text>
+      <Button title="Томоор" icon="fullscreen" variant="dark" small onPress={() => view.current?.enterFullscreen()} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {data.cameras.map((x) => (
           <View key={x.id} style={{ flexBasis: '47%', flexGrow: 1 }}>
@@ -67,6 +70,8 @@ export default function Cameras() {
           </View>
         ))}
       </View>
+      <Notice tone="navy" icon="shield">Зөвхөн нийтийн талбайн камер харагдана. Бичлэг 7 хоног хадгалагдана.</Notice>
     </Screen>
+    </View>
   )
 }

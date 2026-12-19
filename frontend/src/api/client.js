@@ -17,5 +17,5 @@ api.interceptors.response.use(
   },
 )
 
-// тэгээд үүнийгээ бусад газар ажиллах тул export
+// тэгээд үүнийгээ бусад газар ажиллах тул export 
 export default api

@@ -20,8 +20,8 @@
 
 .ui-btn.primary {
   border-color: transparent;
-  background: var(--yellow);
-  color: var(--navy);
+  background: var(--btn);
+  color: var(--on-btn);
   font-weight: 800;
 }
 

@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native'
-import { Redirect, router, Tabs } from 'expo-router'
+import { Redirect, router, Tabs, usePathname } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useAuth } from '../lib/auth'
@@ -8,19 +9,24 @@ import { fonts, useTheme } from '../lib/theme'
 export default function RoleTabs({ role, level, pages }) {
   const { user } = useAuth()
   const c = useTheme()
+  const path = usePathname()
   const { bottom } = useSafeAreaInsets()
   if (user === undefined) return null
   if (!user) return <Redirect href="/login" />
   if (user.role !== role || (level && (user.level || 'admin') !== level)) return <Redirect href="/" />
 
+  const lightPage = pages.some((p) => p.light && path === `/${p.name}`)
+
   return (
+    <>
+    <StatusBar style={lightPage ? 'dark' : 'light'} />
     <Tabs
       screenOptions={{
         sceneStyle: { backgroundColor: c.pageBg },
-        headerStyle: { backgroundColor: c.navy },
+        headerStyle: { backgroundColor: c.brandBg },
         headerTintColor: '#fff',
         headerTitleStyle: { fontFamily: fonts.black },
-        tabBarStyle: { backgroundColor: c.navy, borderTopWidth: 0, height: 64 + bottom, paddingTop: 8, paddingBottom: bottom + 6 },
+        tabBarStyle: { backgroundColor: c.brandBg, borderTopWidth: 0, height: 64 + bottom, paddingTop: 8, paddingBottom: bottom + 6 },
         tabBarActiveTintColor: c.yellow,
         tabBarInactiveTintColor: c.link,
         tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.bold },
@@ -32,8 +38,8 @@ export default function RoleTabs({ role, level, pages }) {
           name={p.name}
           options={{
             title: p.title,
-            href: p.icon ? undefined : null,
-            headerShown: p.header !== false && !p.full,
+            tabBarItemStyle: p.icon ? undefined : { display: 'none' },
+            headerShown: p.header !== false && !p.full && !p.light,
             ...(p.full && { tabBarStyle: { display: 'none' } }),
             headerLeft: p.icon
               ? undefined
@@ -60,5 +66,6 @@ export default function RoleTabs({ role, level, pages }) {
         />
       ))}
     </Tabs>
+    </>
   )
 }

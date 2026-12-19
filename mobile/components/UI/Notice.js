@@ -6,7 +6,7 @@ import Text from './Text'
 export default function Notice({ tone = 'orange', icon = 'info-outline', title, children, onPress }) {
   const c = useTheme()
   const Tone = tone[0].toUpperCase() + tone.slice(1)
-  const fg = c[`on${Tone}`]
+  const fg = tone === 'navy' ? c.text : c[`on${Tone}`]
 
   return (
     <Pressable

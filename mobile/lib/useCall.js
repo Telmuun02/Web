@@ -40,7 +40,7 @@ async function iceServers() {
 }
 
 async function publish(c, media, on) {
-  c.pc.setConfiguration({ ...c.pc.getConfiguration(), iceServers: await iceServers() })
+  c.pc.setConfiguration({ iceServers: await iceServers(), bundlePolicy: 'max-bundle' })
   const { sessionId } = await sfu('new')
   c.session = sessionId
   const senders = c.kinds.map((kind) => [kind, c.pc.addTransceiver(media[kind], {

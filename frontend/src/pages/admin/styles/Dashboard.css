@@ -86,8 +86,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--yellow);
-  color: var(--navy);
+  background: var(--btn);
+  color: var(--on-btn);
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
@@ -102,8 +102,12 @@
   grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 28px;
   align-items: center;
-  background: var(--brand-bg);
-  color: #fff;
+  background: var(--sky);
+  color: var(--on-sky);
+}
+
+[data-theme='light'] .dash-star {
+  display: none;
 }
 
 .dash-star {
@@ -120,13 +124,13 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  color: #fff;
+  color: inherit;
   text-decoration: none;
 }
 
 .dash-hero-label {
   font-size: 13px;
-  color: var(--link);
+  color: var(--on-sky-soft);
 }
 
 .dash-hero-big {
@@ -139,7 +143,7 @@
 
 .dash-hero-big small {
   font-size: 24px;
-  color: var(--link);
+  color: var(--on-sky-soft);
 }
 
 .dash-hero-bar {
@@ -147,7 +151,7 @@
   height: 8px;
   overflow: hidden;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--wall);
 }
 
 .dash-hero-bar span {
@@ -160,11 +164,11 @@
 
 .dash-hero-note {
   font-size: 14px;
-  color: var(--link);
+  color: var(--on-sky-soft);
 }
 
 .dash-hero-note strong {
-  color: #fff;
+  color: var(--on-sky);
 }
 
 .dash-building {
@@ -187,7 +191,7 @@
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: var(--muted);
+  color: var(--on-sky-soft);
 }
 
 .dash-windows {
@@ -198,31 +202,30 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   border-radius: 10px 10px 2px 2px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--wall);
 }
 
 .dash-windows span {
   height: 11px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--window-off);
   transition: background 0.4s;
 }
 
 .dash-windows span.lit {
-  background: var(--yellow);
-  box-shadow: 0 0 6px rgba(255, 194, 75, 0.45);
+  background: var(--window-lit);
 }
 
 .dash-building-note {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--on-sky-soft);
   text-align: center;
 }
 
 .dash-hero a.dash-hero-today {
   padding: 20px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--sky-glass);
 }
 
 .dash-hero-money {
@@ -231,6 +234,10 @@
   font-weight: 700;
   color: var(--yellow);
   font-variant-numeric: tabular-nums;
+}
+
+[data-theme='light'] .dash-hero-money {
+  color: var(--accent);
 }
 
 .dash-alerts {

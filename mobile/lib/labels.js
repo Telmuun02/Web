@@ -7,4 +7,5 @@ export const invoiceStatus = {
   paid: { label: 'Төлсөн', tone: 'green' },
   overdue: { label: 'Хэтэрсэн', tone: 'red' },
 }
+export const stageTone = { new: 'red', assigned: 'orange', progress: 'navy', done: 'green' }
 export const stages = { new: 'Шинэ', assigned: 'Хуваарилсан', progress: 'Хийгдэж буй', done: 'Шийдэгдсэн' }

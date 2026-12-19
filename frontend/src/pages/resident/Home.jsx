@@ -1,16 +1,16 @@
 import { Link, useOutletContext } from 'react-router-dom'
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
 import LightbulbOutlined from '@mui/icons-material/LightbulbOutlined'
 import StarRounded from '@mui/icons-material/StarRounded'
-import ProgressBar from '../../components/UI/ProgressBar'
 import useApi from '../../hooks/useApi'
-import { money, monthDay, monthOf, relativeDay, requestNote } from '../../utils/format'
+import { daysUntil, dueText, money, monthOf, relativeDay, requestNote } from '../../utils/format'
 import './styles/Home.css'
 
 const weekdays = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба']
 
 const stars = [
-  [24, 300], [60, 250], [380, 30], [440, 70], [520, 110], [600, 40], [660, 150], [720, 90],
-  [300, 20], [480, 200], [560, 260], [640, 300], [400, 160], [350, 280], [700, 230], [20, 220],
+  [24, 300], [60, 250], [130, 16], [210, 24], [340, 60], [365, 130], [660, 150], [720, 90],
+  [300, 20], [362, 200], [645, 110], [640, 300], [675, 210], [350, 280], [700, 230], [20, 220],
 ]
 
 const stages = ['new', 'assigned', 'progress', 'done']
@@ -18,9 +18,6 @@ const stages = ['new', 'assigned', 'progress', 'done']
 export default function Home() {
   const { user } = useOutletContext()
   const { data, error } = useApi('/resident/home', null, { fallback: null })
-
-  const today = new Date()
-  const dateText = `${weekdays[today.getDay()]}, ${today.getMonth() + 1}-р сарын ${today.getDate()}`
 
   if (error) return <div className="res-home"><p role="alert">{error}</p></div>
   if (!data) return <div className="res-home"><p>Ачааллаж байна…</p></div>
@@ -31,7 +28,6 @@ export default function Home() {
   const windows = entrance.units
   const units = windows.length
   const paidCount = windows.filter((w) => w.paid).length
-  const paidPercent = units ? Math.round((paidCount / units) * 100) : 0
   const myDark = !windows.find((w) => w.id === unit.id)?.paid
 
   const perFloor = Math.max(1, ...Object.values(Object.groupBy(windows, (w) => w.floor ?? 0)).map((f) => f.length))
@@ -40,6 +36,7 @@ export default function Home() {
   const latest = request.latest
   const otherDone = request.done_count - (latest?.stage === 'done' ? 1 : 0)
   const left = bill ? bill.amount - bill.paid : 0
+  const dueDays = bill ? daysUntil(bill.due_date) : 0
 
   return (
     <div className="res-home">
@@ -55,10 +52,10 @@ export default function Home() {
             />
           ))}
           <span className="home-moon" aria-hidden="true" />
+          <span className="home-sun" aria-hidden="true" />
 
           <div className="home-greet">
-            <span className="home-date">{dateText}</span>
-            <h1>Сайн байна уу, {user.name}</h1>
+            <h1>Сайн байна уу,<br />{user.name}</h1>
             <span className="home-greet-text">
               {entranceName}ны {units} айлын {paidCount} нь төлбөрөө төлж гэрлээ асаасан.
               {myDark ? ' Таны цонх л харанхуй байна.' : ' Таны цонх ч гэрэлтэй байна!'}
@@ -95,23 +92,30 @@ export default function Home() {
             <>
               <div className="home-bill-head">
                 <h2 id="bill-title">{monthOf(bill.period)}-р сарын төлбөр</h2>
-                <span className="home-due">{monthDay(bill.due_date)} хүртэл</span>
+                {(left > 0 || dueDays >= 0) && <span className={dueDays < 0 ? 'home-due late' : 'home-due'}>{dueText(dueDays)}</span>}
               </div>
               <span className="home-amount">{money(left > 0 ? left : bill.amount)}</span>
-              {left <= 0 && <span className="home-muted">Бүрэн төлөгдсөн</span>}
             </>
           ) : (
             <h2 id="bill-title">Энэ сарын нэхэмжлэл хараахан гараагүй байна</h2>
           )}
-          <div className="home-bill-progress">
-            <ProgressBar value={paidPercent} color="var(--yellow)" />
-            <span className="home-muted">Орцны {paidPercent}% нь төлж гэрлээ асаасан</span>
-          </div>
-          <div className="home-spacer" />
+          {bill && left <= 0 ? (
+            <p className="home-thanks">
+              <strong>Баярлалаа!</strong>
+              Төлбөрөө төлж, орцоо гэрэлтүүлсэн танд талархъя.
+            </p>
+          ) : (
+            <div className="home-spacer" />
+          )}
           {left > 0 && (
             <Link to="/pay" className="home-pay">
               <LightbulbOutlined sx={{ fontSize: 22 }} /> Төлбөр төлж гэрлээ асаах
             </Link>
+          )}
+          {bill && left <= 0 && (
+            <span className="home-paid">
+              <CheckCircleRounded sx={{ fontSize: 22 }} /> Бүрэн төлөгдсөн
+            </span>
           )}
           <Link to="/pay" className="home-history">Төлбөрийн түүх харах</Link>
         </section>
@@ -138,7 +142,10 @@ export default function Home() {
               <span className="home-meeting-go">Хуралд бэлдэх →</span>
             </>
           ) : (
-            <span className="home-meeting-text">Удахгүй болох хурал алга</span>
+            <>
+              <div className="home-card-head"><h2>Хурал</h2></div>
+              <span className="home-request home-meeting-text">Удахгүй болох хурал алга</span>
+            </>
           )}
         </Link>
 

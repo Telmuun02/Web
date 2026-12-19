@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import api from '../../lib/api'
 import useApi from '../../lib/useApi'
 import { useTableChange } from '../../lib/realtime'
 import { money, monthDay, monthOf } from '../../lib/format'
 import { invoiceStatus, methods } from '../../lib/labels'
-import { BottomSheet, Button, Card, FilterPills, MenuRow, Notice, Pill, Screen, Segmented, Text, TextField } from '../../components/UI'
+import { AppBar, BottomSheet, Button, Card, FilterPills, Notice, Pill, ProgressBar, Screen, Segmented, Text, TextField } from '../../components/UI'
 
 const statusTabs = ['all', 'overdue', 'unpaid', 'partial', 'paid']
 
 export default function Invoices() {
   const c = useTheme()
   const counts = useApi('/admin/invoices/counts', ['invoices', 'payments'])
+  const summary = useApi('/admin/dashboard', ['invoices', 'payments']).data
   const [status, setStatus] = useState('all')
   const [q, setQ] = useState('')
   const [list, setList] = useState({ rows: [], next: null, error: '', loading: true })
@@ -61,29 +62,53 @@ export default function Invoices() {
 
   const options = statusTabs.map((s) => ({ value: s, label: s === 'all' ? 'Бүгд' : invoiceStatus[s].label, count: counts.data?.[s] }))
 
+  const month = summary?.month
+  const paidPart = month?.units ? month.paidUnits / month.units : 0
+
   return (
-    <>
-      <Screen onRefresh={() => load(0)} refreshing={list.loading}>
+    <View style={{ flex: 1 }}>
+      <AppBar title="Нэхэмжлэл ба төлбөр" sub={`${new Date().getMonth() + 1}-р сар`} />
+      <Screen onRefresh={() => load(0)} refreshing={false}>
+        {summary && (
+          <Card navy>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text size={13} color={c.link}>Сарын төлөлт</Text>
+                <Text size={24} display color={c.yellow}>{Math.round(paidPart * 100)}%</Text>
+                <Text size={13} color={c.link}>{month.paidUnits}/{month.units} тоот</Text>
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text size={13} color={c.link}>Өнөөдөр орсон</Text>
+                <Text size={18} display color={c.white}>{money(summary.today.amount)}</Text>
+                <Text size={13} color={c.link}>{summary.today.count} төлбөр</Text>
+              </View>
+            </View>
+            <ProgressBar navy value={paidPart} />
+          </Card>
+        )}
         <TextField value={q} onChangeText={setQ} placeholder="Тоот эсвэл нэрээр хайх" autoCapitalize="none" />
         <FilterPills label="Төлөв" options={options} value={status} onChange={setStatus} />
         {list.error ? <Notice tone="red">{list.error}</Notice> : null}
-        <Card>
-          {!list.loading && list.rows.length === 0 && <Text color={c.mutedText}>Нэхэмжлэл алга</Text>}
-          {list.rows.map((inv, i) => (
-            <View key={inv.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ flex: 1 }}>
-                <MenuRow
-                  first={i === 0}
-                  label={`${inv.unit_code} · ${money(inv.amount - inv.paid)}`}
-                  sub={`${monthOf(inv.period)}-р сар · ${inv.resident_name} · ${monthDay(inv.due_date)} хүртэл`}
-                  right={null}
-                  onPress={inv.status === 'paid' ? undefined : () => start(inv)}
-                />
+        {list.loading && <ActivityIndicator color={c.mutedText} accessibilityLabel="Ачааллаж байна" />}
+        {!list.loading && list.rows.length === 0 && <Text color={c.mutedText} style={{ textAlign: 'center' }}>Тохирох нэхэмжлэл олдсонгүй</Text>}
+        {list.rows.map((inv) => (
+          <Card key={inv.id} style={{ gap: 10, padding: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text size={16} weight="black">{inv.unit_code} · {inv.resident_name ?? '—'}</Text>
+                <Text size={13} color={c.mutedText}>{monthOf(inv.period)}-р сар · {monthDay(inv.due_date)} хүртэл</Text>
               </View>
               <Pill tone={invoiceStatus[inv.status].tone} label={invoiceStatus[inv.status].label} />
             </View>
-          ))}
-        </Card>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View>
+                <Text size={12} color={c.mutedText}>Үлдэгдэл</Text>
+                <Text size={18} weight="black">{money(inv.amount - inv.paid)}</Text>
+              </View>
+              {inv.status !== 'paid' && <Button title="Төлбөр бүртгэх" variant="outline" small onPress={() => start(inv)} />}
+            </View>
+          </Card>
+        ))}
         {list.next != null && <Button title="Цааш үзэх" variant="outline" small onPress={() => load(list.next)} disabled={list.loading} />}
       </Screen>
 
@@ -98,6 +123,6 @@ export default function Invoices() {
           </>
         )}
       </BottomSheet>
-    </>
+    </View>
   )
 }

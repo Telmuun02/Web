@@ -8,6 +8,10 @@
   background: var(--surface);
 }
 
+[data-theme='light'] .feed-post {
+  border-color: transparent;
+}
+
 .feed-head .ui-badge.red {
   animation: feed-blink 1.2s ease-in-out infinite;
 }

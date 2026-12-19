@@ -9,7 +9,7 @@ export default function AuthLayout({ children }) {
   const { top, bottom } = useSafeAreaInsets()
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.navy }} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.brandBg }} behavior="padding">
       <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 16, paddingTop: top + 48, paddingBottom: bottom + 16, gap: 28 }} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', gap: 12 }}>
           <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: c.yellow, alignItems: 'center', justifyContent: 'center' }}>

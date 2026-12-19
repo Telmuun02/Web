@@ -90,11 +90,11 @@
   margin-top: 4px;
   border: 0;
   border-radius: 12px;
-  background: var(--yellow);
+  background: var(--btn);
   font: inherit;
   font-size: 15px;
   font-weight: 800;
-  color: var(--navy);
+  color: var(--on-btn);
   cursor: pointer;
 }
 

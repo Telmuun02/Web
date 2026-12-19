@@ -79,7 +79,7 @@ export default function LiveRoom({ host }) {
         {host && <TextField label="Хурлын сэдэв" value={topic} onChangeText={setTopic} />}
         {!host && !call.live && <Text color={c.link} style={{ textAlign: 'center' }}>Ажилтан хурлыг эхлүүлмэгц энд "Нэгдэх" товч гарна.</Text>}
         {call.error ? <Notice tone="orange">{call.error}</Notice> : null}
-        {(host || call.live) && <Button title={host ? 'Хурал нээх' : 'Нэгдэх'} icon="videocam" onPress={() => call.join(host ? { title: topic.trim() || 'Хурал', entrance: null } : undefined)} />}
+        {(host || call.live) && <Button variant="yellow" title={host ? 'Хурал нээх' : 'Нэгдэх'} icon="videocam" onPress={() => call.join(host ? { title: topic.trim() || 'Хурал', entrance: null } : undefined)} />}
         <Button title="Буцах" variant="ghost" onPress={() => router.back()} />
       </View>
     )

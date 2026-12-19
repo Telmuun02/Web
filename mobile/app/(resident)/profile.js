@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useAuth } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
@@ -16,6 +17,7 @@ const notifySettings = [
 
 export default function Profile() {
   const c = useTheme()
+  const { top } = useSafeAreaInsets()
   const auth = useAuth()
   const { data, error, loading, reload } = useApi('/resident/profile')
   const [prefs, setPrefs] = useState(Object.fromEntries(notifySettings.map((s) => [s.key, s.on])))
@@ -28,21 +30,36 @@ export default function Profile() {
     router.replace('/login')
   }
 
-  return (
-    <Screen onRefresh={reload} refreshing={loading}>
-      <Card navy style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: c.yellow, alignItems: 'center', justifyContent: 'center' }}>
-          <MaterialIcons name="person" size={36} color={c.navy} />
+  const stats = [
+    { label: 'Төлбөрийн түүх', value: `${onTime} сар цагтаа`, onPress: () => router.push('/pay') },
+    { label: 'Бүртгэлтэй утас', value: `${family.length} утас` },
+  ]
+
+  const header = (
+      <View style={{ backgroundColor: c.brandBg, paddingTop: top + 18, paddingHorizontal: 16, paddingBottom: 22, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 3, borderColor: c.yellow, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
+          <MaterialIcons name="person" size={38} color={c.yellow} />
         </View>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text size={20} weight="black" color={c.white}>{user.name}</Text>
+          <Text size={22} weight="black" color={c.white}>{user.name}</Text>
           <Text color={c.link}>{unit ? `${unit.entrance}-р орц · ${unit.code} тоот` : 'Тоот бүртгэгдээгүй'}</Text>
         </View>
-      </Card>
+      </View>
+  )
+
+  return (
+    <Screen header={header} onRefresh={reload} refreshing={loading}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {stats.map((s) => (
+          <Card key={s.label} onPress={s.onPress} style={{ flex: 1, gap: 6 }}>
+            <Text size={14} color={c.mutedText}>{s.label}</Text>
+            <Text size={17} weight="black">{s.value}</Text>
+          </Card>
+        ))}
+      </View>
 
       <Card>
-        <MenuRow first icon="event-available" label={`${onTime} сар цагтаа төлсөн`} sub="Сүүлийн 12 сард" onPress={() => router.push('/pay')} />
-        <MenuRow icon="lock-reset" label="Нууц үг солих" onPress={() => router.push({ pathname: '/forgot-password', params: { login: user.phone ?? '' } })} />
+        <MenuRow first icon="lock-reset" label="Нууц үг солих" onPress={() => router.push({ pathname: '/forgot-password', params: { login: user.phone ?? '' } })} />
         <MenuRow icon="weekend" label="Миний өрөө" onPress={() => router.push('/room')} />
         <MenuRow icon="videocam" label="Камер" onPress={() => router.push('/cameras')} />
       </Card>
@@ -68,6 +85,7 @@ export default function Profile() {
           <Switch key={s.key} label={s.label} sub={s.sub} value={prefs[s.key]} onChange={(v) => setPrefs((p) => ({ ...p, [s.key]: v }))} />
         ))}
       </Card>
+
 
       <Button title="Гарах" variant="danger" icon="logout" onPress={logout} />
     </Screen>

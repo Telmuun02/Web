@@ -1,4 +1,6 @@
 .res-header {
+  position: relative;
+  z-index: 21;
   background: var(--brand-bg);
   color: #fff;
 }

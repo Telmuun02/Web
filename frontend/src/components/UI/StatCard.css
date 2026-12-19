@@ -30,12 +30,11 @@
 }
 
 .ui-stat.dark {
-  background: var(--brand-bg);
-  color: #fff;
+  background: var(--sky);
+  color: var(--on-sky);
 }
 
 .ui-stat.dark .ui-stat-label,
 .ui-stat.dark .ui-stat-note {
-  color: #fff;
-  opacity: 0.85;
+  color: var(--on-sky-soft);
 }

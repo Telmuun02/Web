@@ -4,12 +4,17 @@ import { useTheme } from '../../lib/theme'
 import api from '../../lib/api'
 import useApi from '../../lib/useApi'
 import { relativeDay } from '../../lib/format'
-import { categories, positions, stages } from '../../lib/labels'
+import { categories, positions, stages, stageTone } from '../../lib/labels'
 import { stageStep, steps } from '../../lib/requests'
-import { BottomSheet, Button, Card, FilterPills, Loading, MenuRow, Notice, Pill, Screen, Select, Stepper, Text } from '../../components/UI'
+import { AppBar, BottomSheet, Button, Card, FilterPills, Loading, Notice, Pill, Screen, Select, Stepper, Text } from '../../components/UI'
 
 const stageTabs = ['open', 'new', 'assigned', 'progress', 'done']
+const edge = { new: 'onRed', assigned: 'yellow', progress: 'link', done: 'ok' }
 const stageLabel = { open: 'Нээлттэй', ...stages }
+
+function StagePill({ request: r }) {
+  return r.status === 'rejected' ? <Pill tone="red" label="Татгалзсан" /> : <Pill tone={stageTone[r.stage]} label={stages[r.stage]} />
+}
 
 export default function Requests() {
   const c = useTheme()
@@ -37,37 +42,40 @@ export default function Requests() {
   const next = open && { new: null, assigned: { status: 'in_progress', title: 'Ажил эхэлсэн' }, progress: { status: 'resolved', title: 'Шийдэгдсэн' } }[open.stage]
 
   return (
-    <>
+    <View style={{ flex: 1 }}>
+      <AppBar title="Засварын хүсэлт" sub={counts.data ? `${counts.data.open} нээлттэй · ${counts.data.new} шинэ` : ''} />
       <Screen onRefresh={list.reload} refreshing={list.loading}>
         <FilterPills label="Шат" options={stageTabs.map((s) => ({ value: s, label: stageLabel[s], count: counts.data?.[s] }))} value={stage} onChange={setStage} />
         {!list.data ? (
           <Loading error={list.error} onRetry={list.reload} />
         ) : (
-          <Card>
-            {rows.length === 0 && <Text color={c.mutedText}>Хүсэлт алга</Text>}
-            {rows.map((r, i) => (
-              <MenuRow
-                key={r.id}
-                first={i === 0}
-                label={r.title}
-                sub={`${r.unit_code} · ${categories[r.category] ?? r.category} · ${stages[r.stage]}${r.assigned_name ? ` · ${r.assigned_name}` : ''} · ${relativeDay(r.created_at)}`}
-                onPress={() => {
-                  setOpenId(r.id)
-                  setMessage('')
-                }}
-              />
+          <>
+            {rows.length === 0 && <Text color={c.mutedText} style={{ textAlign: 'center' }}>Энэ төлөвт хүсэлт алга</Text>}
+            {rows.map((r) => (
+              <Card key={r.id} onPress={() => { setOpenId(r.id); setMessage('') }} style={{ gap: 6, padding: 14, borderLeftWidth: 4, borderLeftColor: c[edge[r.stage]] }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <Text size={13} color={c.mutedText}><Text size={14} weight="black">{r.unit_code}</Text> · {categories[r.category] ?? r.category}</Text>
+                  <StagePill request={r} />
+                </View>
+                <Text weight="bold">{r.title}</Text>
+                <Text size={13} color={c.mutedText}>{relativeDay(r.created_at)} · {r.assigned_name ?? 'Хариуцагчгүй'}</Text>
+              </Card>
             ))}
-          </Card>
+          </>
         )}
       </Screen>
 
       <BottomSheet visible={Boolean(open)} title={open?.title ?? ''} onClose={() => setOpenId(null)}>
         {open && (
           <>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              <Pill label={`${open.unit_code} тоот`} />
-              <Pill tone="yellow" label={categories[open.category] ?? open.category} />
-              {open.status === 'rejected' && <Pill tone="red" label="Татгалзсан" />}
+            <StagePill request={open} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {[['Тоот', open.unit_code], ['Ангилал', categories[open.category] ?? open.category]].map(([label, value]) => (
+                <View key={label} style={{ flex: 1, gap: 2, padding: 12, borderRadius: 12, backgroundColor: c.lineSoft }}>
+                  <Text size={12} color={c.mutedText}>{label}</Text>
+                  <Text size={14} weight="bold">{value}</Text>
+                </View>
+              ))}
             </View>
             <Text color={c.textSoft}>{open.description || 'Тайлбаргүй'}</Text>
             <Text size={13} color={c.mutedText}>{open.anonymous ? 'Нэрээ нууцалсан' : open.created_by_name} · {relativeDay(open.created_at)}</Text>
@@ -86,6 +94,6 @@ export default function Requests() {
           </>
         )}
       </BottomSheet>
-    </>
+    </View>
   )
 }

@@ -7,6 +7,7 @@
 }
 
 .brand-logo {
+  position: relative;
   width: 36px;
   height: 36px;
   border-radius: 10px;
@@ -15,6 +16,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.brand-hat {
+  position: absolute;
+  top: -17px;
+  right: -11px;
+  width: 32px;
+  transform: rotate(18deg);
 }
 
 .brand-text {

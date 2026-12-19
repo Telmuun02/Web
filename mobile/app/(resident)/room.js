@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native'
 import { useTheme } from '../../lib/theme'
 import api from '../../lib/api'
 import useApi from '../../lib/useApi'
+import FurniturePreview from '../../components/room/FurniturePreview'
 import RoomScene from '../../components/room/RoomScene'
 import { fits, SIZE, size } from '../../components/room/layout'
 import { Button, Card, FilterPills, Loading, MenuRow, Notice, Screen, Text } from '../../components/UI'
@@ -124,6 +125,7 @@ export default function Room() {
         {data.catalog.filter((f) => (f.category ?? 'Бусад') === current).map((f, i) => (
           <View key={f.key} style={{ gap: 8, paddingTop: i ? 10 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: c.lineSoft }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <FurniturePreview item={f.key} w={f.w} d={f.d} color={picked[f.key]} style={{ width: 84, height: 84 }} />
               <View style={{ flex: 1 }}>
                 <Text weight="semibold">{f.name}</Text>
                 <Text size={13} color={c.mutedText}>{f.price} од · {f.w}×{f.d}</Text>

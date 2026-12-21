@@ -12,6 +12,7 @@ import LiveNumber from '../../components/UI/LiveNumber'
 import useApi from '../../hooks/useApi'
 import useNow from '../../hooks/useNow'
 import { categoryNames, million, money } from '../../utils/format'
+import { t, ts } from '../../i18n'
 import './styles/Dashboard.css'
 
 const LIVE_TABLES = ['payments', 'invoices', 'requests', 'admins', 'alerts']
@@ -20,19 +21,19 @@ const alertIcons = { lift: ElevatorOutlined, cam: VideocamOffOutlined, heat: The
 
 function timeAgo(date, now) {
   const sec = Math.max(0, Math.floor((now - new Date(date)) / 1000))
-  if (sec < 5) return 'дөнгөж сая'
-  if (sec < 60) return `${sec} сек өмнө`
-  if (sec < 3600) return `${Math.floor(sec / 60)} мин өмнө`
-  if (sec < 86400) return `${Math.floor(sec / 3600)} цагийн өмнө`
-  return `${Math.floor(sec / 86400)} өдрийн өмнө`
+  if (sec < 5) return t('дөнгөж сая')
+  if (sec < 60) return t('{0} сек өмнө', sec)
+  if (sec < 3600) return t('{0} мин өмнө', Math.floor(sec / 60))
+  if (sec < 86400) return t('{0} цагийн өмнө', Math.floor(sec / 3600))
+  return t('{0} өдрийн өмнө', Math.floor(sec / 86400))
 }
 
 function waitTime(date, now) {
   const sec = Math.max(0, Math.floor((now - new Date(date)) / 1000))
-  if (sec < 60) return `${sec} сек`
-  if (sec < 3600) return `${Math.floor(sec / 60)} мин`
-  if (sec < 86400) return `${Math.floor(sec / 3600)} цаг`
-  return `${Math.floor(sec / 86400)} өдөр`
+  if (sec < 60) return t('{0} сек', sec)
+  if (sec < 3600) return t('{0} мин', Math.floor(sec / 60))
+  if (sec < 86400) return t('{0} цаг', Math.floor(sec / 3600))
+  return t('{0} өдөр', Math.floor(sec / 86400))
 }
 
 export default function Dashboard() {
@@ -48,7 +49,7 @@ export default function Dashboard() {
   })
 
   if (error && !data) return <div className="dashboard"><p role="alert">{error}</p></div>
-  if (!data) return <div className="dashboard"><p>Ачааллаж байна…</p></div>
+  if (!data) return <div className="dashboard"><p>{t('Ачааллаж байна…')}</p></div>
 
   const { monthIncome, month, openRequests, building, payments, requests, debtors, alerts } = data
 
@@ -82,72 +83,72 @@ export default function Dashboard() {
     <div className="dashboard">
       <div className="dash-head">
         <div className="dash-head-text">
-          <span className="dash-hello">Сайн байна уу, <Link to="/admin/profile">{user.name}</Link></span>
-          <h1>Шууд самбар</h1>
+          <span className="dash-hello">{t('Сайн байна уу,')}{' '}<Link to="/admin/profile">{user.name}</Link></span>
+          <h1>{t('Шууд самбар')}</h1>
           <span className={paused ? 'dash-live paused' : 'dash-live'}>
             <i aria-hidden="true" />
-            <span data-no-flash>{paused ? 'Түр зогсоосон' : `ШУУД · ${clock}`}</span>
+            <span data-no-flash>{paused ? t('Түр зогсоосон') : t('ШУУД · {0}', clock)}</span>
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? 'Шинэчлэлтийг үргэлжлүүлэх' : 'Шинэчлэлтийг түр зогсоох'}
-              title={paused ? 'Үргэлжлүүлэх' : 'Түр зогсоох'}
+              aria-label={paused ? t('Шинэчлэлтийг үргэлжлүүлэх') : t('Шинэчлэлтийг түр зогсоох')}
+              title={paused ? t('Үргэлжлүүлэх') : t('Түр зогсоох')}
             >
               {paused ? <PlayArrowRounded sx={{ fontSize: 16 }} /> : <PauseRounded sx={{ fontSize: 16 }} />}
             </button>
           </span>
         </div>
         <Link to="/admin/announcements" className="dash-cta">
-          <AddOutlined sx={{ fontSize: 18 }} /> Зарлал нийтлэх
+          <AddOutlined sx={{ fontSize: 18 }} />{' '}{t('Зарлал нийтлэх')}
         </Link>
       </div>
 
-      <section className="dash-hero" aria-label="Энэ сарын төлөлт ба орлого">
+      <section className="dash-hero" aria-label={t('Энэ сарын төлөлт ба орлого')}>
         {[4, 18, 31, 63, 72, 93].map((left, i) => (
           <span key={left} className="dash-star" aria-hidden="true" style={{ left: `${left}%`, top: `${[14, 82, 10, 8, 88, 22][i]}%`, animationDelay: `${i * 0.4}s` }} />
         ))}
 
         <Link to="/admin/invoices" className="dash-hero-month">
-          <span className="dash-hero-label">Энэ сарын төлөлт</span>
+          <span className="dash-hero-label">{t('Энэ сарын төлөлт')}</span>
           <span className="dash-hero-big"><LiveNumber value={paidPercent} /><small>%</small></span>
           <span className="dash-hero-bar"><span style={{ width: `${paidPercent}%` }} /></span>
           <span className="dash-hero-note">
-            <strong><LiveNumber value={month.paidUnits} /></strong> / {month.units} айл төлбөрөө төлсөн · {million(month.collected)} / {million(month.billed)} сая₮
+            <strong><LiveNumber value={month.paidUnits} /></strong>{' '}{t('/ {0} айл төлбөрөө төлсөн · {1} / {2} сая₮', month.units, million(month.collected), million(month.billed))}
           </span>
         </Link>
 
         <div
           className="dash-building"
           role="img"
-          aria-label={`${building.length} орц, ${totalUnits} айл: ${totalUnits - unpaidUnits} нь төлсөн (шар), ${unpaidUnits} нь төлөөгүй (бараан)`}
+          aria-label={t('{0} орц, {1} айл: {2} нь төлсөн (шар), {3} нь төлөөгүй (бараан)', building.length, totalUnits, totalUnits - unpaidUnits, unpaidUnits)}
         >
           <div className="dash-entrances">
             {building.map((e) => (
               <div key={e.number} className="dash-entrance">
                 <div className="dash-windows" style={{ gridTemplateColumns: `repeat(${e.perFloor}, minmax(0, 1fr))` }}>
                   {e.units.map((u) => (
-                    <span key={u.code} className={u.paid ? 'lit' : ''} title={`${u.code} — ${u.paid ? 'төлсөн' : 'төлөөгүй'}`} />
+                    <span key={u.code} className={u.paid ? 'lit' : ''} title={`${u.code} — ${u.paid ? t('төлсөн') : t('төлөөгүй')}`} />
                   ))}
                 </div>
-                <span>{e.number}-р орц</span>
+                <span>{t('{0}-р орц', e.number)}</span>
               </div>
             ))}
           </div>
-          <span className="dash-building-note">Шар цонх — энэ сарын төлбөрөө төлсөн айл</span>
+          <span className="dash-building-note">{t('Шар цонх — энэ сарын төлбөрөө төлсөн айл')}</span>
         </div>
 
         <Link to="/admin/invoices" className="dash-hero-income">
-          <span className="dash-hero-label">Энэ сард орсон</span>
+          <span className="dash-hero-label">{t('Энэ сард орсон')}</span>
           <span className="dash-hero-money"><LiveNumber value={monthIncome.amount} format={money} /><small> / {money(month.billed)}</small></span>
           <span className="dash-hero-note">
-            {monthIncome.count} төлбөр{payments[0] && <span data-no-flash> · сүүлийнх {timeAgo(payments[0].paidAt, now)}</span>}
+            {t('{0} төлбөр', monthIncome.count)}{payments[0] && <span data-no-flash>{' '}{t('· сүүлийнх {0}', timeAgo(payments[0].paidAt, now))}</span>}
           </span>
         </Link>
       </section>
 
       {alerts.length > 0 ? (
         <section className="dash-alerts" aria-labelledby="alert-title">
-          <h2 id="alert-title"><i aria-hidden="true" />Анхааруулга · {alerts.length}</h2>
+          <h2 id="alert-title"><i aria-hidden="true" />{t('Анхааруулга · {0}', alerts.length)}</h2>
           <div className="dash-alert-grid">
             {alerts.map((a) => {
               const Icon = alertIcons[a.kind]
@@ -155,11 +156,11 @@ export default function Dashboard() {
                 <div key={a.id} className="dash-alert">
                   <span className={`dash-alert-icon ${a.kind}`}><Icon sx={{ fontSize: 22 }} /></span>
                   <span className="dash-alert-text">
-                    <strong>{a.title}</strong>
-                    <span data-no-flash>{a.note && `${a.note} · `}{timeAgo(a.created_at, now)}</span>
+                    <strong>{ts(a.title)}</strong>
+                    <span data-no-flash>{a.note && `${ts(a.note)} · `}{timeAgo(a.created_at, now)}</span>
                   </span>
                   <button type="button" className="dash-btn-line" onClick={() => resolveAlert(a)}>
-                    Хүлээж авлаа
+                    {t('Хүлээж авлаа')}
                   </button>
                 </div>
               )
@@ -167,10 +168,10 @@ export default function Dashboard() {
           </div>
         </section>
       ) : (
-        <section className="dash-allok" aria-label="Байрны систем">
+        <section className="dash-allok" aria-label={t('Байрны систем')}>
           <CheckCircleOutlined sx={{ fontSize: 20 }} />
-          Лифт, камер, дулаан — бүгд хэвийн ажиллаж байна
-          {ackedCount > 0 && <span>· {ackedCount} анхааруулгыг хүлээж авсан</span>}
+          {t('Лифт, камер, дулаан — бүгд хэвийн ажиллаж байна')}
+          {ackedCount > 0 && <span>{t('· {0} анхааруулгыг хүлээж авсан', ackedCount)}</span>}
         </section>
       )}
 
@@ -181,45 +182,45 @@ export default function Dashboard() {
         <section className="dash-card dash-scroll" aria-labelledby="req-title">
           <div className="dash-card-head">
             <div>
-              <h2 id="req-title">Хүсэлт · <span className={unseen ? 'bad' : 'good'}>{unseen ? `${unseen} хариугүй` : 'бүгд хүлээж авсан'}</span></h2>
-              <span className="dash-card-sub">Хариугүй нь эхэндээ</span>
+              <h2 id="req-title">{t('Хүсэлт ·')}{' '}<span className={unseen ? 'bad' : 'good'}>{unseen ? t('{0} хариугүй', unseen) : t('бүгд хүлээж авсан')}</span></h2>
+              <span className="dash-card-sub">{t('Хариугүй нь эхэндээ')}</span>
             </div>
-            <Link to="/admin/requests">Бүгд ({openRequests}) →</Link>
+            <Link to="/admin/requests">{t('Бүгд ({0}) →', openRequests)}</Link>
           </div>
           <div className="dash-reqs">
             {requests.map((r) => (
               <div key={r.id} className={r.seen ? 'dash-req seen' : 'dash-req'}>
                 <span className="dash-req-meta">
                   <strong>{r.unit}</strong>{categoryNames[r.category] ?? r.category}
-                  {!r.seen && now - new Date(r.createdAt) < 3600000 && <span className="dash-tag new">Шинэ</span>}
+                  {!r.seen && now - new Date(r.createdAt) < 3600000 && <span className="dash-tag new">{t('Шинэ')}</span>}
                 </span>
                 <span className="dash-req-title">{r.title}</span>
                 {r.seen ? (
-                  <span className="dash-req-done"><CheckCircleOutlined sx={{ fontSize: 16 }} />Хүлээж авсан{r.who && ` · ${r.who}`}</span>
+                  <span className="dash-req-done"><CheckCircleOutlined sx={{ fontSize: 16 }} />{t('Хүлээж авсан{0}', r.who && ` · ${r.who}`)}</span>
                 ) : (
                   <span className="dash-req-actions">
-                    <span className="dash-req-wait" data-no-flash>{waitTime(r.createdAt, now)} хүлээж байна</span>
-                    <button type="button" className="dash-btn-dark" onClick={() => acknowledge(r)}>Хүлээж авах</button>
+                    <span className="dash-req-wait" data-no-flash>{t('{0} хүлээж байна', waitTime(r.createdAt, now))}</span>
+                    <button type="button" className="dash-btn-dark" onClick={() => acknowledge(r)}>{t('Хүлээж авах')}</button>
                   </span>
                 )}
               </div>
             ))}
-            {!requests.length && <p className="dash-empty">Шийдээгүй хүсэлт алга</p>}
+            {!requests.length && <p className="dash-empty">{t('Шийдээгүй хүсэлт алга')}</p>}
           </div>
         </section>
 
         <section className="dash-card dash-scroll" aria-labelledby="feed-title">
           <div className="dash-card-head">
-            <h2 id="feed-title"><i className="dash-dot" aria-hidden="true" />Сүүлийн төлбөр</h2>
-            <Link to="/admin/invoices">Бүгд →</Link>
+            <h2 id="feed-title"><i className="dash-dot" aria-hidden="true" />{t('Сүүлийн төлбөр')}</h2>
+            <Link to="/admin/invoices">{t('Бүгд →')}</Link>
           </div>
           <ul className="dash-feed" aria-live="polite">
             {payments.map((p) => (
               <li key={p.id}>
                 <span className="dash-unit">{p.unit}</span>
                 <span className="dash-feed-who">
-                  <span>{p.name}</span>
-                  <small data-no-flash>{p.via} · {timeAgo(p.paidAt, now)}</small>
+                  <span>{ts(p.name)}</span>
+                  <small data-no-flash>{ts(p.via)} · {timeAgo(p.paidAt, now)}</small>
                 </span>
                 <span className="dash-feed-amount">+{money(p.amount)}</span>
               </li>
@@ -232,20 +233,20 @@ export default function Dashboard() {
 
         <section className="dash-card" aria-labelledby="debt-title">
           <div className="dash-card-head">
-            <h2 id="debt-title">Өр ихтэй тоот</h2>
-            <Link to="/admin/invoices?tab=debtors">Бүгд →</Link>
+            <h2 id="debt-title">{t('Өр ихтэй тоот')}</h2>
+            <Link to="/admin/invoices?tab=debtors">{t('Бүгд →')}</Link>
           </div>
           {debtors.map((d) => (
             <div key={d.unit_id} className="dash-debtor">
               <span className="dash-unit">{d.code}</span>
               <span className="dash-debtor-who">
-                <span>{d.name ?? 'Оршин суугчгүй'}</span>
-                <span className={d.months >= 2 ? 'dash-tag bad' : 'dash-tag warn'}>{d.months} сар хэтэрсэн</span>
+                <span>{ts(d.name) ?? t('Оршин суугчгүй')}</span>
+                <span className={d.months >= 2 ? 'dash-tag bad' : 'dash-tag warn'}>{t('{0} сар хэтэрсэн', d.months)}</span>
               </span>
               <span className="dash-debtor-debt">{money(d.debt)}</span>
             </div>
           ))}
-          {!debtors.length && <p className="dash-empty">Өртэй тоот алга</p>}
+          {!debtors.length && <p className="dash-empty">{t('Өртэй тоот алга')}</p>}
         </section>
       </div>
     </div>

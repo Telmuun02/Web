@@ -6,6 +6,7 @@ import Card from '../../components/UI/Card'
 import Field from '../../components/UI/Field'
 import Button from '../../components/UI/Button'
 import Toast from '../../components/UI/Toast'
+import { t } from '../../i18n'
 import '../admin/styles/Profile.css'
 import './styles/Super.css'
 
@@ -23,7 +24,7 @@ export default function SuperProfile() {
       const updated = await api.put('/profile', form)
       onUserChange?.({ ...user, ...updated })
       setForm((f) => ({ ...f, password: '', newPassword: '' }))
-      setToast('Хувийн мэдээлэл хадгалагдлаа')
+      setToast(t('Хувийн мэдээлэл хадгалагдлаа'))
     } catch (err) {
       setError(err.message)
     }
@@ -31,28 +32,28 @@ export default function SuperProfile() {
 
   return (
     <div className="super">
-      <PageHeader sub="Супер админ" title={user.name}>
-        <Button onClick={onLogout}>Системээс гарах</Button>
+      <PageHeader sub={t('Супер админ')} title={user.name}>
+        <Button onClick={onLogout}>{t('Системээс гарах')}</Button>
       </PageHeader>
 
       <Toast>{toast}</Toast>
 
-      <Card title="Хувийн мэдээлэл" action={<Button variant="dark" size="small" onClick={save}>Хадгалах</Button>}>
+      <Card title={t('Хувийн мэдээлэл')} action={<Button variant="dark" size="small" onClick={save}>{t('Хадгалах')}</Button>}>
         <div className="profile-form">
-          <Field label="Нэр">
+          <Field label={t('Нэр')}>
             <input value={form.name} onChange={edit('name')} />
           </Field>
-          <Field label="Утас">
+          <Field label={t('Утас')}>
             <input inputMode="tel" value={form.phone} onChange={edit('phone')} />
           </Field>
-          <Field label="Имэйл">
+          <Field label={t('Имэйл')}>
             <input type="email" value={form.email} onChange={edit('email')} />
           </Field>
-          <Field label="Шинэ нууц үг">
-            <input type="password" autoComplete="new-password" placeholder="Солихгүй бол хоосон" value={form.newPassword} onChange={edit('newPassword')} />
+          <Field label={t('Шинэ нууц үг')}>
+            <input type="password" autoComplete="new-password" placeholder={t('Солихгүй бол хоосон')} value={form.newPassword} onChange={edit('newPassword')} />
           </Field>
-          <Field label="Одоогийн нууц үг">
-            <input type="password" autoComplete="current-password" placeholder="Өөрчлөлтөө баталгаажуулах" value={form.password} onChange={edit('password')} />
+          <Field label={t('Одоогийн нууц үг')}>
+            <input type="password" autoComplete="current-password" placeholder={t('Өөрчлөлтөө баталгаажуулах')} value={form.password} onChange={edit('password')} />
           </Field>
         </div>
         {error && <p className="profile-error" role="alert">{error}</p>}

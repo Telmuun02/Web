@@ -6,7 +6,9 @@
 
 import { NavLink, useLocation } from 'react-router-dom'
 import Brand from '../App/Brand'
+import LangToggle from '../App/LangToggle'
 import ThemeToggle from '../../theme/ThemeToggle'
+import { t } from '../../i18n'
 import './Navbar.css'
 
 import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined'
@@ -25,23 +27,23 @@ import TerminalOutlined from '@mui/icons-material/TerminalOutlined'
 import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
 
 const menuItems = [
-  { path: '/admin', label: 'Самбар', icon: DashboardOutlined },
-  { path: '/admin/invoices', label: 'Нэхэмжлэл ба төлбөр', icon: ReceiptLongOutlined },
-  { path: '/admin/requests', label: 'Засварын хүсэлт', icon: BuildOutlined },
-  { path: '/admin/announcements', label: 'Зарлал', icon: CampaignOutlined },
-  { path: '/admin/polls', label: 'Санал хураалт', icon: HowToVoteOutlined },
-  { path: '/admin/meeting', label: 'Хурал', icon: VideocamOutlined },
-  { path: '/admin/chat', label: 'Чат', icon: ForumOutlined },
-  { path: '/admin/units', label: 'Тоот ба оршин суугч', icon: PeopleOutlined },
-  { path: '/admin/reports', label: 'Тайлан', icon: BarChartOutlined },
-  { path: '/admin/settings', label: 'Тохиргоо', icon: SettingsOutlined },
+  { path: '/admin', label: t('Самбар'), icon: DashboardOutlined },
+  { path: '/admin/invoices', label: t('Нэхэмжлэл ба төлбөр'), icon: ReceiptLongOutlined },
+  { path: '/admin/requests', label: t('Засварын хүсэлт'), icon: BuildOutlined },
+  { path: '/admin/announcements', label: t('Зарлал'), icon: CampaignOutlined },
+  { path: '/admin/polls', label: t('Санал хураалт'), icon: HowToVoteOutlined },
+  { path: '/admin/meeting', label: t('Хурал'), icon: VideocamOutlined },
+  { path: '/admin/chat', label: t('Чат'), icon: ForumOutlined },
+  { path: '/admin/units', label: t('Тоот ба оршин суугч'), icon: PeopleOutlined },
+  { path: '/admin/reports', label: t('Тайлан'), icon: BarChartOutlined },
+  { path: '/admin/settings', label: t('Тохиргоо'), icon: SettingsOutlined },
 ]
 
 const superItems = [
-  { path: '/super', label: 'Хяналтын самбар', icon: DashboardOutlined },
-  { path: '/super/staff', label: 'Админууд ба эрх', icon: AdminPanelSettingsOutlined },
-  { path: '/super/audit', label: 'Үйлдлийн бүртгэл', icon: HistoryOutlined },
-  { path: '/super/logs', label: 'Лог', icon: TerminalOutlined },
+  { path: '/super', label: t('Хяналтын самбар'), icon: DashboardOutlined },
+  { path: '/super/staff', label: t('Админууд ба эрх'), icon: AdminPanelSettingsOutlined },
+  { path: '/super/audit', label: t('Үйлдлийн бүртгэл'), icon: HistoryOutlined },
+  { path: '/super/logs', label: t('Лог'), icon: TerminalOutlined },
 ]
 
 const iconSx = { fontSize: 18 }
@@ -51,14 +53,14 @@ export default function Navbar({ user, onLogout }) {
   const items = onSuper ? superItems : menuItems
 
   return (
-    <nav className="sidebar" aria-label="Үндсэн цэс">
+    <nav className="sidebar" aria-label={t('Үндсэн цэс')}>
       <Brand showSub={false} />
 
       <NavLink to={onSuper ? '/super/profile' : '/admin/profile'} className="sidebar-profile" title={user.name}>
         <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
         <span className="sidebar-profile-text">
           <span className="sidebar-profile-name">{user.name}</span>
-          <span className="sidebar-profile-role">{onSuper ? 'Супер админ' : 'Админ'}</span>
+          <span className="sidebar-profile-role">{onSuper ? t('Супер админ') : t('Админ')}</span>
         </span>
       </NavLink>
 
@@ -69,11 +71,12 @@ export default function Navbar({ user, onLogout }) {
         </NavLink>
       ))}
 
+      <LangToggle className="sidebar-link sidebar-lang" labelClassName="sidebar-label" />
       <ThemeToggle className="sidebar-link sidebar-theme" labelClassName="sidebar-label" />
 
-      <button type="button" className="sidebar-link logout" onClick={onLogout} title="Гарах">
+      <button type="button" className="sidebar-link logout" onClick={onLogout} title={t('Гарах')}>
         <LogoutOutlined sx={iconSx} />
-        <span className="sidebar-label">Гарах</span>
+        <span className="sidebar-label">{t('Гарах')}</span>
       </button>
     </nav>
   )

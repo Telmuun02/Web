@@ -12,25 +12,26 @@ import api from '../../api/client'
 import useApi from '../../hooks/useApi'
 import useTabParam from '../../hooks/useTabParam'
 import { categoryNames } from '../../utils/format'
+import { t, ts } from '../../i18n'
 import './styles/Requests.css'
 
 const statusInfo = {
-  new: { label: 'Шинэ', tone: 'red', action: 'Засварчин томилох' },
-  assigned: { label: 'Томилсон', tone: 'orange', action: 'Ажил эхэлсэн гэж тэмдэглэх', done: (r) => `${r.unit} тоотын хүсэлтэд засварчин томилогдлоо` },
-  progress: { label: 'Хийгдэж буй', tone: 'navy', action: 'Шийдсэн гэж хаах', done: (r) => `R-${r.id} ажил эхэлсэн гэж тэмдэглэлээ` },
-  done: { label: 'Шийдсэн', tone: 'green', done: (r) => `R-${r.id} шийдэгдлээ` },
+  new: { label: t('Шинэ'), tone: 'red', action: t('Засварчин томилох') },
+  assigned: { label: t('Томилсон'), tone: 'orange', action: t('Ажил эхэлсэн гэж тэмдэглэх'), done: (r) => t('{0} тоотын хүсэлтэд засварчин томилогдлоо', r.unit) },
+  progress: { label: t('Хийгдэж буй'), tone: 'navy', action: t('Шийдсэн гэж хаах'), done: (r) => t('R-{0} ажил эхэлсэн гэж тэмдэглэлээ', r.id) },
+  done: { label: t('Шийдсэн'), tone: 'green', done: (r) => t('R-{0} шийдэгдлээ', r.id) },
 }
 const order = ['new', 'assigned', 'progress', 'done']
 
 const tabs = [
-  { key: 'open', label: 'Нээлттэй' },
-  { key: 'new', label: 'Шинэ' },
-  { key: 'assigned', label: 'Томилсон' },
-  { key: 'progress', label: 'Хийгдэж буй' },
-  { key: 'done', label: 'Шийдсэн' },
+  { key: 'open', label: t('Нээлттэй') },
+  { key: 'new', label: t('Шинэ') },
+  { key: 'assigned', label: t('Томилсон') },
+  { key: 'progress', label: t('Хийгдэж буй') },
+  { key: 'done', label: t('Шийдсэн') },
 ]
 
-const steps = ['Хүсэлт ирсэн', 'Засварчин томилсон', 'Ажил эхэлсэн', 'Шийдсэн']
+const steps = [t('Хүсэлт ирсэн'), t('Засварчин томилсон'), t('Ажил эхэлсэн'), t('Шийдсэн')]
 
 const nextPatch = {
   assigned: (tech) => ({ assigned_to: Number(tech) }),
@@ -48,7 +49,7 @@ function toRow(r) {
   return {
     id: r.id,
     unit: r.unit_code ?? '—',
-    name: r.anonymous ? (r.created_by_name ? `${r.created_by_name} (нэрээ нууцалсан)` : 'Нэрээ нууцалсан') : (r.created_by_name ?? '—'),
+    name: r.anonymous ? (r.created_by_name ? t('{0} (нэрээ нууцалсан)', ts(r.created_by_name)) : t('Нэрээ нууцалсан')) : (ts(r.created_by_name) ?? '—'),
     cat: categoryNames[r.category] ?? r.category,
     title: r.title,
     desc: r.description ?? '',
@@ -90,7 +91,7 @@ export default function Requests() {
     if (sel.status === 'new' || !value) return
     try {
       await save(sel, { assigned_to: Number(value) })
-      setToast('Хариуцагч солигдлоо')
+      setToast(t('Хариуцагч солигдлоо'))
     } catch (err) {
       setToast(err.message)
     }
@@ -98,7 +99,7 @@ export default function Requests() {
 
   async function advance() {
     if (sel.status === 'new' && !tech) {
-      setToast('Эхлээд хариуцах засварчнаа сонгоно уу')
+      setToast(t('Эхлээд хариуцах засварчнаа сонгоно уу'))
       return
     }
     const next = order[step + 1]
@@ -114,9 +115,9 @@ export default function Requests() {
     <div className="requests">
       <LiveBar page="requests" />
 
-      <PageHeader sub={`${counts.open ?? 0} нээлттэй`} title="Засварын хүсэлт">
+      <PageHeader sub={t('{0} нээлттэй', counts.open ?? 0)} title={t('Засварын хүсэлт')}>
         <Tabs
-          label="Төлөвөөр шүүх"
+          label={t('Төлөвөөр шүүх')}
           items={tabs.map((t) => ({ ...t, count: counts[t.key] }))}
           value={tab}
           onChange={(key) => { setTab(key); setPage(0) }}
@@ -128,7 +129,7 @@ export default function Requests() {
       {error && <p className="requests-error" role="alert">{error}</p>}
 
       <div className="requests-columns">
-        <section className="requests-list" aria-label="Хүсэлтийн жагсаалт" aria-busy={loading}>
+        <section className="requests-list" aria-label={t('Хүсэлтийн жагсаалт')} aria-busy={loading}>
           <Pager page={page} size={size} total={counts[tab]} onPage={setPage} onSize={setSize} />
           {items.map((r) => (
             <button
@@ -137,7 +138,7 @@ export default function Requests() {
               className={r.id === sel.id ? 'requests-row selected' : 'requests-row'}
               onClick={() => { setSelId(r.id); setToast('') }}
             >
-              <span className="requests-row-meta"><b>R-{r.id}</b> {r.unit} тоот · {r.cat}</span>
+              <span className="requests-row-meta"><b>R-{r.id}</b>{' '}{t('{0} тоот · {1}', r.unit, r.cat)}</span>
               <span className="requests-row-status">
                 <Badge tone={statusInfo[r.status].tone}>{statusInfo[r.status].label}</Badge>
               </span>
@@ -146,8 +147,8 @@ export default function Requests() {
             </button>
           ))}
 
-          {!loading && !error && items.length === 0 && <p className="requests-empty">Энэ төлөвт хүсэлт алга</p>}
-          {loading && <p className="requests-empty">Ачааллаж байна…</p>}
+          {!loading && !error && items.length === 0 && <p className="requests-empty">{t('Энэ төлөвт хүсэлт алга')}</p>}
+          {loading && <p className="requests-empty">{t('Ачааллаж байна…')}</p>}
         </section>
 
         {sel && (
@@ -161,20 +162,20 @@ export default function Requests() {
             </div>
 
             <div className="requests-facts">
-              <div><span>Тоот</span><b>{sel.unit} · {sel.name}</b></div>
-              <div><span>Ангилал</span><b>{sel.cat}</b></div>
+              <div><span>{t('Тоот')}</span><b>{sel.unit} · {sel.name}</b></div>
+              <div><span>{t('Ангилал')}</span><b>{sel.cat}</b></div>
             </div>
 
             {sel.desc && <p className="requests-desc">{sel.desc}</p>}
 
-            <Field label="Хариуцах засварчин">
+            <Field label={t('Хариуцах засварчин')}>
               <select value={tech} disabled={sel.status === 'done'} onChange={(e) => pickTech(e.target.value)}>
-                <option value="">Сонгох…</option>
+                <option value="">{t('Сонгох…')}</option>
                 {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </Field>
 
-            <ol className="requests-steps" aria-label="Явц">
+            <ol className="requests-steps" aria-label={t('Явц')}>
               {steps.map((label, i) => (
                 <li key={label} className={i < step ? 'done' : i === step ? 'done current' : undefined}>
                   <span className="requests-step-dot">{i + 1}</span>{label}

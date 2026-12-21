@@ -14,6 +14,7 @@
 import { useState } from 'react'
 import useApi from '../../hooks/useApi'
 import useNow from '../../hooks/useNow'
+import { t, ts } from '../../i18n'
 import './LiveBar.css'
 
 const EVENT_MS = 6000
@@ -37,20 +38,20 @@ export default function LiveBar({ page }) {
   const index = events.length ? Math.floor((now - start) / EVENT_MS) % events.length : 0
 
   return (
-    <section className="live-bar" aria-label="Шууд мэдээлэл">
+    <section className="live-bar" aria-label={t('Шууд мэдээлэл')}>
       <span className="live-bar-clock">
         <span className="live-bar-dot" aria-hidden="true" />
-        <span data-no-flash>ШУУД · {new Date(now).toLocaleTimeString('en-GB')}</span>
+        <span data-no-flash>{t('ШУУД · {0}', new Date(now).toLocaleTimeString('en-GB'))}</span>
       </span>
 
       {stats.map((s) => (
         <span key={s.label} className="live-bar-stat">
-          <span className="live-bar-label">{s.label}</span>
-          <span className={s.tone ? `live-bar-value ${s.tone}` : 'live-bar-value'}>{s.value}</span>
+          <span className="live-bar-label">{ts(s.label)}</span>
+          <span className={s.tone ? `live-bar-value ${s.tone}` : 'live-bar-value'}>{ts(s.value)}</span>
         </span>
       ))}
 
-      {events.length > 0 && <span key={index} className="live-bar-event">{events[index]}</span>}
+      {events.length > 0 && <span key={index} className="live-bar-event">{ts(events[index])}</span>}
     </section>
   )
 }

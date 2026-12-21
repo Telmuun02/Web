@@ -11,6 +11,7 @@ import Button from '../../components/UI/Button'
 import PageHeader from '../../components/UI/PageHeader'
 import Segmented from '../../components/UI/Segmented'
 import { SIZE, size, fits } from '../../components/Room/layout'
+import { t, ts } from '../../i18n'
 import './styles/Room.css'
 
 const RoomScene = lazy(() => import('../../components/Room/RoomScene'))
@@ -78,7 +79,7 @@ export default function Room() {
 
   function startBuy(f) {
     if (data.stars < f.price) {
-      setError(`Од хүрэлцэхгүй байна: ${f.name} ${f.price} од, танд ${data.stars} од байна`)
+      setError(t('Од хүрэлцэхгүй байна: {0} {1} од, танд {2} од байна', ts(f.name), f.price, data.stars))
       return
     }
     setError('')
@@ -110,7 +111,7 @@ export default function Room() {
       return
     }
     if (!ghost?.ok) {
-      setError('Тэнд багтахгүй байна')
+      setError(t('Тэнд багтахгүй байна'))
       return
     }
     setBusy(true)
@@ -166,23 +167,23 @@ export default function Room() {
     }
   }
 
-  const categories = [...new Set(data?.catalog.map((f) => f.category ?? 'Бусад'))]
+  const categories = [...new Set(data?.catalog.map((f) => f.category ?? t('Бусад')))]
   const current = categories.includes(category) ? category : categories[0]
   const shown = showAlbum ? album?.find((a) => a.year === year) : null
 
   return (
     <div className="res-room">
-      <PageHeader sub="3D өрөө" title="Миний өрөө">
+      <PageHeader sub={t('3D өрөө')} title={t('Миний өрөө')}>
         {data && (
-          <span className="room-stars" aria-label={`${data.stars} од`}>
+          <span className="room-stars" aria-label={t('{0} од', data.stars)}>
             <StarRounded aria-hidden="true" />{data.stars}
           </span>
         )}
         <Button variant="primary" aria-pressed={shop} onClick={() => setShop(!shop)} disabled={!data}>
-          <ShoppingCartOutlined /> Дэлгүүр
+          <ShoppingCartOutlined />{' '}{t('Дэлгүүр')}
         </Button>
         <Button variant="outline" aria-pressed={showAlbum} onClick={toggleAlbum} disabled={!data}>
-          <PhotoLibraryOutlined /> Альбом
+          <PhotoLibraryOutlined />{' '}{t('Альбом')}
         </Button>
         <Button
           variant={selling ? 'danger' : 'outline'}
@@ -190,9 +191,9 @@ export default function Room() {
           disabled={!data?.items.length || showAlbum}
           onClick={() => { setPlacing(null); setSelling(!selling) }}
         >
-          <SellOutlined /> Зарах
+          <SellOutlined />{' '}{t('Зарах')}
         </Button>
-        <Link to="/">Буцах</Link>
+        <Link to="/">{t('Буцах')}</Link>
       </PageHeader>
 
       {error && <p role="alert">{error}</p>}
@@ -208,7 +209,7 @@ export default function Room() {
               setPlacing(null)
             }}
           >
-            <Suspense fallback={<span>Ачааллаж байна…</span>}>
+            <Suspense fallback={<span>{t('Ачааллаж байна…')}</span>}>
               <RoomScene
                 items={showAlbum ? shown?.items : data?.items}
                 catalog={data?.catalog}
@@ -222,61 +223,61 @@ export default function Room() {
 
           {showAlbum ? (
             <div className="room-tools">
-              <strong>Альбом</strong>
+              <strong>{t('Альбом')}</strong>
               {album?.length ? (
                 <>
-                  <Segmented label="Он" variant="pills" options={album.map((a) => ({ value: a.year, label: `${a.year}` }))} value={year} onChange={setYear} />
+                  <Segmented label={t('Он')} variant="pills" options={album.map((a) => ({ value: a.year, label: `${a.year}` }))} value={year} onChange={setYear} />
                   <Button size="small" onClick={download}>
-                    <DownloadRounded /> Зураг татах
+                    <DownloadRounded />{' '}{t('Зураг татах')}
                   </Button>
                 </>
               ) : (
-                <span className="dim">{album ? 'Жилийн сүүлд таны өрөө энд хадгалагдана' : 'Ачааллаж байна…'}</span>
+                <span className="dim">{album ? t('Жилийн сүүлд таны өрөө энд хадгалагдана') : t('Ачааллаж байна…')}</span>
               )}
-              <Button size="small" onClick={toggleAlbum}>Хаах</Button>
+              <Button size="small" onClick={toggleAlbum}>{t('Хаах')}</Button>
             </div>
           ) : placing ? (
             <div className="room-tools">
-              <strong>{info?.name}</strong>
-              <span className="dim">Дугуйгаар эргүүлж, шалан дээр дарж байрлуулна{!placing.id && ` · ${info?.price} од`}</span>
+              <strong>{ts(info?.name)}</strong>
+              <span className="dim">{t('Дугуйгаар эргүүлж, шалан дээр дарж байрлуулна{0}', !placing.id && ` ${t('· {0} од', info?.price)}`)}</span>
               <Button size="small" onClick={() => rotate(1)}>
-                <RotateRightRounded /> Эргүүлэх
+                <RotateRightRounded />{' '}{t('Эргүүлэх')}
               </Button>
-              <Swatches colors={data.colors} value={placing.color} onChange={(color) => setPlacing((p) => ({ ...p, color }))} label="Тавилгын өнгө" />
-              <Button size="small" onClick={() => setPlacing(null)}>Цуцлах</Button>
+              <Swatches colors={data.colors} value={placing.color} onChange={(color) => setPlacing((p) => ({ ...p, color }))} label={t('Тавилгын өнгө')} />
+              <Button size="small" onClick={() => setPlacing(null)}>{t('Цуцлах')}</Button>
             </div>
           ) : selling ? (
             <div className="room-tools">
-              <strong>Зарах</strong>
-              <span className="dim">Зарах тавилга дээрээ дарна — үнийн тал нь од болж буцна</span>
-              <Button size="small" onClick={() => setSelling(false)}>Болсон</Button>
+              <strong>{t('Зарах')}</strong>
+              <span className="dim">{t('Зарах тавилга дээрээ дарна — үнийн тал нь од болж буцна')}</span>
+              <Button size="small" onClick={() => setSelling(false)}>{t('Болсон')}</Button>
             </div>
           ) : (
-            data?.items.length > 0 && <p className="room-hint dim">Тавилга дээр дарж зөөх, эргүүлэх, өнгө солих боломжтой</p>
+            data?.items.length > 0 && <p className="room-hint dim">{t('Тавилга дээр дарж зөөх, эргүүлэх, өнгө солих боломжтой')}</p>
           )}
         </div>
 
         {shop && data && (
-          <div className="room-shop" aria-label="Тавилгын дэлгүүр">
-            <Segmented label="Тавилгын төрөл" variant="pills" options={categories.map((c) => ({ value: c, label: c }))} value={current} onChange={setCategory} />
+          <div className="room-shop" aria-label={t('Тавилгын дэлгүүр')}>
+            <Segmented label={t('Тавилгын төрөл')} variant="pills" options={categories.map((c) => ({ value: c, label: c }))} value={current} onChange={setCategory} />
             <ul>
-              {data.catalog.filter((f) => (f.category ?? 'Бусад') === current).map((f) => (
+              {data.catalog.filter((f) => (f.category ?? t('Бусад')) === current).map((f) => (
                 <li key={f.key}>
                   <div className="room-preview" aria-hidden="true">
                     <Suspense fallback={null}>
                       <FurniturePreview item={f.key} w={f.w} d={f.d} color={picked[f.key]} />
                     </Suspense>
                   </div>
-                  <span>{f.name}</span>
+                  <span>{ts(f.name)}</span>
                   <Swatches
                     colors={data.colors}
                     value={picked[f.key]}
                     onChange={(c) => setPicked((p) => ({ ...p, [f.key]: c }))}
-                    label={`${f.name} өнгө`}
+                    label={t('{0} өнгө', ts(f.name))}
                   />
                   <span className="room-price"><StarRounded aria-hidden="true" />{f.price}</span>
                   <Button size="small" aria-pressed={placing?.item === f.key && !placing.id} onClick={() => startBuy(f)}>
-                    Авах
+                    {t('Авах')}
                   </Button>
                 </li>
               ))}

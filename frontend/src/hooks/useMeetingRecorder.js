@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import api from '../api/client'
 import { fill, reserve } from '../utils/webm'
+import { t } from '../i18n'
 
 const W = 1280
 const H = 720
@@ -51,14 +52,14 @@ function draw(ctx, video, { people, messages, cam, name }) {
     ctx.textAlign = 'center'
     write(ctx, name.trim()[0], 590, 313, 'bold 64px')
     write(ctx, name, 590, 410, '20px')
-    write(ctx, 'Камер асаагүй байна', 590, 440, '16px', MUTED)
+    write(ctx, t('Камер асаагүй байна'), 590, 440, '16px', MUTED)
     ctx.textAlign = 'left'
   }
 
-  write(ctx, `Оролцогчид (${people.length})`, 20, 40, 'bold 18px')
+  write(ctx, t('Оролцогчид ({0})', people.length), 20, 40, 'bold 18px')
   people.slice(0, 24).forEach((p, i) => write(ctx, `${p.mic ? '●' : '○'} ${p.name}`, 20, 75 + i * 26, '16px'))
 
-  write(ctx, 'Шууд чат', 960, 40, 'bold 18px')
+  write(ctx, t('Шууд чат'), 960, 40, 'bold 18px')
   messages.slice(-10).forEach((m, i) => {
     write(ctx, m.sender?.name ?? '', 960, 80 + i * 58, '15px', ACCENT)
     write(ctx, (m.body ?? '').slice(0, 34), 960, 100 + i * 58, '15px')
@@ -75,7 +76,7 @@ export default function useMeetingRecorder({ title, media, call }) {
   const done = useRef(undefined)
 
   useEffect(() => {
-    const name = call.me?.name || 'Би'
+    const name = call.me?.name || t('Би')
     live.current = {
       name,
       people: [{ name, mic: !!media.audio }, ...call.people],
@@ -153,12 +154,12 @@ export default function useMeetingRecorder({ title, media, call }) {
         try {
           await queue
           await flush(1)
-          if (!first) throw new Error('видео бичигдээгүй')
+          if (!first) throw new Error(t('видео бичигдээгүй'))
           await put(1, fill(first, lengthAt, ms))
           await api.post(`/admin/recordings/${id}/finish`, { parts, duration: Math.round(ms / 1000) })
           return true
         } catch (err) {
-          setError(`Бичлэг хадгалагдсангүй: ${err.message}`)
+          setError(t('Бичлэг хадгалагдсангүй: {0}', err.message))
           done.current = undefined
           return false
         } finally {

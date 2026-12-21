@@ -9,6 +9,7 @@ import VideocamOffOutlined from '@mui/icons-material/VideocamOffOutlined'
 import MicOutlined from '@mui/icons-material/MicOutlined'
 import MicOffOutlined from '@mui/icons-material/MicOffOutlined'
 import MicLevel from './MicLevel'
+import { t } from '../../i18n'
 import './Meeting.css'
 
 export default function MeetingControls({ media, camera = true }) {
@@ -18,7 +19,7 @@ export default function MeetingControls({ media, camera = true }) {
         <button
           type="button"
           className="meeting-icon"
-          aria-label={media.audio ? 'Микрофон унтраах' : 'Микрофон асаах'}
+          aria-label={media.audio ? t('Микрофон унтраах') : t('Микрофон асаах')}
           aria-pressed={!!media.audio}
           onClick={() => media.toggle('audio')}
         >
@@ -30,7 +31,7 @@ export default function MeetingControls({ media, camera = true }) {
         <button
           type="button"
           className="meeting-icon"
-          aria-label={media.video ? 'Камер унтраах' : 'Камер асаах'}
+          aria-label={media.video ? t('Камер унтраах') : t('Камер асаах')}
           aria-pressed={!!media.video}
           onClick={() => media.toggle('video')}
         >

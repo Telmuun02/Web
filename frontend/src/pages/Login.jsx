@@ -5,11 +5,12 @@ import PasswordInput from '../components/Auth/PasswordInput'
 import Segmented from '../components/UI/Segmented'
 import api from '../api/client'
 import { homePath } from '../utils/home'
+import { t } from '../i18n'
 import './styles/Auth.css'
 
 const roles = [
-  { value: 'user', label: 'Оршин суугч' },
-  { value: 'admin', label: 'Ажилтан' },
+  { value: 'user', label: t('Оршин суугч') },
+  { value: 'admin', label: t('Ажилтан') },
 ]
 const roleKey = 'login-as'
 
@@ -52,17 +53,17 @@ export default function Login({ onLogin }) {
     <AuthLayout>
       <form className="auth-card" onSubmit={handleSubmit} noValidate>
         <div className="auth-head">
-          <h2>Нэвтрэх</h2>
-          <span className="auth-muted">{as === 'user' ? 'Утасны дугаар, нууц үгээрээ нэвтэрнэ үү' : 'Ажилтны имэйл хаяг, нууц үгээрээ нэвтэрнэ үү'}</span>
+          <h2>{t('Нэвтрэх')}</h2>
+          <span className="auth-muted">{as === 'user' ? t('Утасны дугаар, нууц үгээрээ нэвтэрнэ үү') : t('Ажилтны имэйл хаяг, нууц үгээрээ нэвтэрнэ үү')}</span>
         </div>
 
-        <Segmented label="Аль эрхээр нэвтрэх" options={roles} value={as} onChange={setAs} />
+        <Segmented label={t('Аль эрхээр нэвтрэх')} options={roles} value={as} onChange={setAs} />
 
         {notice && !error && <div className="auth-success" role="status">{notice}</div>}
         {error && <div className="auth-error" role="alert">{error}</div>}
 
         <label className="auth-field">
-          <span>{as === 'user' ? 'Утасны дугаар' : 'Имэйл'}</span>
+          <span>{as === 'user' ? t('Утасны дугаар') : t('Имэйл')}</span>
           <input
             type={as === 'user' ? 'tel' : 'email'}
             inputMode={as === 'user' ? 'tel' : 'email'}
@@ -77,7 +78,7 @@ export default function Login({ onLogin }) {
         </label>
 
         <label className="auth-field">
-          <span>Нууц үг</span>
+          <span>{t('Нууц үг')}</span>
           <PasswordInput
             name="password"
             autoComplete="current-password"
@@ -90,10 +91,10 @@ export default function Login({ onLogin }) {
 
         {as === 'user' ? (
           <Link to="/forgot-password" state={{ login: login.trim() }} className="auth-link auth-forgot">
-            Нууц үгээ мартсан?
+            {t('Нууц үгээ мартсан?')}
           </Link>
         ) : (
-          <span className="auth-muted auth-forgot">Нууц үгээ мартсан бол СӨХ-ийн даргад хандана уу</span>
+          <span className="auth-muted auth-forgot">{t('Нууц үгээ мартсан бол СӨХ-ийн даргад хандана уу')}</span>
         )}
 
         <button
@@ -101,12 +102,12 @@ export default function Login({ onLogin }) {
           className="auth-submit"
           disabled={submitting || !login.trim() || !password}
         >
-          {submitting ? 'Нэвтэрч байна…' : 'Нэвтрэх'}
+          {submitting ? t('Нэвтэрч байна…') : t('Нэвтрэх')}
         </button>
 
         {as === 'user' && (
           <span className="auth-muted auth-help">
-            Анх удаа юу? <Link to="/register" state={{ login: login.trim() }} className="auth-link">Утсаараа бүртгүүлэх</Link>
+            {t('Анх удаа юу?')}{' '}<Link to="/register" state={{ login: login.trim() }} className="auth-link">{t('Утсаараа бүртгүүлэх')}</Link>
           </span>
         )}
       </form>

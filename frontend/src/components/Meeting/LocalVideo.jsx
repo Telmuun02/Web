@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef } from 'react'
+import { t } from '../../i18n'
 import './Meeting.css'
 
 export default function LocalVideo({ stream, on }) {
@@ -18,7 +19,7 @@ export default function LocalVideo({ stream, on }) {
   return (
     <div className="meeting-stage">
       <video ref={videoRef} className="meeting-video" autoPlay playsInline muted hidden={!on} />
-      {!on && <p className="meeting-off">Камер унтраалттай</p>}
+      {!on && <p className="meeting-off">{t('Камер унтраалттай')}</p>}
     </div>
   )
 }

@@ -13,10 +13,11 @@ import CallScreen from './CallScreen'
 import Button from '../UI/Button'
 import useLocalMedia from '../../hooks/useLocalMedia'
 import useCall from '../../hooks/useCall'
+import { t } from '../../i18n'
 import './Meeting.css'
 
-const scopeLabel = (entrance) => (entrance ? `${entrance}-р орцны хурал` : 'Бүх байрны хурал')
-const noMeeting = <p className="meeting-none">Одоогоор явагдаж буй хурал алга. Ажилтан хурал эхлүүлэхэд энд харагдана.</p>
+const scopeLabel = (entrance) => (entrance ? t('{0}-р орцны хурал', entrance) : t('Бүх байрны хурал'))
+const noMeeting = <p className="meeting-none">{t('Одоогоор явагдаж буй хурал алга. Ажилтан хурал эхлүүлэхэд энд харагдана.')}</p>
 
 export default function CallRoom({ host }) {
   const media = useLocalMedia()
@@ -57,10 +58,10 @@ export default function CallRoom({ host }) {
       <div className="meeting-call">
         {meeting ? (
           <button type="button" className="meeting-live meeting-live-card" onClick={() => setLobby(true)}>
-            <span className="meeting-live-dot">Хурал явагдаж байна</span>
+            <span className="meeting-live-dot">{t('Хурал явагдаж байна')}</span>
             <b>{meeting.title}</b>
             <span>{scopeLabel(meeting.entrance)}</span>
-            <span className="meeting-live-go">Орох →</span>
+            <span className="meeting-live-go">{t('Орох →')}</span>
           </button>
         ) : noMeeting}
         {alert}
@@ -72,7 +73,7 @@ export default function CallRoom({ host }) {
     <div className="meeting-call">
       {meeting ? (
         <div className="meeting-live">
-          {!host && <span className="meeting-live-dot">Хурал явагдаж байна</span>}
+          {!host && <span className="meeting-live-dot">{t('Хурал явагдаж байна')}</span>}
           <b>{meeting.title}</b>
           <span>{scopeLabel(meeting.entrance)}</span>
         </div>
@@ -86,8 +87,8 @@ export default function CallRoom({ host }) {
         <MeetingControls media={media} camera={!!host} />
       </div>
       <div className="meeting-actions">
-        <Button variant="primary" disabled={!meeting} onClick={() => call.join(setup)}>{host ? 'Эхлүүлэх' : 'Нэгдэх'}</Button>
-        <Button onClick={back}>Буцах</Button>
+        <Button variant="primary" disabled={!meeting} onClick={() => call.join(setup)}>{host ? t('Эхлүүлэх') : t('Нэгдэх')}</Button>
+        <Button onClick={back}>{t('Буцах')}</Button>
       </div>
       {alert}
     </div>

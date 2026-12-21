@@ -14,21 +14,22 @@ import SmartToyOutlined from '@mui/icons-material/SmartToyOutlined'
 import StopRounded from '@mui/icons-material/StopRounded'
 import api from '../../api/client'
 import { toWav, useRecorder } from '../../hooks/useRecorder'
+import { t } from '../../i18n'
 import './ChatWidget.css'
 
 const MODES = {
   resident: {
     chat: '/resident/chat',
     transcribe: '/resident/transcribe',
-    title: 'СӨХ туслах',
-    greeting: 'Сайн байна уу! Би СӨХ Hub-ын туслах. Танд юугаар туслах вэ?',
+    title: t('СӨХ туслах'),
+    greeting: t('Сайн байна уу! Би SUKH Hub-ын туслах. Танд юугаар туслах вэ?'),
     history: false,
   },
   admin: {
     chat: '/admin/chat',
     transcribe: '/admin/transcribe',
-    title: 'Ажилтны туслах',
-    greeting: 'Сайн байна уу! Би ажилтны туслах. Өр, төлбөр, хүсэлт, тоот, оршин суугч, зарлага, санал хураалтын талаар асуугаарай. Жишээ нь: "Энэ сарын цуглуулалт хэд хувьтай байна?"',
+    title: t('Ажилтны туслах'),
+    greeting: t('Сайн байна уу! Би ажилтны туслах. Өр, төлбөр, хүсэлт, тоот, оршин суугч, зарлага, санал хураалтын талаар асуугаарай. Жишээ нь: "Энэ сарын цуглуулалт хэд хувьтай байна?"'),
     history: true,
   },
 }
@@ -43,7 +44,7 @@ function loadMessages(mode, userId) {
     const saved = JSON.parse(sessionStorage.getItem(storageKey(mode, userId)))?.filter((m) => m.text).map((m) => ({ ...m, streaming: undefined }))
     if (Array.isArray(saved) && saved.length) {
       if (saved[saved.length - 1].from === 'user') {
-        return [...saved, { from: 'bot', text: 'Хариулт тасарсан. Дахин илгээнэ үү.', error: true }]
+        return [...saved, { from: 'bot', text: t('Хариулт тасарсан. Дахин илгээнэ үү.'), error: true }]
       }
       return saved
     }
@@ -99,7 +100,7 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
     try {
       await recorder.start()
     } catch {
-      showError('Микрофон нээгдсэнгүй. Browser-ийн зөвшөөрлөө шалгана уу.')
+      showError(t('Микрофон нээгдсэнгүй. Browser-ийн зөвшөөрлөө шалгана уу.'))
     }
   }
 
@@ -108,7 +109,7 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
     setTranscribing(true)
     try {
       const wav = await toWav(blob).catch(() => {
-        throw new Error('Бичлэгийг боловсруулж чадсангүй')
+        throw new Error(t('Бичлэгийг боловсруулж чадсангүй'))
       })
       const { text } = await api.post(config.transcribe, wav, { headers: { 'Content-Type': 'audio/wav' } })
       if (text && inputRef.current) {
@@ -158,7 +159,7 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, history }),
       })
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Сервертэй холбогдож чадсангүй')
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('Сервертэй холбогдож чадсангүй'))
 
       setMessages((m) => [...m, { from: 'bot', text: '', streaming: true }])
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -176,14 +177,14 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
   return (
     <div className="chat">
       {open && (
-        <section className="chat-panel" role="dialog" aria-label="Чатбот">
+        <section className="chat-panel" role="dialog" aria-label={t('Чатбот')}>
           <header className="chat-head">
             <span className="chat-avatar"><SmartToyOutlined sx={{ fontSize: 20 }} /></span>
             <div className="chat-title">
               <strong>{config.title}</strong>
-              <span>{waiting ? 'Бичиж байна...' : 'Онлайн'}</span>
+              <span>{waiting ? t('Бичиж байна...') : t('Онлайн')}</span>
             </div>
-            <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Хаах">
+            <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label={t('Хаах')}>
               <CloseOutlined sx={{ fontSize: 20 }} />
             </button>
           </header>
@@ -205,9 +206,9 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
               onInput={autoGrow}
               onKeyDown={onKeyDown}
               placeholder={
-                recorder.recording ? 'Сонсож байна... дуусаад дахин дарна уу'
-                  : transcribing ? 'Текст болгож байна...'
-                  : 'Мессеж бичих...'
+                recorder.recording ? t('Сонсож байна... дуусаад дахин дарна уу')
+                  : transcribing ? t('Текст болгож байна...')
+                  : t('Мессеж бичих...')
               }
               autoComplete="off"
               maxLength={1000}
@@ -225,12 +226,12 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
               className={`chat-mic${recorder.recording ? ' chat-mic-on' : ''}`}
               onClick={toggleVoice}
               disabled={transcribing}
-              aria-label={recorder.recording ? 'Бичлэг зогсоох' : 'Дуугаар бичих'}
+              aria-label={recorder.recording ? t('Бичлэг зогсоох') : t('Дуугаар бичих')}
               aria-pressed={recorder.recording}
             >
               {recorder.recording ? <StopRounded sx={{ fontSize: 20 }} /> : <MicNoneOutlined sx={{ fontSize: 20 }} />}
             </button>
-            <button type="submit" className="chat-send" aria-label="Илгээх" disabled={waiting}>
+            <button type="submit" className="chat-send" aria-label={t('Илгээх')} disabled={waiting}>
               <SendOutlined sx={{ fontSize: 18 }} />
             </button>
           </form>
@@ -241,7 +242,7 @@ export default function ChatWidget({ userId, mode = 'resident' }) {
         type="button"
         className="chat-fab"
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? 'Чат хаах' : 'Чат нээх'}
+        aria-label={open ? t('Чат хаах') : t('Чат нээх')}
         aria-expanded={open}
       >
         {open ? <CloseOutlined /> : <ChatBubbleOutlineOutlined />}

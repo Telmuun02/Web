@@ -24,6 +24,10 @@
   gap: 16px;
 }
 
+.landing-lang {
+  margin-left: auto;
+}
+
 .landing-intro {
   max-width: 720px;
   margin: 72px auto 0;

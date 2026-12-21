@@ -21,15 +21,16 @@ import { downloadCsv } from '../../utils/export'
 import { money } from '../../utils/format'
 import useApi from '../../hooks/useApi'
 import useTabParam from '../../hooks/useTabParam'
+import { t, ts } from '../../i18n'
 import './styles/Units.css'
 
 const columns = [
-  { label: 'Тоот' },
-  { label: 'Оршин суугч' },
-  { label: 'Талбай', align: 'right' },
-  { label: 'Гишүүд', align: 'right' },
-  { label: 'Апп' },
-  { label: 'Үлдэгдэл', align: 'right' },
+  { label: t('Тоот') },
+  { label: t('Оршин суугч') },
+  { label: t('Талбай'), align: 'right' },
+  { label: t('Гишүүд'), align: 'right' },
+  { label: t('Апп') },
+  { label: t('Үлдэгдэл'), align: 'right' },
 ]
 
 const bigDebt = 170000
@@ -75,17 +76,17 @@ export default function Units() {
   const people = detail && detail.id === sel?.id ? detail.residents : []
 
   const entranceNumbers = [...new Set(units.map((u) => u.entrance))].sort((a, b) => a - b)
-  const tabs = [{ key: 'all', label: 'Бүгд' }, ...entranceNumbers.map((n) => ({ key: String(n), label: `${n}-р орц` }))]
+  const tabs = [{ key: 'all', label: t('Бүгд') }, ...entranceNumbers.map((n) => ({ key: String(n), label: t('{0}-р орц', n) }))]
   const newEntrance = (entranceNumbers.at(-1) ?? 0) + 1
   const nextNo = units.reduce((max, u) => Math.max(max, Number(u.code.split('-')[1]) || 0), 0) + 1
   const suggested = unitForm && `${unitForm.entrance}-${String(nextNo).padStart(2, '0')}`
 
   const withApp = units.filter((u) => u.residents > 0).length
   const stats = [
-    { label: 'Оршин суугч', value: units.reduce((sum, u) => sum + u.residents, 0) },
-    { label: 'Апп-д бүртгэлтэй тоот', value: withApp, suffix: `/ ${units.length}` },
-    { label: 'Өртэй тоот', value: units.filter((u) => u.debt > 0).length },
-    { label: 'Хоосон тоот', value: units.length - withApp },
+    { label: t('Оршин суугч'), value: units.reduce((sum, u) => sum + u.residents, 0) },
+    { label: t('Апп-д бүртгэлтэй тоот'), value: withApp, suffix: `/ ${units.length}` },
+    { label: t('Өртэй тоот'), value: units.filter((u) => u.debt > 0).length },
+    { label: t('Хоосон тоот'), value: units.length - withApp },
   ]
 
   function linkRegistration(e, reg) {
@@ -98,7 +99,7 @@ export default function Units() {
   }
 
   function rejectRegistration(reg) {
-    if (!window.confirm(`${reg.phone} бүртгэлийг устгах уу?`)) return
+    if (!window.confirm(t('{0} бүртгэлийг устгах уу?', reg.phone))) return
     run(setLinkState, async () => {
       await api.delete(`/admin/units/pending/${reg.id}`)
       reloadPending()
@@ -116,7 +117,7 @@ export default function Units() {
   }
 
   function removePhone(p) {
-    if (!window.confirm(`${p.phone} дугаарыг ${sel.code} тоотоос хасах уу? Энэ утсаар нэвтрэх боломжгүй болно.`)) return
+    if (!window.confirm(t('{0} дугаарыг {1} тоотоос хасах уу? Энэ утсаар нэвтрэх боломжгүй болно.', p.phone, sel.code))) return
     run(setPhoneState, async () => {
       await api.delete(`/admin/units/${sel.id}/phones/${p.id}`)
       reloadDetail()
@@ -151,7 +152,7 @@ export default function Units() {
     run(setUnitState, async () => {
       await api.post('/admin/units', { entrance: Number(unitForm.entrance), code, floor: Number(unitForm.floor), area_m2: Number(unitForm.area) })
       setUnitForm({ ...unitForm, code: '' })
-      return `${code} тоот нэмэгдлээ`
+      return t('{0} тоот нэмэгдлээ', code)
     })
   }
 
@@ -159,43 +160,43 @@ export default function Units() {
     <div className="units">
       <LiveBar page="units" />
 
-      <PageHeader sub={`${entranceNumbers.length} орц · ${units.length} тоот`} title="Тоот ба оршин суугч">
-        <Button onClick={() => downloadCsv('Утасны загвар', ['Тоот', 'Утас'], units.map((u) => [`${u.code} тоот`, '']))}>
-          <FileDownloadOutlined sx={{ fontSize: 18 }} /> Загвар
+      <PageHeader sub={t('{0} орц · {1} тоот', entranceNumbers.length, units.length)} title={t('Тоот ба оршин суугч')}>
+        <Button onClick={() => downloadCsv(t('Утасны загвар'), [t('Тоот'), t('Утас')], units.map((u) => [t('{0} тоот', u.code), '']))}>
+          <FileDownloadOutlined sx={{ fontSize: 18 }} />{' '}{t('Загвар')}
         </Button>
         <Button as="label">
-          <FileUploadOutlined sx={{ fontSize: 18 }} /> Excel-ээс оруулах
+          <FileUploadOutlined sx={{ fontSize: 18 }} />{' '}{t('Excel-ээс оруулах')}
           <input type="file" accept=".csv,text/csv" hidden onChange={importCsv} />
         </Button>
       </PageHeader>
 
       <Toast>
-        {imported.result && `${imported.result.added} утас нэмэгдлээ · ${imported.result.linked} бүртгэл холбогдлоо · ${imported.result.skipped} өмнө нь бүртгэлтэй`}
+        {imported.result && t('{0} утас нэмэгдлээ · {1} бүртгэл холбогдлоо · {2} өмнө нь бүртгэлтэй', imported.result.added, imported.result.linked, imported.result.skipped)}
       </Toast>
       {imported.error && <p className="units-phone-error" role="alert">{imported.error}</p>}
       {imported.result?.errors.length > 0 && (
         <ul className="units-phone-error units-import-errors" role="alert">
-          {imported.result.errors.map((e) => <li key={e.line}>{e.line}-р мөр: {e.unit || '—'} · {e.phone || '—'} — {e.error}</li>)}
+          {imported.result.errors.map((e) => <li key={e.line}>{t('{0}-р мөр: {1} · {2} — {3}', e.line, e.unit || '—', e.phone || '—', ts(e.error))}</li>)}
         </ul>
       )}
 
       {pending.length > 0 && (
         <Card as="details" className="units-pending">
-          <summary>Холбогдоогүй бүртгэл · {pending.length}</summary>
-          <span className="units-muted">Утсаараа бүртгүүлсэн хүмүүс. Тоотыг нь шалгаад холбоно уу, танихгүй бол устгана.</span>
+          <summary>{t('Холбогдоогүй бүртгэл · {0}', pending.length)}</summary>
+          <span className="units-muted">{t('Утсаараа бүртгүүлсэн хүмүүс. Тоотыг нь шалгаад холбоно уу, танихгүй бол устгана.')}</span>
           {pending.map((reg) => (
             <form key={reg.id} className="units-pending-row" onSubmit={(e) => linkRegistration(e, reg)}>
               <span className="units-pending-phone">
                 <strong>{reg.phone}</strong>
                 <span className="units-muted">{new Date(reg.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}</span>
               </span>
-              <label className="visually-hidden" htmlFor={`unit-${reg.id}`}>{reg.phone} дугаарыг холбох тоот</label>
+              <label className="visually-hidden" htmlFor={`unit-${reg.id}`}>{t('{0} дугаарыг холбох тоот', reg.phone)}</label>
               <select id={`unit-${reg.id}`} name="unit" required defaultValue="">
-                <option value="" disabled>Тоот сонгох…</option>
+                <option value="" disabled>{t('Тоот сонгох…')}</option>
                 {units.map((u) => <option key={u.id} value={u.id}>{u.code}</option>)}
               </select>
-              <Button type="submit" variant="dark" disabled={linkState.busy}>Холбох</Button>
-              <Button type="button" variant="danger" disabled={linkState.busy} onClick={() => rejectRegistration(reg)}>Устгах</Button>
+              <Button type="submit" variant="dark" disabled={linkState.busy}>{t('Холбох')}</Button>
+              <Button type="button" variant="danger" disabled={linkState.busy} onClick={() => rejectRegistration(reg)}>{t('Устгах')}</Button>
             </form>
           ))}
           {linkState.error && <p className="units-phone-error" role="alert">{linkState.error}</p>}
@@ -208,34 +209,34 @@ export default function Units() {
 
       <div className="units-toolbar">
         <div className="units-filter">
-          <Tabs label="Орцоор шүүх" items={tabs} value={tab} onChange={(t) => { setTab(t); setPageNo(0) }} />
+          <Tabs label={t('Орцоор шүүх')} items={tabs} value={tab} onChange={(t) => { setTab(t); setPageNo(0) }} />
           <Button variant="dark" onClick={toggleUnitForm} aria-expanded={Boolean(unitForm)}>
-            <AddOutlined sx={{ fontSize: 18 }} /> Тоот нэмэх
+            <AddOutlined sx={{ fontSize: 18 }} />{' '}{t('Тоот нэмэх')}
           </Button>
         </div>
-        <SearchInput value={query} onChange={(v) => { setQuery(v); setPageNo(0) }} placeholder="Тоот эсвэл нэрээр хайх" />
+        <SearchInput value={query} onChange={(v) => { setQuery(v); setPageNo(0) }} placeholder={t('Тоот эсвэл нэрээр хайх')} />
       </div>
 
       {unitForm && (
-        <Card as="form" className="units-add" onSubmit={addUnit} aria-label="Тоот нэмэх">
-          <Field label="Орц">
+        <Card as="form" className="units-add" onSubmit={addUnit} aria-label={t('Тоот нэмэх')}>
+          <Field label={t('Орц')}>
             <select value={unitForm.entrance} onChange={(e) => setUnitForm({ ...unitForm, entrance: e.target.value, code: '' })}>
-              {entranceNumbers.map((n) => <option key={n} value={n}>{n}-р орц</option>)}
-              <option value={newEntrance}>{newEntrance}-р орц (шинэ)</option>
+              {entranceNumbers.map((n) => <option key={n} value={n}>{t('{0}-р орц', n)}</option>)}
+              <option value={newEntrance}>{t('{0}-р орц (шинэ)', newEntrance)}</option>
             </select>
           </Field>
-          <Field label="Тоот">
+          <Field label={t('Тоот')}>
             <input value={unitForm.code} placeholder={suggested} onChange={(e) => setUnitForm({ ...unitForm, code: e.target.value })} />
           </Field>
-          <Field label="Давхар">
+          <Field label={t('Давхар')}>
             <input type="number" min="1" required value={unitForm.floor} onChange={(e) => setUnitForm({ ...unitForm, floor: e.target.value })} />
           </Field>
-          <Field label="Талбай (м²)">
+          <Field label={t('Талбай (м²)')}>
             <input type="number" min="1" step="0.1" required value={unitForm.area} onChange={(e) => setUnitForm({ ...unitForm, area: e.target.value })} />
           </Field>
           <div className="units-add-actions">
-            <Button onClick={toggleUnitForm}>Болих</Button>
-            <Button type="submit" variant="dark" disabled={unitState.busy}>Нэмэх</Button>
+            <Button onClick={toggleUnitForm}>{t('Болих')}</Button>
+            <Button type="submit" variant="dark" disabled={unitState.busy}>{t('Нэмэх')}</Button>
           </div>
           {unitState.error && <p className="units-phone-error" role="alert">{unitState.error}</p>}
           <Toast>{unitState.done}</Toast>
@@ -243,7 +244,7 @@ export default function Units() {
       )}
 
       <div className="units-columns">
-        <Card className="units-list" aria-label="Тоотын жагсаалт">
+        <Card className="units-list" aria-label={t('Тоотын жагсаалт')}>
           <Pager page={page} size={size} total={rows.length} onPage={setPageNo} onSize={setSize} />
           <Table columns={columns} minWidth={620}>
             {shown.map((u) => {
@@ -255,12 +256,12 @@ export default function Units() {
                       {u.code}
                     </button>
                   </td>
-                  <td><span className="units-owner">{u.name ?? '—'}</span></td>
-                  <td className="num dim">{u.area_m2 ? `${Number(u.area_m2)} м²` : '—'}</td>
+                  <td><span className="units-owner">{ts(u.name) ?? '—'}</span></td>
+                  <td className="num dim">{u.area_m2 ? t('{0} м²', Number(u.area_m2)) : '—'}</td>
                   <td className="num">{u.residents}</td>
                   <td>
                     <span className={u.residents ? 'units-app ok' : 'units-app'}>
-                      {u.residents ? 'Бүртгэлтэй' : 'Урилга хүлээж буй'}
+                      {u.residents ? t('Бүртгэлтэй') : t('Урилга хүлээж буй')}
                     </span>
                   </td>
                   <td className={u.debt >= bigDebt ? 'num units-debt bad' : 'num units-debt'}>
@@ -271,39 +272,39 @@ export default function Units() {
             })}
           </Table>
           {error && <p className="units-empty">{error}</p>}
-          {!error && loading && <p className="units-empty">Ачааллаж байна…</p>}
-          {!error && !loading && rows.length === 0 && <p className="units-empty">Тохирох тоот олдсонгүй</p>}
+          {!error && loading && <p className="units-empty">{t('Ачааллаж байна…')}</p>}
+          {!error && !loading && rows.length === 0 && <p className="units-empty">{t('Тохирох тоот олдсонгүй')}</p>}
         </Card>
 
         {sel && (
           <Card as="aside" className="units-detail" aria-labelledby="unit-title">
             <div className="units-detail-head">
               <span className="units-muted">
-                {sel.entrance}-р орц · {sel.floor ? `${sel.floor} давхар · ` : ''}{sel.area_m2 ? `${Number(sel.area_m2)} м²` : ''}
+                {t('{0}-р орц · {1}{2}', sel.entrance, sel.floor ? `${t('{0} давхар ·', sel.floor)} ` : '', sel.area_m2 ? t('{0} м²', Number(sel.area_m2)) : '')}
               </span>
-              <h2 id="unit-title">{sel.code} тоот</h2>
+              <h2 id="unit-title">{t('{0} тоот', sel.code)}</h2>
             </div>
 
             <div>
-              <span className="units-subtitle">Бүртгэлтэй утас · {people.length}</span>
+              <span className="units-subtitle">{t('Бүртгэлтэй утас · {0}', people.length)}</span>
               {people.map((p) => (
                 <ListItem
                   key={p.id}
                   title={p.phone}
-                  hint={p.activated ? 'Идэвхжсэн — апп-д нэвтэрдэг' : 'Хүлээгдэж байна — утсаараа бүртгүүлээгүй'}
+                  hint={p.activated ? t('Идэвхжсэн — апп-д нэвтэрдэг') : t('Хүлээгдэж байна — утсаараа бүртгүүлээгүй')}
                 >
-                  <button type="button" className="units-phone-remove" aria-label={`${p.phone} дугаарыг хасах`} onClick={() => removePhone(p)} disabled={phoneState.busy}>
+                  <button type="button" className="units-phone-remove" aria-label={t('{0} дугаарыг хасах', p.phone)} onClick={() => removePhone(p)} disabled={phoneState.busy}>
                     <CloseOutlined sx={{ fontSize: 18 }} />
                   </button>
                 </ListItem>
               ))}
-              {people.length === 0 && <p className="units-muted">Утас бүртгээгүй — оршин суугч нэвтэрч чадахгүй</p>}
+              {people.length === 0 && <p className="units-muted">{t('Утас бүртгээгүй — оршин суугч нэвтэрч чадахгүй')}</p>}
 
               <form className="units-phone-add" onSubmit={addPhone}>
-                <label className="visually-hidden" htmlFor="new-phone">Шинэ утасны дугаар</label>
+                <label className="visually-hidden" htmlFor="new-phone">{t('Шинэ утасны дугаар')}</label>
                 <input id="new-phone" name="phone" inputMode="tel" placeholder="99112233" maxLength={15} required />
                 <Button type="submit" variant="dark" disabled={phoneState.busy}>
-                  <AddOutlined sx={{ fontSize: 18 }} /> Утас нэмэх
+                  <AddOutlined sx={{ fontSize: 18 }} />{' '}{t('Утас нэмэх')}
                 </Button>
               </form>
               {phoneState.error && <p className="units-phone-error" role="alert">{phoneState.error}</p>}
@@ -311,15 +312,15 @@ export default function Units() {
 
             <div className="units-balance">
               <span className="units-balance-text">
-                <span className="units-muted">Үлдэгдэл</span>
+                <span className="units-muted">{t('Үлдэгдэл')}</span>
                 <span className={`units-balance-value ${debtTone(sel.debt)}`}>
-                  {sel.debt ? money(sel.debt) : 'Өргүй'}
+                  {sel.debt ? money(sel.debt) : t('Өргүй')}
                 </span>
               </span>
-              <Link to="/admin/invoices" className="units-link">Нэхэмжлэл харах →</Link>
+              <Link to="/admin/invoices" className="units-link">{t('Нэхэмжлэл харах →')}</Link>
             </div>
 
-            <span className="units-note">Нэг тоот — нэг бүртгэл. Бүртгэсэн утас бүрээр оршин суугч 144773 руу SMS илгээж баталгаажуулаад нэвтэрнэ.</span>
+            <span className="units-note">{t('Нэг тоот — нэг бүртгэл. Бүртгэсэн утас бүрээр оршин суугч 144773 руу SMS илгээж баталгаажуулаад нэвтэрнэ.')}</span>
           </Card>
         )}
       </div>

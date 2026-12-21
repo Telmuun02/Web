@@ -7,6 +7,7 @@
  */
 
 import Button from './Button'
+import { t } from '../../i18n'
 import './Pager.css'
 
 const sizes = [10, 30, 50, 100]
@@ -23,12 +24,12 @@ export default function Pager({ page, size, total = 0, onPage, onSize }) {
   return (
     <div className="ui-pager">
       <label>
-        Нэг хуудсанд
+        {t('Нэг хуудсанд')}
         <select value={size} onChange={(e) => { onSize(Number(e.target.value)); onPage(0) }}>
           {sizes.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </label>
-      <Button size="small" disabled={page === 0} onClick={() => onPage(page - 1)}>← Өмнөх</Button>
+      <Button size="small" disabled={page === 0} onClick={() => onPage(page - 1)}>{t('← Өмнөх')}</Button>
       <label>
         <input
           key={page}
@@ -36,13 +37,13 @@ export default function Pager({ page, size, total = 0, onPage, onSize }) {
           min="1"
           max={pages}
           defaultValue={page + 1}
-          aria-label="Хуудасны дугаар"
+          aria-label={t('Хуудасны дугаар')}
           onBlur={go}
           onKeyDown={(e) => e.key === 'Enter' && go(e)}
         />
-        / {pages} хуудас
+        {t('/ {0} хуудас', pages)}
       </label>
-      <Button size="small" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}>Дараах →</Button>
+      <Button size="small" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}>{t('Дараах →')}</Button>
     </div>
   )
 }

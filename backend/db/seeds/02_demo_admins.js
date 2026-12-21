@@ -4,7 +4,7 @@
 
 var bcrypt = require('bcryptjs');
 
-var DOMAIN = '@sokh.mn';
+var DOMAIN = '@sukh.mn';
 
 var STAFF = [
   { name: 'Д. Батбаяр', phone: '99001001', position: 'chairman', hired_at: '2019-03-01' },
@@ -18,8 +18,8 @@ var STAFF = [
   { name: 'С. Должин', phone: '99001009', position: 'staff', hired_at: '2018-08-01', active: false },
 ];
 
-var MANAGERS = { 1: 'admin4@sokh.mn', 2: 'admin5@sokh.mn', 3: 'admin6@sokh.mn' };
-var ACCOUNTANTS = ['admin2@sokh.mn', 'admin3@sokh.mn'];
+var MANAGERS = { 1: 'admin4@sukh.mn', 2: 'admin5@sukh.mn', 3: 'admin6@sukh.mn' };
+var ACCOUNTANTS = ['admin2@sukh.mn', 'admin3@sukh.mn'];
 
 function password(n) {
   return String(n).repeat(8).slice(0, 8);

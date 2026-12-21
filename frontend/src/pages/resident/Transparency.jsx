@@ -5,6 +5,7 @@ import ProgressBar from '../../components/UI/ProgressBar'
 import StatCard from '../../components/UI/StatCard'
 import useApi from '../../hooks/useApi'
 import { expenseNames, million, money, monthDay, monthLabel } from '../../utils/format'
+import { t } from '../../i18n'
 import './styles/Transparency.css'
 
 function groupByCategory(expenses) {
@@ -24,9 +25,9 @@ export default function Transparency() {
   if (!data?.published) {
     return (
       <div className="res-transparency">
-        <PageHeader sub="СӨХ-ийн орлого, зарлага" title="Шилэн данс" />
+        <PageHeader sub={t('СӨХ-ийн орлого, зарлага')} title={t('Шилэн данс')} />
         <Card>
-          <span className="dim">{error || (loading ? 'Ачаалж байна…' : 'СӨХ-ийн дарга одоогоор тайлан нийтлээгүй байна')}</span>
+          <span className="dim">{error || (loading ? t('Ачаалж байна…') : t('СӨХ-ийн дарга одоогоор тайлан нийтлээгүй байна'))}</span>
         </Card>
       </div>
     )
@@ -41,11 +42,11 @@ export default function Transparency() {
   return (
     <div className="res-transparency">
       <PageHeader
-        sub={`${published.published_by_name ?? 'СӨХ-ийн дарга'} ${monthDay(published.published_at)}-нд нийтэлсэн`}
-        title="Шилэн данс"
+        sub={t('{0} {1}-нд нийтэлсэн', published.published_by_name ?? t('СӨХ-ийн дарга'), monthDay(published.published_at))}
+        title={t('Шилэн данс')}
       >
         <label className="transparency-month">
-          <span>Сар</span>
+          <span>{t('Сар')}</span>
           <select value={published.period} onChange={(e) => setPeriod(e.target.value)}>
             {months.map((m) => <option key={m.period} value={m.period}>{monthLabel(m.period)}</option>)}
           </select>
@@ -53,20 +54,20 @@ export default function Transparency() {
       </PageHeader>
 
       <div className="transparency-stats">
-        <StatCard label="Цугласан" value={`${million(summary.collected)} сая₮`} note={`Нэхэмжилсний ${percent}%`} />
-        <StatCard label="Зарлага" value={`${million(spent)} сая₮`} note={`${expenses.length} зарлага`} />
+        <StatCard label={t('Цугласан')} value={t('{0} сая₮', million(summary.collected))} note={t('Нэхэмжилсний {0}%', percent)} />
+        <StatCard label={t('Зарлага')} value={t('{0} сая₮', million(spent))} note={t('{0} зарлага', expenses.length)} />
         <StatCard
-          label="Сарын үлдэгдэл"
-          value={`${balance < 0 ? '−' : '+'}${million(Math.abs(balance))} сая₮`}
-          note={balance < 0 ? 'Нөөц сангаас зарцуулсан' : 'Нөөц санд нэмэгдсэн'}
+          label={t('Сарын үлдэгдэл')}
+          value={t('{0}{1} сая₮', balance < 0 ? '−' : '+', million(Math.abs(balance)))}
+          note={balance < 0 ? t('Нөөц сангаас зарцуулсан') : t('Нөөц санд нэмэгдсэн')}
           tone={balance < 0 ? 'bad' : undefined}
         />
-        <StatCard label="Нөөц сан" value={`${million(reserve)} сая₮`} note="Өнөөдрийн байдлаар" />
+        <StatCard label={t('Нөөц сан')} value={t('{0} сая₮', million(reserve))} note={t('Өнөөдрийн байдлаар')} />
       </div>
 
       <div className="transparency-columns">
-        <Card title="Зарлага хаашаа зарцуулагдсан" sub={`Нийт ${money(spent)}`} className="transparency-expenses">
-          {groups.length === 0 && <span className="dim">Энэ сард зарлага бүртгэгдээгүй</span>}
+        <Card title={t('Зарлага хаашаа зарцуулагдсан')} sub={t('Нийт {0}', money(spent))} className="transparency-expenses">
+          {groups.length === 0 && <span className="dim">{t('Энэ сард зарлага бүртгэгдээгүй')}</span>}
           {groups.map((g) => (
             <div key={g.category} className="transparency-group">
               <div className="transparency-group-head">
@@ -85,13 +86,13 @@ export default function Transparency() {
           ))}
         </Card>
 
-        <Card title="Төлөлт" sub={`${summary.units} айлаас ${summary.paid_units} нь бүрэн төлсөн`} className="transparency-entrances">
+        <Card title={t('Төлөлт')} sub={t('{0} айлаас {1} нь бүрэн төлсөн', summary.units, summary.paid_units)} className="transparency-entrances">
           {entrances.map((e) => {
             const value = e.units ? Math.round((e.paid_units / e.units) * 100) : 0
             return (
               <div key={e.entrance} className="transparency-entrance">
                 <div className="transparency-entrance-head">
-                  <span>{e.entrance}-р орц</span>
+                  <span>{t('{0}-р орц', e.entrance)}</span>
                   <b>{value}%</b>
                 </div>
                 <ProgressBar value={value} color="var(--yellow)" size={12} />

@@ -4,6 +4,7 @@ import Button from '../../components/UI/Button'
 import PageHeader from '../../components/UI/PageHeader'
 import useApi from '../../hooks/useApi'
 import useNow from '../../hooks/useNow'
+import { t, ts } from '../../i18n'
 import './styles/Cameras.css'
 
 function sync(video, epoch) {
@@ -23,18 +24,18 @@ export default function Cameras() {
 
   return (
     <div className="res-cameras">
-      <PageHeader sub={`Нийтийн талбай · ${list.length} камер`} title="Камер" />
+      <PageHeader sub={t('Нийтийн талбай · {0} камер', list.length)} title={t('Камер')} />
 
       {cam && (
         <div className="cm-columns">
-          <section className="cm-main" aria-label="Сонгосон камер">
+          <section className="cm-main" aria-label={t('Сонгосон камер')}>
             <div key={cam.id} ref={viewRef} className="cm-view">
               {failed[cam.id] ? (
-                <span className="cm-off">Дохио алга</span>
+                <span className="cm-off">{t('Дохио алга')}</span>
               ) : (
                 <video
                   src={src(cam)}
-                  aria-label={`${cam.name} камерын шууд дүрс`}
+                  aria-label={t('{0} камерын шууд дүрс', ts(cam.name))}
                   muted
                   autoPlay
                   loop
@@ -43,20 +44,20 @@ export default function Cameras() {
                   onError={() => setFailed((f) => ({ ...f, [cam.id]: true }))}
                 />
               )}
-              <span className="cm-live"><span className="cm-dot" />ШУУД</span>
+              <span className="cm-live"><span className="cm-dot" />{t('ШУУД')}</span>
               <span className="cm-clock">{new Date(now).toLocaleTimeString('en-GB')}</span>
-              <span className="cm-name">{cam.name}</span>
+              <span className="cm-name">{ts(cam.name)}</span>
             </div>
 
             <div className="cm-actions">
               <Button variant="dark" onClick={() => viewRef.current.requestFullscreen?.()}>
-                <FullscreenOutlined sx={{ fontSize: 18 }} /> Бүтэн дэлгэцээр
+                <FullscreenOutlined sx={{ fontSize: 18 }} />{' '}{t('Бүтэн дэлгэцээр')}
               </Button>
             </div>
-            <span className="cm-note">Зөвхөн нийтийн талбайн камер харагдана. Бичлэг 7 хоног хадгалагдаж, хэн үзсэн нь бүртгэгдэнэ.</span>
+            <span className="cm-note">{t('Зөвхөн нийтийн талбайн камер харагдана. Бичлэг 7 хоног хадгалагдаж, хэн үзсэн нь бүртгэгдэнэ.')}</span>
           </section>
 
-          <section className="cm-list" aria-label="Камерын жагсаалт">
+          <section className="cm-list" aria-label={t('Камерын жагсаалт')}>
             {list.map((c) => (
               <button
                 key={c.id}
@@ -66,8 +67,8 @@ export default function Cameras() {
                 onClick={() => setSelectedId(c.id)}
               >
                 <video src={`${src(c)}#t=2`} muted preload="metadata" aria-hidden="true" />
-                <span className="cm-item-live"><span className="cm-dot small" />ШУУД</span>
-                <span className="cm-item-name">{c.name}</span>
+                <span className="cm-item-live"><span className="cm-dot small" />{t('ШУУД')}</span>
+                <span className="cm-item-name">{ts(c.name)}</span>
               </button>
             ))}
           </section>

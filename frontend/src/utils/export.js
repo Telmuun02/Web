@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 const table = (t) => `<h2>${esc(t.title)}</h2><table>
@@ -6,7 +8,7 @@ ${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).j
 
 export async function printReport(title, sub, tables) {
   const win = window.open('', '_blank')
-  if (!win) throw new Error('Шинэ цонх нээгдсэнгүй — popup зөвшөөрнө үү')
+  if (!win) throw new Error(t('Шинэ цонх нээгдсэнгүй — popup зөвшөөрнө үү'))
   try {
     const list = await tables
     win.document.write(`<!doctype html><html lang="mn"><head><meta charset="utf-8"><title>${esc(title)}</title>

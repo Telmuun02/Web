@@ -7,14 +7,15 @@ import Badge from '../../components/UI/Badge'
 import Button from '../../components/UI/Button'
 import useApi from '../../hooks/useApi'
 import { positionNames } from '../../utils/format'
+import { t } from '../../i18n'
 import './styles/Super.css'
 
 const columns = [
-  { label: 'Нэр' },
-  { label: 'Имэйл' },
-  { label: 'Албан тушаал' },
-  { label: 'Төлөв' },
-  { label: 'Үйлдэл', width: 120 },
+  { label: t('Нэр') },
+  { label: t('Имэйл') },
+  { label: t('Албан тушаал') },
+  { label: t('Төлөв') },
+  { label: t('Үйлдэл'), width: 120 },
 ]
 
 export default function SuperAdmins() {
@@ -33,7 +34,7 @@ export default function SuperAdmins() {
 
   return (
     <div className="super">
-      <PageHeader sub="Өөрт харьяалагдах ажилтнуудын бүртгэлийг хянана" title="Админууд ба эрх" />
+      <PageHeader sub={t('Өөрт харьяалагдах ажилтнуудын бүртгэлийг хянана')} title={t('Админууд ба эрх')} />
       {(error || loadError) && <p role="alert">{error || loadError}</p>}
 
       <Card>
@@ -44,11 +45,11 @@ export default function SuperAdmins() {
               <td className="dim">{a.email}</td>
               <td>{positionNames[a.position] || a.position}</td>
               <td>
-                <Badge tone={a.active ? 'green' : 'red'} small>{a.active ? 'Идэвхтэй' : 'Хаасан'}</Badge>
+                <Badge tone={a.active ? 'green' : 'red'} small>{a.active ? t('Идэвхтэй') : t('Хаасан')}</Badge>
               </td>
               <td>
                 <Button size="small" variant={a.active ? 'danger' : 'outline'} onClick={() => toggle(a)}>
-                  {a.active ? 'Хаах' : 'Сэргээх'}
+                  {a.active ? t('Хаах') : t('Сэргээх')}
                 </Button>
               </td>
             </tr>

@@ -50,7 +50,7 @@ async function seed(knex) {
   await knex('meetings').del();
   await knex('polls').whereIn('title', voteTitles).whereNotIn('id', knex('poll_votes').select('poll_id')).del();
 
-  var chairman = await knex('admins').where({ email: 'admin1@sokh.mn' }).first();
+  var chairman = await knex('admins').where({ email: 'admin1@sukh.mn' }).first();
   var createdBy = chairman ? chairman.id : null;
 
   for (var def of MEETINGS) {

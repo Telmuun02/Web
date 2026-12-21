@@ -14,41 +14,42 @@ import api from '../../api/client'
 import useApi from '../../hooks/useApi'
 import useTabParam from '../../hooks/useTabParam'
 import { methodNames, money, monthDay, monthOf } from '../../utils/format'
+import { t, ts } from '../../i18n'
 import './styles/Invoices.css'
 
 const statusInfo = {
-  unpaid: { label: 'Төлөгдөөгүй', tone: 'gray' },
-  partial: { label: 'Хэсэгчилсэн', tone: 'orange' },
-  paid: { label: 'Төлөгдсөн', tone: 'green' },
-  overdue: { label: 'Хугацаа хэтэрсэн', tone: 'red' },
+  unpaid: { label: t('Төлөгдөөгүй'), tone: 'gray' },
+  partial: { label: t('Хэсэгчилсэн'), tone: 'orange' },
+  paid: { label: t('Төлөгдсөн'), tone: 'green' },
+  overdue: { label: t('Хугацаа хэтэрсэн'), tone: 'red' },
 }
 
 const tabs = [
-  { key: 'all', label: 'Бүгд' },
-  { key: 'unpaid', label: 'Төлөгдөөгүй' },
-  { key: 'partial', label: 'Хэсэгчилсэн' },
-  { key: 'paid', label: 'Төлөгдсөн' },
-  { key: 'overdue', label: 'Хэтэрсэн' },
-  { key: 'debtors', label: 'Өр ихтэй' },
+  { key: 'all', label: t('Бүгд') },
+  { key: 'unpaid', label: t('Төлөгдөөгүй') },
+  { key: 'partial', label: t('Хэсэгчилсэн') },
+  { key: 'paid', label: t('Төлөгдсөн') },
+  { key: 'overdue', label: t('Хэтэрсэн') },
+  { key: 'debtors', label: t('Өр ихтэй') },
 ]
 
 const invoiceColumns = [
-  { label: 'Тоот' },
-  { label: 'Оршин суугч' },
-  { label: 'Сар' },
-  { label: 'Дүн', align: 'right' },
-  { label: 'Төлсөн', align: 'right' },
-  { label: 'Үлдэгдэл', align: 'right' },
-  { label: 'Төлөв' },
-  { label: 'Сүүлийн төлбөр' },
-  { label: 'Үйлдэл', align: 'right' },
+  { label: t('Тоот') },
+  { label: t('Оршин суугч') },
+  { label: t('Сар') },
+  { label: t('Дүн'), align: 'right' },
+  { label: t('Төлсөн'), align: 'right' },
+  { label: t('Үлдэгдэл'), align: 'right' },
+  { label: t('Төлөв') },
+  { label: t('Сүүлийн төлбөр') },
+  { label: t('Үйлдэл'), align: 'right' },
 ]
 
 const debtorColumns = [
-  { label: 'Тоот' },
-  { label: 'Орц / давхар' },
-  { label: 'Өр', align: 'right' },
-  { label: 'Хэтэрсэн' },
+  { label: t('Тоот') },
+  { label: t('Орц / давхар') },
+  { label: t('Өр'), align: 'right' },
+  { label: t('Хэтэрсэн') },
 ]
 
 function lastLabel(p) {
@@ -59,8 +60,8 @@ function toRow(inv) {
   return {
     id: inv.id,
     unit: inv.unit_code,
-    name: inv.resident_name ?? '—',
-    period: `${monthOf(inv.period)}-р сар`,
+    name: ts(inv.resident_name) ?? '—',
+    period: t('{0}-р сар', monthOf(inv.period)),
     total: inv.amount,
     paid: inv.paid,
     status: inv.status,
@@ -100,7 +101,7 @@ export default function Invoices() {
       const payment = await api.post(`/admin/invoices/${invoice.id}/payments`, { amount, method, note })
       reload()
       reloadCounts()
-      setToast(`${invoice.unit} тоотод ${money(payment.amount)} бүртгэгдлээ`)
+      setToast(t('{0} тоотод {1} бүртгэгдлээ', invoice.unit, money(payment.amount)))
     } catch (err) {
       setToast(err.message)
     }
@@ -110,39 +111,39 @@ export default function Invoices() {
   return (
     <div className="invoices">
       <LiveBar page="invoices" />
-      <PageHeader sub={`${now.getFullYear()} оны ${now.getMonth() + 1}-р сар`} title="Нэхэмжлэл ба төлбөр" />
+      <PageHeader sub={t('{0} оны {1}-р сар', now.getFullYear(), now.getMonth() + 1)} title={t('Нэхэмжлэл ба төлбөр')} />
 
       <div className="inv-toolbar">
         <Tabs
-          label="Төлөвөөр шүүх"
+          label={t('Төлөвөөр шүүх')}
           items={tabs.map((t) => ({ ...t, count: tabCounts[t.key] }))}
           value={tab}
           onChange={(key) => { setTab(key); setPage(0) }}
         />
-        <SearchInput value={query} onChange={(value) => { setQuery(value); setPage(0) }} placeholder="Тоот эсвэл нэрээр хайх" />
+        <SearchInput value={query} onChange={(value) => { setQuery(value); setPage(0) }} placeholder={t('Тоот эсвэл нэрээр хайх')} />
       </div>
 
       <Toast>{toast}</Toast>
 
       {tab === 'debtors' ? (
-        <Card aria-label="Өр ихтэй тоотууд">
+        <Card aria-label={t('Өр ихтэй тоотууд')}>
           <p className="inv-debtors-total">
-            {debtors.length} тоот · нийт өр <strong>{money(totalDebt)}</strong>
+            {t('{0} тоот · нийт өр', debtors.length)}{' '}<strong>{money(totalDebt)}</strong>
           </p>
           <Table columns={debtorColumns} minWidth={460}>
             {debtors.map((d) => (
               <tr key={d.unit_id}>
                 <td className="bold">{d.code}</td>
-                <td>{d.entrance}-р орц, {d.floor} давхар</td>
+                <td>{t('{0}-р орц, {1} давхар', d.entrance, d.floor)}</td>
                 <td className="num bold">{money(d.debt)}</td>
-                <td><Badge tone={d.months >= 2 ? 'red' : 'orange'}>{d.months} сар</Badge></td>
+                <td><Badge tone={d.months >= 2 ? 'red' : 'orange'}>{t('{0} сар', d.months)}</Badge></td>
               </tr>
             ))}
           </Table>
-          {debtors.length === 0 && <p className="inv-empty">Өртэй тоот алга</p>}
+          {debtors.length === 0 && <p className="inv-empty">{t('Өртэй тоот алга')}</p>}
         </Card>
       ) : (
-        <Card aria-label="Нэхэмжлэлийн жагсаалт">
+        <Card aria-label={t('Нэхэмжлэлийн жагсаалт')}>
           <Pager page={page} size={size} total={counts[tab]} onPage={setPage} onSize={setSize} />
           <Table columns={invoiceColumns} minWidth={820}>
             {rows.map((r) => (
@@ -157,15 +158,15 @@ export default function Invoices() {
                 <td className="dim">{r.last}</td>
                 <td className="num">
                   {r.status !== 'paid' && (
-                    <Button size="small" onClick={() => { setSelected(r); setToast('') }}>Гараар бүртгэх</Button>
+                    <Button size="small" onClick={() => { setSelected(r); setToast('') }}>{t('Гараар бүртгэх')}</Button>
                   )}
                 </td>
               </tr>
             ))}
           </Table>
           {error && <p className="inv-empty">{error}</p>}
-          {!error && loading && <p className="inv-empty">Ачааллаж байна…</p>}
-          {!error && !loading && rows.length === 0 && <p className="inv-empty">Тохирох нэхэмжлэл олдсонгүй</p>}
+          {!error && loading && <p className="inv-empty">{t('Ачааллаж байна…')}</p>}
+          {!error && !loading && rows.length === 0 && <p className="inv-empty">{t('Тохирох нэхэмжлэл олдсонгүй')}</p>}
         </Card>
       )}
 

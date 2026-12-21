@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react'
 import CloseOutlined from '@mui/icons-material/CloseOutlined'
 import Card from './Card'
+import { t } from '../../i18n'
 import './Dialog.css'
 
 export default function Dialog({ title, sub, onClose, children }) {
@@ -29,7 +30,7 @@ export default function Dialog({ title, sub, onClose, children }) {
         title={title}
         sub={sub}
         action={(
-          <button type="button" className="ui-dialog-close" aria-label="Хаах" onClick={() => ref.current.close()}>
+          <button type="button" className="ui-dialog-close" aria-label={t('Хаах')} onClick={() => ref.current.close()}>
             <CloseOutlined sx={{ fontSize: 20 }} />
           </button>
         )}

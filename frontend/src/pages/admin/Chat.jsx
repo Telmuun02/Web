@@ -9,6 +9,7 @@ import api from '../../api/client'
 import useApi from '../../hooks/useApi'
 import useChatRoom from '../../hooks/useChatRoom'
 import { monthDay } from '../../utils/format'
+import { t } from '../../i18n'
 import './styles/Chat.css'
 
 const quickReplies = ['Шалгаад хариу өгье', 'Засварчин өнөөдөр очно', 'Баримт имэйлээр очно', 'Баярлалаа!']
@@ -57,23 +58,23 @@ export default function Chat() {
   }
 
   const head = chat.info?.header
-  const sub = isGroup ? 'Орцны бүх оршин суугч харна · зүй бус мессежийг нууж болно' : (head?.phones ?? []).join(' · ')
+  const sub = isGroup ? t('Орцны бүх оршин суугч харна · зүй бус мессежийг нууж болно') : (head?.phones ?? []).join(' · ')
 
   return (
     <div className="admin-chat">
       <PageHeader
-        sub="Оршин суугчидтай шууд харилцах"
-        title="Чат"
-        note={<span className="admin-chat-live"><i aria-hidden="true" />ШУУД · {unreadTotal} уншаагүй</span>}
+        sub={t('Оршин суугчидтай шууд харилцах')}
+        title={t('Чат')}
+        note={<span className="admin-chat-live"><i aria-hidden="true" />{t('ШУУД · {0} уншаагүй', unreadTotal)}</span>}
       />
 
       <Tabs
-        label="Чатын төрөл"
+        label={t('Чатын төрөл')}
         value={tab}
         onChange={changeTab}
         items={[
-          { key: 'inbox', label: 'Оршин суугчид', count: unreadTotal },
-          { key: 'groups', label: 'Орцны группүүд' },
+          { key: 'inbox', label: t('Оршин суугчид'), count: unreadTotal },
+          { key: 'groups', label: t('Орцны группүүд') },
         ]}
       />
 
@@ -82,7 +83,7 @@ export default function Chat() {
       <div className={room ? 'admin-chat-columns has-room' : 'admin-chat-columns'}>
         <div className="admin-chat-list">
           {tab === 'inbox' && (
-            <SearchInput value={q} onChange={setQ} placeholder="Тоот эсвэл нэрээр хайж бичих" />
+            <SearchInput value={q} onChange={setQ} placeholder={t('Тоот эсвэл нэрээр хайж бичих')} />
           )}
           {tab === 'inbox' && q.trim() && found.slice(0, 8).map((u) => (
             <button
@@ -93,34 +94,34 @@ export default function Chat() {
             >
               <span className="admin-chat-av" aria-hidden="true">{u.code.split('-')[0]}</span>
               <span className="admin-chat-item-text">
-                <strong>{u.code} тоот</strong>
-                <span className="admin-chat-last">{u.name || 'Оршин суугч бүртгэлгүй'}</span>
+                <strong>{t('{0} тоот', u.code)}</strong>
+                <span className="admin-chat-last">{u.name || t('Оршин суугч бүртгэлгүй')}</span>
               </span>
             </button>
           ))}
-          {tab === 'inbox' && !q.trim() && threads.map((t) => (
+          {tab === 'inbox' && !q.trim() && threads.map((thread) => (
             <button
-              key={t.room}
+              key={thread.room}
               type="button"
-              aria-pressed={t.room === room}
-              className={t.room === room ? 'admin-chat-item on' : 'admin-chat-item'}
-              onClick={() => select(t.room)}
+              aria-pressed={thread.room === room}
+              className={thread.room === room ? 'admin-chat-item on' : 'admin-chat-item'}
+              onClick={() => select(thread.room)}
             >
-              <span className="admin-chat-av" aria-hidden="true">{t.unit.code.split('-')[0]}</span>
+              <span className="admin-chat-av" aria-hidden="true">{thread.unit.code.split('-')[0]}</span>
               <span className="admin-chat-item-text">
                 <span className="admin-chat-item-top">
-                  <strong>{t.unit.code} тоот</strong>
-                  <small>{shortTime(t.last?.created_at)}</small>
+                  <strong>{t('{0} тоот', thread.unit.code)}</strong>
+                  <small>{shortTime(thread.last?.created_at)}</small>
                 </span>
-                <span className={t.unread ? 'admin-chat-last unread' : 'admin-chat-last'}>
-                  {t.last ? `${t.last.sender.type === 'admin' ? 'СӨХ: ' : ''}${t.last.body}` : ''}
+                <span className={thread.unread ? 'admin-chat-last unread' : 'admin-chat-last'}>
+                  {thread.last ? `${thread.last.sender.type === 'admin' ? `${t('СӨХ:')} ` : ''}${thread.last.body}` : ''}
                 </span>
               </span>
-              {t.unread > 0 && <span className="admin-chat-badge">{t.unread}</span>}
+              {thread.unread > 0 && <span className="admin-chat-badge">{thread.unread}</span>}
             </button>
           ))}
           {tab === 'inbox' && !q.trim() && !threads.length && data && (
-            <p className="admin-chat-empty">Чат алга. Дээрх хайлтаар тоот олж бичих эсвэл оршин суугч "СӨХ" чатад бичмэгц энд гарна.</p>
+            <p className="admin-chat-empty">{t('Чат алга. Дээрх хайлтаар тоот олж бичих эсвэл оршин суугч "СӨХ" чатад бичмэгц энд гарна.')}</p>
           )}
 
           {tab === 'groups' && groups.map((g) => (
@@ -134,28 +135,28 @@ export default function Chat() {
               <span className="admin-chat-av group" aria-hidden="true">{g.entrance.number}</span>
               <span className="admin-chat-item-text">
                 <span className="admin-chat-item-top">
-                  <strong>{g.entrance.number}-р орцны групп</strong>
+                  <strong>{t('{0}-р орцны групп', g.entrance.number)}</strong>
                   <small>{shortTime(g.last?.created_at)}</small>
                 </span>
                 <span className="admin-chat-last">
-                  {g.last ? `${g.last.sender.name}: ${g.last.body}` : `${g.homes} айл · мессеж алга`}
+                  {g.last ? `${g.last.sender.name}: ${g.last.body}` : t('{0} айл · мессеж алга', g.homes)}
                 </span>
               </span>
             </button>
           ))}
           {tab === 'groups' && (
             <p className="admin-chat-empty">
-              Ажилтан группт бичиж, зүй бус мессежийг нууж болно. Оршин суугчдын бие биедээ бичсэн хувийн мессеж байхгүй.
+              {t('Ажилтан группт бичиж, зүй бус мессежийг нууж болно. Оршин суугчдын бие биедээ бичсэн хувийн мессеж байхгүй.')}
             </p>
           )}
         </div>
 
-        <section className="admin-chat-room" aria-label="Нээлттэй чат">
-          {!room && <p className="admin-chat-placeholder">Зүүн талаас чат сонгоно уу</p>}
+        <section className="admin-chat-room" aria-label={t('Нээлттэй чат')}>
+          {!room && <p className="admin-chat-placeholder">{t('Зүүн талаас чат сонгоно уу')}</p>}
           {room && (
             <>
               <header className="admin-chat-head">
-                <button type="button" className="admin-chat-back" aria-label="Жагсаалт руу буцах" onClick={() => select(null)}>
+                <button type="button" className="admin-chat-back" aria-label={t('Жагсаалт руу буцах')} onClick={() => select(null)}>
                   <ArrowBackRounded sx={{ fontSize: 20 }} />
                 </button>
                 <span className={isGroup ? 'admin-chat-av group' : 'admin-chat-av'} aria-hidden="true">
@@ -170,10 +171,10 @@ export default function Chat() {
                 chat={chat}
                 me={{ type: 'admin' }}
                 adminSide
-                placeholder="Хариу бичих…"
+                placeholder={t('Хариу бичих…')}
                 quick={quickReplies}
                 actions={isGroup ? (m) => (
-                  <button type="button" onClick={() => toggleHidden(m)}>{m.hidden ? 'Харуулах' : 'Нуух'}</button>
+                  <button type="button" onClick={() => toggleHidden(m)}>{m.hidden ? t('Харуулах') : t('Нуух')}</button>
                 ) : undefined}
               />
             </>

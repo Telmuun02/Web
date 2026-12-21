@@ -1,11 +1,12 @@
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined'
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined'
 import { useTheme } from './useTheme'
+import { t } from '../i18n'
 
 export default function ThemeToggle({ className, labelClassName }) {
   const { theme, toggle } = useTheme()
   const dark = theme === 'dark'
-  const label = dark ? 'Цайвар горим' : 'Бараан горим'
+  const label = dark ? t('Цайвар горим') : t('Бараан горим')
   const Icon = dark ? LightModeOutlined : DarkModeOutlined
 
   return (

@@ -4,9 +4,10 @@ import ChatThread from '../../components/Chat/ChatThread'
 import useApi from '../../hooks/useApi'
 import useChatRoom from '../../hooks/useChatRoom'
 import useTabParam from '../../hooks/useTabParam'
+import { t, ts } from '../../i18n'
 import './styles/Chat.css'
 
-const positionLabel = { chairman: 'СӨХ-ийн дарга', accountant: 'Нягтлан', technician: 'Засварчин', staff: 'Ажилтан' }
+const positionLabel = { chairman: t('СӨХ-ийн дарга'), accountant: t('Нягтлан'), technician: t('Засварчин'), staff: t('Ажилтан') }
 
 export default function Chat() {
   const { user } = useOutletContext()
@@ -22,20 +23,20 @@ export default function Chat() {
   const isGroup = room.key === 'entrance'
 
   const homes = Object.values(data.neighbors.reduce((map, n) => {
-    if (n.unitId !== user.unit_id && !map[n.unitId]) map[n.unitId] = { key: n.unitId, name: n.name }
+    if (n.unitId !== user.unit_id && !map[n.unitId]) map[n.unitId] = { key: n.unitId, name: ts(n.name) }
     return map
   }, {}))
 
   const people = isGroup
     ? homes.slice(0, 8)
-    : data.staff.map((s) => ({ key: s.id, name: s.name, sub: positionLabel[s.position] ?? 'Ажилтан', admin: true }))
+    : data.staff.map((s) => ({ key: s.id, name: s.name, sub: positionLabel[s.position] ?? t('Ажилтан'), admin: true }))
 
-  const subtitle = isGroup ? `${data.homes} айл` : 'СӨХ-ийн ажилтан хариулна'
+  const subtitle = isGroup ? t('{0} айл', data.homes) : t('СӨХ-ийн ажилтан хариулна')
 
   return (
     <div className="res-chat">
-      <aside className="res-chat-rooms" aria-label="Чатууд">
-        <h1>Чат</h1>
+      <aside className="res-chat-rooms" aria-label={t('Чатууд')}>
+        <h1>{t('Чат')}</h1>
         {data.rooms.map((r) => {
           const on = r.key === room.key
           return (
@@ -47,43 +48,43 @@ export default function Chat() {
               onClick={() => setKey(r.key)}
             >
               <span className={r.key === 'soh' ? 'res-chat-room-icon soh' : 'res-chat-room-icon'} aria-hidden="true">
-                {r.key === 'soh' ? 'С' : r.title[0]}
+                {r.key === 'soh' ? t('С') : r.title[0]}
               </span>
               <span className="res-chat-room-text">
-                <strong>{r.title}</strong>
-                <span>{r.last ? `${r.last.sender.name}: ${r.last.body}` : 'Мессеж алга'}</span>
+                <strong>{ts(r.title)}</strong>
+                <span>{r.last ? `${ts(r.last.sender.name)}: ${r.last.body}` : t('Мессеж алга')}</span>
               </span>
               {!on && r.unread > 0 && <span className="res-chat-badge">{r.unread}</span>}
             </button>
           )
         })}
         <p className="res-chat-note">
-          Групп чатад зөвхөн {data.rooms[0].title.replace(' групп', '')} оршин суугчид нэгдэнэ. Зүй бус мессежийг СӨХ нууж болно.
+          {t('Групп чатад зөвхөн {0} оршин суугчид нэгдэнэ. Зүй бус мессежийг СӨХ нууж болно.', ts(data.rooms[0].title.replace(' групп', '')))}
         </p>
       </aside>
 
       <section className="res-chat-main" aria-labelledby="res-chat-title">
         <header className="res-chat-head">
-          <h2 id="res-chat-title">{isGroup ? room.title : 'СӨХ-тэй чат'}</h2>
+          <h2 id="res-chat-title">{isGroup ? ts(room.title) : t('СӨХ-тэй чат')}</h2>
           <span className="res-chat-live"><i aria-hidden="true" />{subtitle}</span>
         </header>
         <ChatThread
           chat={chat}
           me={{ type: 'user', id: user.id }}
-          placeholder={isGroup ? 'Хөршүүддээ бичих…' : 'СӨХ-д бичих…'}
+          placeholder={isGroup ? t('Хөршүүддээ бичих…') : t('СӨХ-д бичих…')}
           banner={isGroup && data.pinned && (
             <Link to="/news" className="res-chat-pinned">
               <PushPinOutlined sx={{ fontSize: 16 }} />
-              <span><strong>Тогтоосон · СӨХ:</strong> {data.pinned.title}</span>
+              <span><strong>{t('Тогтоосон · СӨХ:')}</strong> {data.pinned.title}</span>
             </Link>
           )}
         />
       </section>
 
-      <aside className="res-chat-side" aria-label="Чатын мэдээлэл">
+      <aside className="res-chat-side" aria-label={t('Чатын мэдээлэл')}>
         <section className="res-chat-people" aria-labelledby="res-chat-people-title">
           <h2 id="res-chat-people-title">
-            {isGroup ? `Хөршүүд · ${homes.length}` : 'СӨХ-ийн ажилтан'}
+            {isGroup ? t('Хөршүүд · {0}', homes.length) : t('СӨХ-ийн ажилтан')}
           </h2>
           {people.map((p) => (
             <div key={p.key} className="res-chat-person">
@@ -98,8 +99,8 @@ export default function Chat() {
           ))}
         </section>
         <Link to="/requests" className="res-chat-cta">
-          <strong>Засвар хэрэгтэй юу?</strong>
-          <span>Чатад бичихээс илүү хурдан шийдэгдэхийн тулд засварын хүсэлт илгээгээрэй →</span>
+          <strong>{t('Засвар хэрэгтэй юу?')}</strong>
+          <span>{t('Чатад бичихээс илүү хурдан шийдэгдэхийн тулд засварын хүсэлт илгээгээрэй →')}</span>
         </Link>
       </aside>
     </div>

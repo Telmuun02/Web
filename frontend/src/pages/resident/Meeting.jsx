@@ -1,9 +1,10 @@
 import CallRoom from '../../components/Meeting/CallRoom'
 import RecordingList from '../../components/Meeting/RecordingList'
 import useApi from '../../hooks/useApi'
+import { t } from '../../i18n'
 import './styles/Meeting.css'
 
-const weekdays = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба']
+const weekdays = [t('Ням'), t('Даваа'), t('Мягмар'), t('Лхагва'), t('Пүрэв'), t('Баасан'), t('Бямба')]
 
 function hhmm(d) {
   return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -16,14 +17,14 @@ function MeetingCard({ meeting }) {
   return (
     <section className="mt-hero" aria-label={meeting.title}>
       <span className="mt-date">
-        <span className="mt-date-month">{startsAt.getMonth() + 1}-р сар</span>
+        <span className="mt-date-month">{t('{0}-р сар', startsAt.getMonth() + 1)}</span>
         <span className="mt-date-day">{startsAt.getDate()}</span>
       </span>
       <div className="mt-hero-text">
-        <span className="mt-soon">{startsAt <= new Date() ? 'Хурал явагдаж байна' : 'Удахгүй эхэлнэ'}</span>
+        <span className="mt-soon">{startsAt <= new Date() ? t('Хурал явагдаж байна') : t('Удахгүй эхэлнэ')}</span>
         <h1>{meeting.title}</h1>
         <span className="mt-when">
-          {weekdays[startsAt.getDay()]}, {startsAt.getMonth() + 1}-р сарын {startsAt.getDate()} · {hhmm(startsAt)}–{hhmm(endsAt)} · {meeting.location}
+          {t('{0}, {1}-р сарын {2} · {3}–{4} · {5}', weekdays[startsAt.getDay()], startsAt.getMonth() + 1, startsAt.getDate(), hhmm(startsAt), hhmm(endsAt), meeting.location)}
         </span>
       </div>
     </section>
@@ -34,7 +35,7 @@ export default function Meeting() {
   const { data, error } = useApi('/resident/meeting', null, { fallback: null, live: ['meetings'] })
 
   if (error && !data) return <div className="res-meeting"><p role="alert">{error}</p></div>
-  if (!data) return <div className="res-meeting"><p>Ачааллаж байна…</p></div>
+  if (!data) return <div className="res-meeting"><p>{t('Ачааллаж байна…')}</p></div>
 
   return (
     <div className="res-meeting">

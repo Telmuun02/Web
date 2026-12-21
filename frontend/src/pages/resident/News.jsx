@@ -8,6 +8,7 @@ import PollSummary from '../../components/Feed/PollSummary'
 import api from '../../api/client'
 import useApi from '../../hooks/useApi'
 import { monthDay } from '../../utils/format'
+import { t, ts } from '../../i18n'
 import './styles/News.css'
 
 function PollCard({ poll, onVoted }) {
@@ -29,24 +30,24 @@ function PollCard({ poll, onVoted }) {
   return (
     <FeedPost
       post={{ id: poll.id, title: poll.title, body: poll.description, created_at: poll.starts_at, comment_count: poll.comment_count }}
-      meta="Бүх айл"
-      tag={`Санал хураалт · ${monthDay(poll.ends_at)} хүртэл`}
+      meta={t('Бүх айл')}
+      tag={t('Санал хураалт · {0} хүртэл', monthDay(poll.ends_at))}
       type="polls"
     >
 
       {voted ? (
         <div className="nw-results">
           <span role="status" className="nw-mine">
-            Таны санал: {poll.options.find((o) => o.id === poll.my_option_id)?.label}
+            {t('Таны санал: {0}', ts(poll.options.find((o) => o.id === poll.my_option_id)?.label))}
           </span>
           <button type="button" className="nw-change" onClick={() => setState((s) => ({ ...s, changing: true }))}>
-            Саналаа өөрчлөх
+            {t('Саналаа өөрчлөх')}
           </button>
           {poll.options.map((o, i) => {
             const percent = total ? Math.round((o.votes / total) * 100) : 0
             return (
               <div key={o.id} className="nw-result">
-                <div className="nw-result-head"><span>{o.label}</span><span>{percent}%</span></div>
+                <div className="nw-result-head"><span>{ts(o.label)}</span><span>{percent}%</span></div>
                 <ProgressBar value={percent} color={i === 0 ? 'var(--accent)' : 'var(--field-border)'} track="var(--line-soft)" />
               </div>
             )
@@ -63,7 +64,7 @@ function PollCard({ poll, onVoted }) {
               aria-pressed={state.changing ? o.id === poll.my_option_id : undefined}
               onClick={() => vote(o.id)}
             >
-              {o.label}
+              {ts(o.label)}
             </button>
           ))}
         </div>
@@ -71,7 +72,7 @@ function PollCard({ poll, onVoted }) {
 
       <Toast>{state.message}</Toast>
       <span className="nw-poll-info small">
-        {poll.voted_units}/{poll.total_units} айл санал өгсөн{poll.threshold_percent > 0 && ` · босго ${poll.threshold_percent}%`}
+        {t('{0}/{1} айл санал өгсөн{2}', poll.voted_units, poll.total_units, poll.threshold_percent > 0 && ` ${t('· босго {0}%', poll.threshold_percent)}`)}
       </span>
     </FeedPost>
   )
@@ -82,7 +83,7 @@ export default function News() {
   const [votedPolls, setVotedPolls] = useState({})
 
   if (error) return <div className="res-news"><p role="alert">{error}</p></div>
-  if (!data) return <div className="res-news"><p>Ачааллаж байна…</p></div>
+  if (!data) return <div className="res-news"><p>{t('Ачааллаж байна…')}</p></div>
 
   const { posts, past_polls: pastPolls, meeting_votes: meetingVotes } = data
   const activePolls = data.active_polls.map((p) => votedPolls[p.id] ?? p)
@@ -94,12 +95,12 @@ export default function News() {
 
   return (
     <div className="res-news">
-      <PageHeader sub="СӨХ-ийн мэдээлэл ба орцны шийдвэрүүд" title="Зарлал ба санал хураалт" />
+      <PageHeader sub={t('СӨХ-ийн мэдээлэл ба орцны шийдвэрүүд')} title={t('Зарлал ба санал хураалт')} />
 
       <div className="nw-columns">
 
-        <section className="nw-posts" aria-label="Зарлал ба санал хураалт">
-          {feed.length === 0 && <p>Зарлал алга</p>}
+        <section className="nw-posts" aria-label={t('Зарлал ба санал хураалт')}>
+          {feed.length === 0 && <p>{t('Зарлал алга')}</p>}
           {feed.map(({ kind, key, item: p }) => {
             if (kind === 'active') {
               return <PollCard key={key} poll={p} onVoted={(result) => setVotedPolls((v) => ({ ...v, [p.id]: result }))} />
@@ -109,8 +110,8 @@ export default function News() {
                 <FeedPost
                   key={key}
                   post={{ id: p.id, title: p.title, created_at: p.ends_at, comment_count: p.comment_count }}
-                  meta="Бүх айл"
-                  tag="Санал хураалт · дууссан"
+                  meta={t('Бүх айл')}
+                  tag={t('Санал хураалт · дууссан')}
                   type="polls"
                 >
                   <PollSummary yes={p.yes_percent} turnout={p.turnout_percent} result={p.passed ? 'passed' : 'failed'} />
@@ -121,8 +122,8 @@ export default function News() {
               <FeedPost
                 key={key}
                 post={p}
-                meta={p.entrance_number ? `${p.entrance_number}-р орц` : 'Бүх орц'}
-                action={p.meeting_id && <Link to="/meeting" className="nw-post-meeting">Хуралд орох</Link>}
+                meta={p.entrance_number ? t('{0}-р орц', p.entrance_number) : t('Бүх орц')}
+                action={p.meeting_id && <Link to="/meeting" className="nw-post-meeting">{t('Хуралд орох')}</Link>}
               />
             )
           })}
@@ -132,9 +133,9 @@ export default function News() {
           <aside className="nw-side">
             {meetingVotes.map((v) => (
               <Link key={v.title} to="/meeting" className="nw-meeting">
-                <span className="nw-meeting-tag">Хурал дээр хураана · {monthDay(v.starts_at)}</span>
+                <span className="nw-meeting-tag">{t('Хурал дээр хураана · {0}', monthDay(v.starts_at))}</span>
                 <span className="nw-meeting-title">{v.title}</span>
-                <span className="nw-meeting-go">Хуралд нэгдэж санал өгнө үү →</span>
+                <span className="nw-meeting-go">{t('Хуралд нэгдэж санал өгнө үү →')}</span>
               </Link>
             ))}
           </aside>

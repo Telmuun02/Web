@@ -34,7 +34,7 @@ function toDate(date) {
 async function seed(knex) {
   await knex('expenses').del();
 
-  var accountant = await knex('admins').where({ email: 'admin2@sokh.mn' }).first();
+  var accountant = await knex('admins').where({ email: 'admin2@sukh.mn' }).first();
   var today = new Date();
   var rows = [];
 

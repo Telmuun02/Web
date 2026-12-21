@@ -47,7 +47,7 @@ async function seed(knex) {
 
     admins: `WITH RECURSIVE ${seq('b', BUILDINGS)}
       INSERT INTO admins (id, name, phone, email, password_hash, position, super_id)
-      SELECT ${first.admins} + n, 'СӨХ ' || (n + 1) || ' админ', 76000000 + n || '', 'big' || (n + 1) || '@sokh.mn', '${hash}', 'chairman', ${superAdmin.id} FROM b`,
+      SELECT ${first.admins} + n, 'СӨХ ' || (n + 1) || ' админ', 76000000 + n || '', 'big' || (n + 1) || '@sukh.mn', '${hash}', 'chairman', ${superAdmin.id} FROM b`,
 
     entrances: `WITH RECURSIVE ${seq('b', BUILDINGS)}, ${seq('e', ENTRANCES)}
       INSERT INTO entrances (id, building_id, number, floors, units_per_floor, manager_id)

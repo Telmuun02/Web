@@ -6,7 +6,14 @@
   font-family: var(--font-body);
 }
 
+.auth-lang {
+  position: absolute;
+  top: 32px;
+  right: 40px;
+}
+
 .auth-hero {
+  position: relative;
   flex: 0 0 42%;
   max-width: 560px;
   box-sizing: border-box;
@@ -91,6 +98,11 @@
   .auth-hero-body {
     margin: 0;
     gap: 16px;
+  }
+
+  .auth-lang {
+    top: 20px;
+    right: 16px;
   }
 
   .auth-hero h1 {

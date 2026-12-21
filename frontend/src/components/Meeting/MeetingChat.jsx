@@ -5,6 +5,7 @@
  */
 
 import ChatThread from '../Chat/ChatThread'
+import { t } from '../../i18n'
 import './Meeting.css'
 
 export default function MeetingChat({ messages, me, onSend }) {
@@ -12,7 +13,7 @@ export default function MeetingChat({ messages, me, onSend }) {
 
   return (
     <div className="call-chat">
-      <ChatThread chat={chat} me={me ?? {}} adminSide={me?.type === 'admin'} placeholder="Хурлын чатад бичих…" />
+      <ChatThread chat={chat} me={me ?? {}} adminSide={me?.type === 'admin'} placeholder={t('Хурлын чатад бичих…')} />
     </div>
   )
 }

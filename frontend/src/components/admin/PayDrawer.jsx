@@ -8,6 +8,7 @@ import CloseOutlined from '@mui/icons-material/CloseOutlined'
 import Button from '../UI/Button'
 import Field from '../UI/Field'
 import { money } from '../../utils/format'
+import { t } from '../../i18n'
 import './PayDrawer.css'
 
 export default function PayDrawer({ invoice, onClose, onSave }) {
@@ -35,41 +36,41 @@ export default function PayDrawer({ invoice, onClose, onSave }) {
       >
         <div className="pay-head">
           <div>
-            <h2 id="pay-title">Төлбөр бүртгэх</h2>
-            <span className="pay-muted">{invoice.unit} тоот · {invoice.name} · {invoice.period}</span>
+            <h2 id="pay-title">{t('Төлбөр бүртгэх')}</h2>
+            <span className="pay-muted">{t('{0} тоот · {1} · {2}', invoice.unit, invoice.name, invoice.period)}</span>
           </div>
-          <button type="button" className="pay-close" onClick={onClose} aria-label="Хаах">
+          <button type="button" className="pay-close" onClick={onClose} aria-label={t('Хаах')}>
             <CloseOutlined sx={{ fontSize: 20 }} />
           </button>
         </div>
 
         <div className="pay-left">
-          <span className="pay-muted">Үлдэгдэл</span>
+          <span className="pay-muted">{t('Үлдэгдэл')}</span>
           <span className="pay-left-value">{money(left)}</span>
         </div>
 
-        <Field label="Төлсөн дүн (₮)">
+        <Field label={t('Төлсөн дүн (₮)')}>
           <input name="amount" type="number" min="1" max={left} step="1" defaultValue={left} required />
         </Field>
 
-        <Field label="Төлбөрийн хэлбэр">
+        <Field label={t('Төлбөрийн хэлбэр')}>
           <select name="method" defaultValue="cash">
-            <option value="cash">Бэлэн мөнгө</option>
-            <option value="bank">Дансаар шилжүүлсэн</option>
+            <option value="cash">{t('Бэлэн мөнгө')}</option>
+            <option value="bank">{t('Дансаар шилжүүлсэн')}</option>
           </select>
         </Field>
 
-        <Field label="Тэмдэглэл">
-          <textarea name="note" rows="3" placeholder="Жишээ: жижүүрийн өрөөнд хүлээж авсан" />
+        <Field label={t('Тэмдэглэл')}>
+          <textarea name="note" rows="3" placeholder={t('Жишээ: жижүүрийн өрөөнд хүлээж авсан')} />
         </Field>
 
         <span className="pay-hint">
-          Бүртгэсэн төлбөрийг устгах боломжгүй; алдаатай бол буцаалт бичлэг нэмнэ.
+          {t('Бүртгэсэн төлбөрийг устгах боломжгүй; алдаатай бол буцаалт бичлэг нэмнэ.')}
         </span>
 
         <div className="pay-actions">
-          <Button type="button" onClick={onClose}>Цуцлах</Button>
-          <Button type="submit" variant="dark">Бүртгэх</Button>
+          <Button type="button" onClick={onClose}>{t('Цуцлах')}</Button>
+          <Button type="submit" variant="dark">{t('Бүртгэх')}</Button>
         </div>
       </form>
     </div>

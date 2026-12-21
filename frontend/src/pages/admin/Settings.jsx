@@ -14,13 +14,14 @@ import LiveBar from '../../components/admin/LiveBar'
 import useApi from '../../hooks/useApi'
 import api from '../../api/client'
 import { money } from '../../utils/format'
+import { t, ts } from '../../i18n'
 import './styles/Settings.css'
 
 const positionInfo = {
-  chairman: { role: 'СӨХ-ийн дарга', label: 'Бүх эрх', tone: 'yellow' },
-  accountant: { role: 'Нягтлан', label: 'Санхүү', tone: 'green' },
-  technician: { role: 'Засварчин', label: 'Хүсэлт', tone: 'gray' },
-  staff: { role: 'Ажилтан', label: 'Хүсэлт', tone: 'gray' },
+  chairman: { role: t('СӨХ-ийн дарга'), label: t('Бүх эрх'), tone: 'yellow' },
+  accountant: { role: t('Нягтлан'), label: t('Санхүү'), tone: 'green' },
+  technician: { role: t('Засварчин'), label: t('Хүсэлт'), tone: 'gray' },
+  staff: { role: t('Ажилтан'), label: t('Хүсэлт'), tone: 'gray' },
 }
 
 const feeTemplate = [
@@ -60,42 +61,42 @@ function Fees({ canEdit }) {
     <div>
       <ListItem
         icon={<span className="settings-icon"><ReceiptLongOutlined sx={{ fontSize: 20 }} /></span>}
-        title="Сарын төлбөр"
-        hint="Нэг айлын төлөх дүн · өөрчлөлт дараагийн сараас үйлчилнэ"
+        title={t('Сарын төлбөр')}
+        hint={t('Нэг айлын төлөх дүн · өөрчлөлт дараагийн сараас үйлчилнэ')}
       >
-        {canEdit && <Button size="small" onClick={() => setForm(fees)}>Засах</Button>}
+        {canEdit && <Button size="small" onClick={() => setForm(fees)}>{t('Засах')}</Button>}
       </ListItem>
 
       <div className="settings-fees">
-        {fees.map((f, i) => <div key={i} className="settings-fee"><span>{f.name}</span><b>{money(f.amount)}</b></div>)}
-        <div className="settings-fee total"><span>Нийт</span><b>{sum(fees)}</b></div>
+        {fees.map((f, i) => <div key={i} className="settings-fee"><span>{ts(f.name)}</span><b>{money(f.amount)}</b></div>)}
+        <div className="settings-fee total"><span>{t('Нийт')}</span><b>{sum(fees)}</b></div>
       </div>
 
       {form && (
-        <Dialog title="Сарын төлбөрийн задаргаа" sub="Өөрчлөлт дараагийн сараас үйлчилнэ" onClose={close}>
+        <Dialog title={t('Сарын төлбөрийн задаргаа')} sub={t('Өөрчлөлт дараагийн сараас үйлчилнэ')} onClose={close}>
           <div className="settings-template">
             <div className="settings-template-head">
-              <b>Жишээ загвар</b>
-              <Button size="small" onClick={() => setForm(feeTemplate)}>Загвараар бөглөх</Button>
+              <b>{t('Жишээ загвар')}</b>
+              <Button size="small" onClick={() => setForm(feeTemplate)}>{t('Загвараар бөглөх')}</Button>
             </div>
             {feeTemplate.map((f) => <div key={f.name} className="settings-fee"><span>{f.name}</span><span>{money(f.amount)}</span></div>)}
-            <div className="settings-fee total"><span>Нийт</span><b>{sum(feeTemplate)}</b></div>
+            <div className="settings-fee total"><span>{t('Нийт')}</span><b>{sum(feeTemplate)}</b></div>
           </div>
 
           <form className="settings-bank" onSubmit={save}>
             {form.map((f, i) => (
               <div key={i} className="settings-fee-row">
-                <input required maxLength={60} aria-label={`${i + 1}-р мөрийн нэр`} placeholder="Жишээ: Лифт" value={f.name} onChange={(e) => setRow(i, 'name', e.target.value)} />
-                <input required type="number" min="1" step="1" aria-label={`${i + 1}-р мөрийн дүн`} placeholder="₮" value={f.amount} onChange={(e) => setRow(i, 'amount', e.target.value)} />
-                <Button size="small" disabled={form.length === 1} aria-label={`${f.name || `${i + 1}-р мөр`} хасах`} onClick={() => setForm(form.filter((_, j) => j !== i))}>Хасах</Button>
+                <input required maxLength={60} aria-label={t('{0}-р мөрийн нэр', i + 1)} placeholder={t('Жишээ: Лифт')} value={f.name} onChange={(e) => setRow(i, 'name', e.target.value)} />
+                <input required type="number" min="1" step="1" aria-label={t('{0}-р мөрийн дүн', i + 1)} placeholder="₮" value={f.amount} onChange={(e) => setRow(i, 'amount', e.target.value)} />
+                <Button size="small" disabled={form.length === 1} aria-label={t('{0} хасах', f.name || t('{0}-р мөр', i + 1))} onClick={() => setForm(form.filter((_, j) => j !== i))}>{t('Хасах')}</Button>
               </div>
             ))}
-            <div className="settings-fee total"><span>Нийт</span><b>{sum(form)}</b></div>
+            <div className="settings-fee total"><span>{t('Нийт')}</span><b>{sum(form)}</b></div>
             {error && <p role="alert" className="settings-hint">{error}</p>}
             <div className="settings-bank-actions">
-              {form.length < 20 && <Button size="small" className="settings-fee-add" onClick={() => setForm([...form, { name: '', amount: '' }])}>+ Мөр нэмэх</Button>}
-              <Button size="small" onClick={close}>Болих</Button>
-              <Button type="submit" size="small" variant="primary">Хадгалах</Button>
+              {form.length < 20 && <Button size="small" className="settings-fee-add" onClick={() => setForm([...form, { name: '', amount: '' }])}>{t('+ Мөр нэмэх')}</Button>}
+              <Button size="small" onClick={close}>{t('Болих')}</Button>
+              <Button type="submit" size="small" variant="primary">{t('Хадгалах')}</Button>
             </div>
           </form>
         </Dialog>
@@ -131,34 +132,34 @@ export default function Settings() {
   return (
     <div className="settings">
       <LiveBar page="settings" />
-      <PageHeader sub="Зөвхөн СӨХ-ийн дарга ба нягтлан өөрчилнө" title="Тохиргоо" />
+      <PageHeader sub={t('Зөвхөн СӨХ-ийн дарга ба нягтлан өөрчилнө')} title={t('Тохиргоо')} />
 
       <div className="settings-columns">
-        <Card title="Төлбөр">
+        <Card title={t('Төлбөр')}>
           <div>
             <ListItem
               icon={<span className="settings-icon"><AccountBalanceOutlined sx={{ fontSize: 20 }} /></span>}
-              title="Банкны данс"
-              hint={bank?.bank_account ? `${bank.bank_name} · ${bank.bank_account} · ${bank.bank_receiver ?? 'Хүлээн авагч оруулаагүй'}` : 'Данс оруулаагүй'}
+              title={t('Банкны данс')}
+              hint={bank?.bank_account ? `${bank.bank_name} · ${bank.bank_account} · ${bank.bank_receiver ?? t('Хүлээн авагч оруулаагүй')}` : t('Данс оруулаагүй')}
             >
-              <Button size="small" onClick={() => setBankForm({ bank_name: '', bank_account: '', bank_receiver: '', ...bank })}>Засах</Button>
+              <Button size="small" onClick={() => setBankForm({ bank_name: '', bank_account: '', bank_receiver: '', ...bank })}>{t('Засах')}</Button>
             </ListItem>
             {bankForm && (
-              <Dialog title="Банкны данс засах" onClose={closeBank}>
+              <Dialog title={t('Банкны данс засах')} onClose={closeBank}>
                 <div className="settings-bank">
-                  <Field label="Банк">
-                    <input value={bankForm.bank_name ?? ''} onChange={(e) => setBank('bank_name', e.target.value)} placeholder="Хаан банк" />
+                  <Field label={t('Банк')}>
+                    <input value={bankForm.bank_name ?? ''} onChange={(e) => setBank('bank_name', e.target.value)} placeholder={t('Хаан банк')} />
                   </Field>
-                  <Field label="Дансны дугаар">
+                  <Field label={t('Дансны дугаар')}>
                     <input inputMode="numeric" value={bankForm.bank_account ?? ''} onChange={(e) => setBank('bank_account', e.target.value)} />
                   </Field>
-                  <Field label="Хүлээн авагчийн нэр">
-                    <input value={bankForm.bank_receiver ?? ''} onChange={(e) => setBank('bank_receiver', e.target.value)} placeholder="Нарны хотхон СӨХ" />
+                  <Field label={t('Хүлээн авагчийн нэр')}>
+                    <input value={bankForm.bank_receiver ?? ''} onChange={(e) => setBank('bank_receiver', e.target.value)} placeholder={t('Нарны хотхон СӨХ')} />
                   </Field>
                   {bankError && <p role="alert" className="settings-hint">{bankError}</p>}
                   <div className="settings-bank-actions">
-                    <Button size="small" onClick={closeBank}>Болих</Button>
-                    <Button size="small" variant="primary" onClick={saveBank}>Хадгалах</Button>
+                    <Button size="small" onClick={closeBank}>{t('Болих')}</Button>
+                    <Button size="small" variant="primary" onClick={saveBank}>{t('Хадгалах')}</Button>
                   </div>
                 </div>
               </Dialog>
@@ -167,7 +168,7 @@ export default function Settings() {
           <Fees canEdit={['chairman', 'accountant'].includes(user.position)} />
         </Card>
 
-        <Card title="Ажилтан" className="settings-staff">
+        <Card title={t('Ажилтан')} className="settings-staff">
           <div className="settings-staff-list">
             {staffError && <p role="alert">{staffError}</p>}
             {staff.map((s) => {

@@ -6,6 +6,7 @@ import Toast from '../../components/UI/Toast'
 import api from '../../api/client'
 import useApi from '../../hooks/useApi'
 import { categoryNames, monthDay, requestNote } from '../../utils/format'
+import { t } from '../../i18n'
 import './styles/Requests.css'
 
 const tints = {
@@ -16,7 +17,7 @@ const tints = {
   other: 'var(--tint-red)',
 }
 
-const requestSteps = ['Илгээсэн', 'Хүлээн авсан', 'Хийгдэж байна', 'Шийдсэн']
+const requestSteps = [t('Илгээсэн'), t('Хүлээн авсан'), t('Хийгдэж байна'), t('Шийдсэн')]
 const stageStep = { new: 1, assigned: 2, progress: 3, done: 4 }
 
 export default function Requests() {
@@ -35,7 +36,7 @@ export default function Requests() {
       await api.post('/resident/requests', { category: type, title: title.trim(), description: body.trim(), anonymous })
       set('title', '')
       set('body', '')
-      setToast('Хүсэлт илгээгдлээ. Явцыг энд харна.')
+      setToast(t('Хүсэлт илгээгдлээ. Явцыг энд харна.'))
       reload()
     } catch (err) {
       setToast(err.message)
@@ -45,14 +46,14 @@ export default function Requests() {
 
   return (
     <div className="res-requests">
-      <PageHeader sub="Засвар, гомдол, санал — СӨХ-д шууд хүрнэ" title="Санал хүсэлт" />
+      <PageHeader sub={t('Засвар, гомдол, санал — СӨХ-д шууд хүрнэ')} title={t('Санал хүсэлт')} />
 
       <div className="rq-columns">
         <section className="rq-form">
-          <h2>Шинэ хүсэлт</h2>
+          <h2>{t('Шинэ хүсэлт')}</h2>
 
           <fieldset className="rq-types">
-            <legend>Юуны тухай вэ?</legend>
+            <legend>{t('Юуны тухай вэ?')}</legend>
             <div className="rq-types-grid">
               {Object.entries(categoryNames).map(([id, label]) => (
                 <button
@@ -68,38 +69,38 @@ export default function Requests() {
             </div>
           </fieldset>
 
-          <Field label="Гарчиг">
+          <Field label={t('Гарчиг')}>
             <input
               value={title}
               maxLength={150}
               onChange={(e) => set('title', e.target.value)}
-              placeholder="Жишээ: Угаалтуурын доор ус дусаж байна"
+              placeholder={t('Жишээ: Угаалтуурын доор ус дусаж байна')}
             />
           </Field>
 
-          <Field label="Дэлгэрэнгүй">
+          <Field label={t('Дэлгэрэнгүй')}>
             <textarea
               rows="4"
               maxLength={2000}
               value={body}
               onChange={(e) => set('body', e.target.value)}
-              placeholder="Хаана, хэзээнээс, ямар байдалтай байгааг бичнэ үү"
+              placeholder={t('Хаана, хэзээнээс, ямар байдалтай байгааг бичнэ үү')}
             />
           </Field>
 
-          <Switch label="Нэрээ нууцлах" hint="Зөвхөн СӨХ-ийн дарга харна" checked={anonymous} onChange={(v) => set('anonymous', v)} />
+          <Switch label={t('Нэрээ нууцлах')} hint={t('Зөвхөн СӨХ-ийн дарга харна')} checked={anonymous} onChange={(v) => set('anonymous', v)} />
 
           <Toast>{toast}</Toast>
 
           <button type="button" className="rq-send" onClick={send} disabled={title.trim().length < 3 || sending}>
-            {sending ? 'Илгээж байна…' : 'Илгээх'}
+            {sending ? t('Илгээж байна…') : t('Илгээх')}
           </button>
         </section>
 
         <section className="rq-mine">
-          <h2>Миний хүсэлт ({list.length})</h2>
+          <h2>{t('Миний хүсэлт ({0})', list.length)}</h2>
           {error && <p role="alert">{error}</p>}
-          {!error && list.length === 0 && <p>{loading ? 'Ачааллаж байна…' : 'Та одоогоор хүсэлт илгээгээгүй байна'}</p>}
+          {!error && list.length === 0 && <p>{loading ? t('Ачааллаж байна…') : t('Та одоогоор хүсэлт илгээгээгүй байна')}</p>}
 
           {list.map((r) => {
             const step = stageStep[r.stage]

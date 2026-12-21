@@ -58,7 +58,7 @@ async function seed(knex) {
   await knex('poll_options').del();
   await knex('polls').del();
 
-  var chairman = await knex('admins').where({ email: 'admin1@sokh.mn' }).first();
+  var chairman = await knex('admins').where({ email: 'admin1@sukh.mn' }).first();
   var voters = await knex('users')
     .whereNotNull('unit_id')
     .select('unit_id', knex.raw('MIN(id) AS user_id'))

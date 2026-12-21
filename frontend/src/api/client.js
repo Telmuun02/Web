@@ -3,6 +3,7 @@
  */
 
 import axios from 'axios'
+import { t, ts } from '../i18n'
 
 // нэг удаадаа тохиргоотой axios үүсгэж түүнийгээ дахин дахин ашиглана.
 const api = axios.create({ baseURL: '/api' })
@@ -11,7 +12,7 @@ const api = axios.create({ baseURL: '/api' })
 api.interceptors.response.use(
   (res) => res.data,
   (err) => {
-    const error = new Error(err.response?.data?.error || 'Сервертэй холбогдож чадсангүй')
+    const error = new Error(ts(err.response?.data?.error) || t('Сервертэй холбогдож чадсангүй'))
     error.status = err.response?.status
     return Promise.reject(error)
   },

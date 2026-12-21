@@ -15,10 +15,11 @@ import useApi from '../../hooks/useApi'
 import api from '../../api/client'
 import { categoryNames, expenseNames, methodNames, million, money, monthDay, monthLabel } from '../../utils/format'
 import { printReport, downloadCsv } from '../../utils/export'
+import { t, ts } from '../../i18n'
 import './styles/Reports.css'
 
-const statusNames = { paid: 'Төлсөн', partial: 'Дутуу', unpaid: 'Төлөөгүй', overdue: 'Хэтэрсэн' }
-const requestStatus = { open: 'Шинэ', in_progress: 'Хийгдэж байна', resolved: 'Шийдсэн', rejected: 'Татгалзсан' }
+const statusNames = { paid: t('Төлсөн'), partial: t('Дутуу'), unpaid: t('Төлөөгүй'), overdue: t('Хэтэрсэн') }
+const requestStatus = { open: t('Шинэ'), in_progress: t('Хийгдэж байна'), resolved: t('Шийдсэн'), rejected: t('Татгалзсан') }
 
 function dateTime(value) {
   const d = new Date(value)
@@ -43,17 +44,17 @@ function lastDay(period) {
 }
 
 const expenseColumns = [
-  { label: 'Огноо' },
-  { label: 'Ангилал' },
-  { label: 'Зарлага' },
-  { label: 'Дүн', align: 'right' },
+  { label: t('Огноо') },
+  { label: t('Ангилал') },
+  { label: t('Зарлага') },
+  { label: t('Дүн'), align: 'right' },
 ]
 
 const columns = [
-  { label: 'Тайлан' },
-  { label: 'Хамрах хугацаа' },
-  { label: 'Формат' },
-  { label: 'Үйлдэл', align: 'right' },
+  { label: t('Тайлан') },
+  { label: t('Хамрах хугацаа') },
+  { label: t('Формат') },
+  { label: t('Үйлдэл'), align: 'right' },
 ]
 
 export default function Reports() {
@@ -76,7 +77,7 @@ export default function Reports() {
   const entrances = (report?.entrances ?? [])
     .filter((e) => e.period === month?.period)
     .map((e) => ({
-      name: `${e.entrance}-р орц`,
+      name: t('{0}-р орц', e.entrance),
       percent: e.units ? Math.round((e.paid_units / e.units) * 100) : 0,
     }))
 
@@ -93,65 +94,65 @@ export default function Reports() {
 
   const stats = [
     month
-      ? { label: 'Орлого', value: `${million(month.collected)} сая₮`, note: `Нэхэмжилсний ${percent}%` }
-      : { label: 'Орлого', value: '—', note: 'Нэхэмжлэл алга' },
+      ? { label: t('Орлого'), value: t('{0} сая₮', million(month.collected)), note: t('Нэхэмжилсний {0}%', percent) }
+      : { label: t('Орлого'), value: '—', note: t('Нэхэмжлэл алга') },
     month
-      ? { label: 'Зарлага', value: `${million(total)} сая₮`, note: `Орлогоос ${million(Math.abs(month.collected - total))} сая₮ ${month.collected >= total ? 'бага' : 'их'}` }
-      : { label: 'Зарлага', value: '—' },
+      ? { label: t('Зарлага'), value: t('{0} сая₮', million(total)), note: t('Орлогоос {0} сая₮ {1}', million(Math.abs(month.collected - total)), month.collected >= total ? t('бага') : t('их')) }
+      : { label: t('Зарлага'), value: '—' },
     report
-      ? { label: 'Нөөц сан', value: `${million(report.reserve.balance)} сая₮`, note: 'Нийт цугласан − нийт зарлага', tone: 'dark' }
-      : { label: 'Нөөц сан', value: '—', tone: 'dark' },
+      ? { label: t('Нөөц сан'), value: t('{0} сая₮', million(report.reserve.balance)), note: t('Нийт цугласан − нийт зарлага'), tone: 'dark' }
+      : { label: t('Нөөц сан'), value: '—', tone: 'dark' },
     report
-      ? { label: 'Хуримтлагдсан өр', value: `${million(report.overdue.debt)} сая₮`, note: `${report.overdue.units} тоот`, tone: 'bad' }
-      : { label: 'Хуримтлагдсан өр', value: '—', tone: 'bad' },
+      ? { label: t('Хуримтлагдсан өр'), value: t('{0} сая₮', million(report.overdue.debt)), note: t('{0} тоот', report.overdue.units), tone: 'bad' }
+      : { label: t('Хуримтлагдсан өр'), value: '—', tone: 'bad' },
   ]
 
   function printFinance() {
-    return printReport('Сарын санхүүгийн тайлан', label, [
+    return printReport(t('Сарын санхүүгийн тайлан'), label, [
       {
-        title: 'Хураангуй',
-        columns: ['Үзүүлэлт', 'Дүн'],
+        title: t('Хураангуй'),
+        columns: [t('Үзүүлэлт'), t('Дүн')],
         rows: [
-          ['Нэхэмжилсэн', money(month.billed)],
-          ['Цугласан', `${money(month.collected)} (${percent}%)`],
-          ['Зарлага', money(total)],
-          [`Нөөц сан (${today})`, money(report.reserve.balance)],
-          [`Хуримтлагдсан өр (${today})`, `${money(report.overdue.debt)} · ${report.overdue.units} тоот`],
+          [t('Нэхэмжилсэн'), money(month.billed)],
+          [t('Цугласан'), `${money(month.collected)} (${percent}%)`],
+          [t('Зарлага'), money(total)],
+          [t('Нөөц сан ({0})', today), money(report.reserve.balance)],
+          [t('Хуримтлагдсан өр ({0})', today), t('{0} · {1} тоот', money(report.overdue.debt), report.overdue.units)],
         ],
       },
-      { title: 'Зарлагын бүтэц', columns: ['Ангилал', 'Дүн'], rows: [...expenses.map((x) => [x.name, money(x.amount)]), ['Нийт', money(total)]] },
-      { title: 'Төлөлт орцоор', columns: ['Орц', 'Төлсөн'], rows: entrances.map((e) => [e.name, `${e.percent}%`]) },
+      { title: t('Зарлагын бүтэц'), columns: [t('Ангилал'), t('Дүн')], rows: [...expenses.map((x) => [x.name, money(x.amount)]), [t('Нийт'), money(total)]] },
+      { title: t('Төлөлт орцоор'), columns: [t('Орц'), t('Төлсөн')], rows: entrances.map((e) => [e.name, `${e.percent}%`]) },
     ])
   }
 
   async function exportPayments() {
     const rows = (await pages('/admin/invoices', { period: month.period })).filter((r) => r.period === month.period)
-    downloadCsv(`Төлбөрийн бүртгэл ${month.period.slice(0, 7)}`,
-      ['Тоот', 'Оршин суугч', 'Нэхэмжилсэн', 'Төлсөн', 'Үлдэгдэл', 'Төлөв', 'Сүүлд төлсөн', 'Хэлбэр'],
-      rows.map((r) => [`${r.unit_code} тоот`, r.resident_name, r.amount, r.paid, r.amount - r.paid, statusNames[r.status] ?? r.status,
+    downloadCsv(t('Төлбөрийн бүртгэл {0}', month.period.slice(0, 7)),
+      [t('Тоот'), t('Оршин суугч'), t('Нэхэмжилсэн'), t('Төлсөн'), t('Үлдэгдэл'), t('Төлөв'), t('Сүүлд төлсөн'), t('Хэлбэр')],
+      rows.map((r) => [t('{0} тоот', r.unit_code), ts(r.resident_name), r.amount, r.paid, r.amount - r.paid, statusNames[r.status] ?? r.status,
         r.last_payment ? dateTime(r.last_payment.paid_at) : '', methodNames[r.last_payment?.method] ?? '']))
   }
 
   async function exportDebtors() {
     const rows = await api.get('/admin/dashboard/debtors', { params: { limit: 1000 } })
-    downloadCsv(`Өрийн жагсаалт ${today}`,
-      ['Тоот', 'Орц', 'Давхар', 'Оршин суугч', 'Хэтэрсэн сар', 'Өр'],
-      rows.map((r) => [`${r.code} тоот`, r.entrance, r.floor, r.name, r.months, r.debt]))
+    downloadCsv(t('Өрийн жагсаалт {0}', today),
+      [t('Тоот'), t('Орц'), t('Давхар'), t('Оршин суугч'), t('Хэтэрсэн сар'), t('Өр')],
+      rows.map((r) => [t('{0} тоот', r.code), r.entrance, r.floor, ts(r.name), r.months, r.debt]))
   }
 
   function printRequests() {
-    return printReport('Засварын хүсэлтийн тайлан', label, pages('/admin/requests', { period: month.period }).then((rows) => [
+    return printReport(t('Засварын хүсэлтийн тайлан'), label, pages('/admin/requests', { period: month.period }).then((rows) => [
       {
-        title: 'Ангиллаар',
-        columns: ['Ангилал', 'Хүсэлт', 'Шийдсэн'],
+        title: t('Ангиллаар'),
+        columns: [t('Ангилал'), t('Хүсэлт'), t('Шийдсэн')],
         rows: Object.entries(categoryNames).map(([key, name]) => {
           const list = rows.filter((r) => r.category === key)
           return [name, list.length, list.filter((r) => r.status === 'resolved').length]
         }),
       },
       {
-        title: `Бүх хүсэлт (${rows.length})`,
-        columns: ['Огноо', 'Тоот', 'Ангилал', 'Гарчиг', 'Төлөв', 'Хариуцагч'],
+        title: t('Бүх хүсэлт ({0})', rows.length),
+        columns: [t('Огноо'), t('Тоот'), t('Ангилал'), t('Гарчиг'), t('Төлөв'), t('Хариуцагч')],
         rows: rows.map((r) => [dateTime(r.created_at), r.unit_code ?? '—', categoryNames[r.category] ?? r.category, r.title,
           requestStatus[r.status] ?? r.status, r.assigned_name ?? '—']),
       },
@@ -193,26 +194,26 @@ export default function Reports() {
   }
 
   const docs = [
-    { name: 'Сарын санхүүгийн тайлан', hint: 'Орлого, зарлага, нөөц сан', period: label, format: 'PDF', run: printFinance },
-    { name: 'Төлбөрийн бүртгэл', hint: 'Тоот бүрийн нэхэмжлэл, төлөлт', period: label, format: 'Excel', run: exportPayments },
-    { name: 'Өрийн жагсаалт', hint: 'Хугацаа хэтэрсэн тоотууд', period: `${today} байдлаар`, format: 'Excel', run: exportDebtors },
-    { name: 'Засварын хүсэлтийн тайлан', hint: 'Ангилал, төлөв, хариуцагч', period: label, format: 'PDF', run: printRequests },
+    { name: t('Сарын санхүүгийн тайлан'), hint: t('Орлого, зарлага, нөөц сан'), period: label, format: 'PDF', run: printFinance },
+    { name: t('Төлбөрийн бүртгэл'), hint: t('Тоот бүрийн нэхэмжлэл, төлөлт'), period: label, format: 'Excel', run: exportPayments },
+    { name: t('Өрийн жагсаалт'), hint: t('Хугацаа хэтэрсэн тоотууд'), period: t('{0} байдлаар', today), format: 'Excel', run: exportDebtors },
+    { name: t('Засварын хүсэлтийн тайлан'), hint: t('Ангилал, төлөв, хариуцагч'), period: label, format: 'PDF', run: printRequests },
   ]
 
   return (
     <div className="reports">
       <LiveBar page="reports" />
 
-      <PageHeader sub="Сарын санхүү, шилэн данс" title="Тайлан">
+      <PageHeader sub={t('Сарын санхүү, шилэн данс')} title={t('Тайлан')}>
         <label className="reports-month">
-          <span>Сар</span>
+          <span>{t('Сар')}</span>
           <select value={month?.period ?? ''} onChange={(e) => { setPeriod(e.target.value); setForm(null) }}>
-            {months.map((m) => <option key={m.period} value={m.period}>{monthLabel(m.period)}{m.period === thisMonth ? ' (энэ сар)' : ''}</option>)}
+            {months.map((m) => <option key={m.period} value={m.period}>{monthLabel(m.period)}{m.period === thisMonth ? ` ${t('(энэ сар)')}` : ''}</option>)}
           </select>
         </label>
 
         <Button variant="dark" disabled={!month} onClick={() => attempt(printFinance)}>
-          <FileDownloadOutlined sx={{ fontSize: 18 }} /> PDF татах
+          <FileDownloadOutlined sx={{ fontSize: 18 }} />{' '}{t('PDF татах')}
         </Button>
       </PageHeader>
 
@@ -224,21 +225,21 @@ export default function Reports() {
 
       <div className="reports-columns">
         <Card
-          title="Зарлагын бүтэц"
-          sub={largest ? `Нийт ${million(total)} сая₮ · хамгийн том нь ${largest.name.toLowerCase()}` : 'Энэ сард зарлага бүртгэгдээгүй'}
+          title={t('Зарлагын бүтэц')}
+          sub={largest ? t('Нийт {0} сая₮ · хамгийн том нь {1}', million(total), largest.name.toLowerCase()) : t('Энэ сард зарлага бүртгэгдээгүй')}
           className="reports-expenses"
         >
           {expenses.map((x) => (
             <div key={x.name} className="reports-expense">
               <span>{x.name}</span>
               <ProgressBar value={(x.amount / largest.amount) * 100} size={12} />
-              <b>{million(x.amount)} сая</b>
+              <b>{t('{0} сая', million(x.amount))}</b>
             </div>
           ))}
         </Card>
 
-        <Card title="Төлөлт орцоор" sub={month ? `${Number(month.period.split('-')[1])}-р сарын нэхэмжлэлийн төлөлт` : 'Нэхэмжлэлийн төлөлт'} className="reports-entrances">
-          {entrances.length === 0 && <span className="dim">Энэ сард нэхэмжлэл алга</span>}
+        <Card title={t('Төлөлт орцоор')} sub={month ? t('{0}-р сарын нэхэмжлэлийн төлөлт', Number(month.period.split('-')[1])) : t('Нэхэмжлэлийн төлөлт')} className="reports-entrances">
+          {entrances.length === 0 && <span className="dim">{t('Энэ сард нэхэмжлэл алга')}</span>}
           {entrances.map((e) => (
             <div key={e.name} className="reports-entrance">
               <div className="reports-entrance-head">
@@ -250,10 +251,10 @@ export default function Reports() {
           ))}
 
           <Switch
-            label="Оршин суугчдад нийтлэх"
+            label={t('Оршин суугчдад нийтлэх')}
             hint={published
-              ? `Шилэн дансанд харагдана · ${published.published_by_name ?? 'СӨХ-ийн дарга'} ${monthDay(published.published_at)}`
-              : isChairman ? 'Зөвхөн ажилтнууд харна' : 'Зөвхөн СӨХ-ийн дарга нийтэлнэ'}
+              ? t('Шилэн дансанд харагдана · {0} {1}', published.published_by_name ?? t('СӨХ-ийн дарга'), monthDay(published.published_at))
+              : isChairman ? t('Зөвхөн ажилтнууд харна') : t('Зөвхөн СӨХ-ийн дарга нийтэлнэ')}
             checked={Boolean(published)}
             disabled={!isChairman || !month}
             onChange={togglePublish}
@@ -262,31 +263,31 @@ export default function Reports() {
       </div>
 
       <Card
-        title="Зарлагын жагсаалт"
-        sub={`${items.length} зарлага · нийт ${money(items.reduce((sum, x) => sum + x.amount, 0))}`}
-        action={canEdit && month && <Button size="small" variant={form ? undefined : 'dark'} onClick={toggleForm} aria-expanded={Boolean(form)}>{form ? 'Болих' : '+ Зарлага нэмэх'}</Button>}
+        title={t('Зарлагын жагсаалт')}
+        sub={t('{0} зарлага · нийт {1}', items.length, money(items.reduce((sum, x) => sum + x.amount, 0)))}
+        action={canEdit && month && <Button size="small" variant={form ? undefined : 'dark'} onClick={toggleForm} aria-expanded={Boolean(form)}>{form ? t('Болих') : t('+ Зарлага нэмэх')}</Button>}
       >
         {form && (
-          <form className="reports-add" onSubmit={addExpense} aria-label="Зарлага нэмэх">
-            <Field label="Ангилал">
+          <form className="reports-add" onSubmit={addExpense} aria-label={t('Зарлага нэмэх')}>
+            <Field label={t('Ангилал')}>
               <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                 {Object.entries(expenseNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
               </select>
             </Field>
-            <Field label="Зарлага" className="wide">
-              <input required maxLength={120} placeholder="Жишээ: 2-р орцны хаалга засвар" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <Field label={t('Зарлага')} className="wide">
+              <input required maxLength={120} placeholder={t('Жишээ: 2-р орцны хаалга засвар')} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             </Field>
-            <Field label="Дүн (₮)">
+            <Field label={t('Дүн (₮)')}>
               <input type="number" required min="1" step="1" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
             </Field>
-            <Field label="Огноо">
+            <Field label={t('Огноо')}>
               <input type="date" required min={month.period} max={lastDay(month.period)} value={form.spent_at} onChange={(e) => setForm({ ...form, spent_at: e.target.value })} />
             </Field>
-            <Button type="submit" variant="dark">Нэмэх</Button>
+            <Button type="submit" variant="dark">{t('Нэмэх')}</Button>
           </form>
         )}
 
-        {items.length === 0 ? <span className="dim">Энэ сард зарлага бүртгэгдээгүй</span> : (
+        {items.length === 0 ? <span className="dim">{t('Энэ сард зарлага бүртгэгдээгүй')}</span> : (
           <Table columns={canEdit ? [...expenseColumns, { label: '' }] : expenseColumns} minWidth={560}>
             {items.map((x) => (
               <tr key={x.id}>
@@ -296,7 +297,7 @@ export default function Reports() {
                 <td className="num">{money(x.amount)}</td>
                 {canEdit && (
                   <td className="num">
-                    <Button size="small" onClick={() => removeExpense(x.id)} aria-label={`${x.title} устгах`}>Устгах</Button>
+                    <Button size="small" onClick={() => removeExpense(x.id)} aria-label={t('{0} устгах', x.title)}>{t('Устгах')}</Button>
                   </td>
                 )}
               </tr>
@@ -305,20 +306,20 @@ export default function Reports() {
         )}
       </Card>
 
-      <Card title="Татаж авах тайлан">
+      <Card title={t('Татаж авах тайлан')}>
         <Table columns={columns} minWidth={600}>
           {docs.map((d) => (
             <tr key={d.name}>
               <td>
                 <span className="reports-doc">
-                  <b>{d.name}</b>
+                  <b>{ts(d.name)}</b>
                   <span>{d.hint}</span>
                 </span>
               </td>
               <td className="dim">{d.period}</td>
               <td><Badge>{d.format}</Badge></td>
               <td className="num">
-                <Button size="small" disabled={!month} onClick={() => attempt(d.run)}>Татах</Button>
+                <Button size="small" disabled={!month} onClick={() => attempt(d.run)}>{t('Татах')}</Button>
               </td>
             </tr>
           ))}

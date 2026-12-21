@@ -5,7 +5,7 @@
 var bcrypt = require('bcryptjs');
 
 var PASSWORD = '11111111';
-var STAFF_RESIDENTS = ['admin8@sokh.mn'];
+var STAFF_RESIDENTS = ['admin8@sukh.mn'];
 
 function random(seed) {
   var x = Math.sin(seed) * 10000;

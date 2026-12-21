@@ -9,6 +9,7 @@
 import { useState } from 'react'
 import SendRounded from '@mui/icons-material/SendRounded'
 import { monthDay } from '../../utils/format'
+import { t, ts } from '../../i18n'
 import './ChatThread.css'
 
 function timeOf(value) {
@@ -59,11 +60,11 @@ export default function ChatThread({ chat, me, placeholder, banner, quick, actio
                 </span>
               )}
               <div className="chat-col">
-                {showName && <span className="chat-who">{m.sender.name}{m.sender.sub && ` · ${m.sender.sub}`}</span>}
-                <span className={m.hidden ? 'chat-bubble hidden' : 'chat-bubble'}>{m.body}</span>
+                {showName && <span className="chat-who">{ts(m.sender.name)}{m.sender.sub && ` · ${ts(m.sender.sub)}`}</span>}
+                <span className={m.hidden ? 'chat-bubble hidden' : 'chat-bubble'}>{m.hidden ? ts(m.body) : m.body}</span>
                 <span className="chat-meta">
                   {timeOf(m.created_at)}
-                  {m.hidden && ' · нуусан'}
+                  {m.hidden && ` ${t('· нуусан')}`}
                   {actions?.(m)}
                 </span>
               </div>
@@ -72,10 +73,10 @@ export default function ChatThread({ chat, me, placeholder, banner, quick, actio
         })}
 
         {chat.hasOlder && (
-          <button type="button" className="chat-older" onClick={chat.loadOlder}>Өмнөх мессежүүд</button>
+          <button type="button" className="chat-older" onClick={chat.loadOlder}>{t('Өмнөх мессежүүд')}</button>
         )}
         {!chat.loading && !chat.messages.length && !chat.error && (
-          <p className="chat-empty">Мессеж алга. Эхнийхийг нь бичээрэй.</p>
+          <p className="chat-empty">{t('Мессеж алга. Эхнийхийг нь бичээрэй.')}</p>
         )}
         {chat.error && <p className="chat-empty">{chat.error}</p>}
       </div>
@@ -92,12 +93,12 @@ export default function ChatThread({ chat, me, placeholder, banner, quick, actio
 
       <form className="chat-compose" onSubmit={submit}>
         <label className="chat-compose-field">
-          <span className="visually-hidden">Мессеж бичих</span>
+          <span className="visually-hidden">{t('Мессеж бичих')}</span>
           <input name="text" placeholder={placeholder} autoComplete="off" maxLength={1000} />
         </label>
-        <button type="submit" className="chat-send" aria-label="Илгээх">
+        <button type="submit" className="chat-send" aria-label={t('Илгээх')}>
           <SendRounded sx={{ fontSize: 18 }} />
-          <span>Илгээх</span>
+          <span>{t('Илгээх')}</span>
         </button>
       </form>
     </div>

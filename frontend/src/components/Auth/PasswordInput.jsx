@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined'
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined'
+import { t } from '../../i18n'
 import './PasswordInput.css'
 
 export default function PasswordInput(props) {
@@ -20,7 +21,7 @@ export default function PasswordInput(props) {
         type="button"
         className="auth-toggle"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? 'Нууц үгийг нуух' : 'Нууц үгийг харуулах'}
+        aria-label={visible ? t('Нууц үгийг нуух') : t('Нууц үгийг харуулах')}
       >
         {visible ? <VisibilityOffOutlined sx={{ fontSize: 18 }} /> : <VisibilityOutlined sx={{ fontSize: 18 }} />}
       </button>

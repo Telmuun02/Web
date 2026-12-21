@@ -1,25 +1,27 @@
+import { t } from '../i18n'
+
 export const categoryNames = {
-  plumbing: 'Сантехник',
-  electrical: 'Цахилгаан',
-  elevator: 'Лифт',
-  cleaning: 'Цэвэрлэгээ',
-  other: 'Бусад',
+  plumbing: t('Сантехник'),
+  electrical: t('Цахилгаан'),
+  elevator: t('Лифт'),
+  cleaning: t('Цэвэрлэгээ'),
+  other: t('Бусад'),
 }
 
-export const methodNames = { qpay: 'QPay', bank: 'Дансаар', cash: 'Бэлнээр', card: 'Картаар' }
+export const methodNames = { qpay: 'QPay', bank: t('Дансаар'), cash: t('Бэлнээр'), card: t('Картаар') }
 
 export function requestNote(r) {
-  if (r.stage === 'new') return 'СӨХ хүлээн авахыг хүлээж байна'
-  if (r.stage === 'assigned') return `${r.assigned_name ?? 'Ажилтан'} хариуцлаа`
-  if (r.stage === 'progress') return `Хийгдэж байна${r.assigned_name ? ` · ${r.assigned_name}` : ''}`
-  return r.status === 'rejected' ? 'Татгалзсан' : 'Шийдэгдсэн'
+  if (r.stage === 'new') return t('СӨХ хүлээн авахыг хүлээж байна')
+  if (r.stage === 'assigned') return t('{0} хариуцлаа', r.assigned_name ?? t('Ажилтан'))
+  if (r.stage === 'progress') return t('Хийгдэж байна{0}', r.assigned_name ? ` · ${r.assigned_name}` : '')
+  return r.status === 'rejected' ? t('Татгалзсан') : t('Шийдэгдсэн')
 }
 
 export const positionNames = {
-  chairman: 'Дарга',
-  accountant: 'Нягтлан',
-  technician: 'Засварчин',
-  staff: 'Ажилтан',
+  chairman: t('Дарга'),
+  accountant: t('Нягтлан'),
+  technician: t('Засварчин'),
+  staff: t('Ажилтан'),
 }
 
 export function dateTime(value) {
@@ -27,18 +29,18 @@ export function dateTime(value) {
 }
 
 export const expenseNames = {
-  salary: 'Ажилчдын цалин',
-  utilities: 'Нийтийн дулаан, ус',
-  elevator: 'Лифтний үйлчилгээ',
-  cleaning: 'Цэвэрлэгээ',
-  electricity: 'Нийтийн цахилгаан',
-  repair: 'Засвар үйлчилгээ',
-  other: 'Бусад',
+  salary: t('Ажилчдын цалин'),
+  utilities: t('Нийтийн дулаан, ус'),
+  elevator: t('Лифтний үйлчилгээ'),
+  cleaning: t('Цэвэрлэгээ'),
+  electricity: t('Нийтийн цахилгаан'),
+  repair: t('Засвар үйлчилгээ'),
+  other: t('Бусад'),
 }
 
 export function monthLabel(period) {
   const [year, month] = period.split('-')
-  return `${year} оны ${Number(month)}-р сар`
+  return t('{0} оны {1}-р сар', year, Number(month))
 }
 
 export function million(n) {
@@ -62,8 +64,8 @@ export function relativeDay(value) {
   const d = new Date(value)
   const today = new Date()
   const days = Math.round((new Date(today.toDateString()) - new Date(d.toDateString())) / 86400000)
-  if (days === 0) return 'Өнөөдөр'
-  if (days === 1) return 'Өчигдөр'
+  if (days === 0) return t('Өнөөдөр')
+  if (days === 1) return t('Өчигдөр')
   return monthDay(d)
 }
 
@@ -72,8 +74,8 @@ export function daysUntil(value) {
 }
 
 export function dueText(days) {
-  if (days < 0) return `${-days} өдөр хэтэрсэн`
-  return days === 0 ? 'Өнөөдөр сүүлийн өдөр' : `${days} өдөр үлдсэн`
+  if (days < 0) return t('{0} өдөр хэтэрсэн', -days)
+  return days === 0 ? t('Өнөөдөр сүүлийн өдөр') : t('{0} өдөр үлдсэн', days)
 }
 
 export function clock(s) {
@@ -83,5 +85,5 @@ export function clock(s) {
 export function duration(s) {
   if (!s) return '—'
   const m = Math.floor(s / 60)
-  return m ? `${m} мин ${String(s % 60).padStart(2, '0')} сек` : `${s} сек`
+  return m ? t('{0} мин {1} сек', m, String(s % 60).padStart(2, '0')) : t('{0} сек', s)
 }

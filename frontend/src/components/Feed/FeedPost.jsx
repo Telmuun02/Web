@@ -12,9 +12,10 @@ import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded'
 import Badge from '../UI/Badge'
 import Comments from '../Comments/Comments'
 import { relativeDay } from '../../utils/format'
+import { t } from '../../i18n'
 import './FeedPost.css'
 
-export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, children, type = 'announcements', onSave }) {
+export default function FeedPost({ post, author = t('СӨХ'), meta, tag, action, children, type = 'announcements', onSave }) {
   const [open, setOpen] = useState(false)
   const [edit, setEdit] = useState(null)
   const [count, setCount] = useState(post.comment_count ?? 0)
@@ -40,10 +41,10 @@ export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, c
           <strong>{author}</strong>
           <small>{relativeDay(post.created_at)} · {time}{meta && ` · ${meta}`}</small>
         </span>
-        {Boolean(post.important) && <Badge tone="red" small><WarningAmberRounded />Чухал</Badge>}
+        {Boolean(post.important) && <Badge tone="red" small><WarningAmberRounded />{t('Чухал')}</Badge>}
         {tag && <Badge tone="yellow" small>{tag}</Badge>}
         {onSave && !edit && (
-          <button type="button" className="feed-edit" aria-label="Засах" title="Засах" onClick={() => setEdit({ title: post.title, body: post.body ?? '', saving: false, error: '' })}>
+          <button type="button" className="feed-edit" aria-label={t('Засах')} title={t('Засах')} onClick={() => setEdit({ title: post.title, body: post.body ?? '', saving: false, error: '' })}>
             <EditOutlined sx={{ fontSize: 18 }} />
           </button>
         )}
@@ -51,13 +52,13 @@ export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, c
 
       {edit ? (
         <form className="feed-form" onSubmit={save}>
-          <input value={edit.title} maxLength={150} aria-label="Гарчиг" onChange={(e) => setEdit({ ...edit, title: e.target.value })} />
-          <textarea rows="4" value={edit.body} aria-label="Агуулга" onChange={(e) => setEdit({ ...edit, body: e.target.value })} />
+          <input value={edit.title} maxLength={150} aria-label={t('Гарчиг')} onChange={(e) => setEdit({ ...edit, title: e.target.value })} />
+          <textarea rows="4" value={edit.body} aria-label={t('Агуулга')} onChange={(e) => setEdit({ ...edit, body: e.target.value })} />
           {edit.error && <span className="feed-error" role="alert">{edit.error}</span>}
           <div className="feed-form-buttons">
-            <button type="button" onClick={() => setEdit(null)}>Болих</button>
+            <button type="button" onClick={() => setEdit(null)}>{t('Болих')}</button>
             <button type="submit" className="primary" disabled={edit.saving || !edit.title.trim() || !edit.body.trim()}>
-              {edit.saving ? 'Хадгалж байна…' : 'Хадгалах'}
+              {edit.saving ? t('Хадгалж байна…') : t('Хадгалах')}
             </button>
           </div>
         </form>
@@ -73,7 +74,7 @@ export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, c
       <div className="feed-actions">
         <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <ChatBubbleOutlineRounded sx={{ fontSize: 18 }} />
-          Сэтгэгдэл{count > 0 && ` (${count})`}
+          {t('Сэтгэгдэл{0}', count > 0 && ` (${count})`)}
         </button>
       </div>
 

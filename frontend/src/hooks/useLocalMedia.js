@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { t } from '../i18n'
 
 const HD = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }
 
@@ -27,7 +28,7 @@ export default function useLocalMedia() {
         if (kind === 'video') track.contentHint = 'motion'
         stream.addTrack(track)
       } catch {
-        return setError('Камер, микрофон нээгдсэнгүй. Browser-ийн зөвшөөрлөө шалгана уу.')
+        return setError(t('Камер, микрофон нээгдсэнгүй. Browser-ийн зөвшөөрлөө шалгана уу.'))
       }
     }
     setTracks((t) => ({ ...t, [kind]: track }))

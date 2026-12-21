@@ -10,10 +10,11 @@ import Field from '../../components/UI/Field'
 import SearchInput from '../../components/UI/SearchInput'
 import useApi from '../../hooks/useApi'
 import { dateTime } from '../../utils/format'
+import { t } from '../../i18n'
 import './styles/Super.css'
 
 const levels = [
-  { value: '', label: 'Бүгд' },
+  { value: '', label: t('Бүгд') },
   { value: 'info', label: 'Info' },
   { value: 'warn', label: 'Warn' },
   { value: 'error', label: 'Error' },
@@ -22,12 +23,12 @@ const levels = [
 const tones = { info: 'gray', warn: 'orange', error: 'red', fatal: 'red' }
 
 const columns = [
-  { label: 'Цаг', width: 110 },
-  { label: 'Түвшин', width: 80 },
-  { label: 'Хэн', width: 140 },
-  { label: 'Хэсэг', width: 120 },
-  { label: 'Мессеж' },
-  { label: 'Дэлгэрэнгүй' },
+  { label: t('Цаг'), width: 110 },
+  { label: t('Түвшин'), width: 80 },
+  { label: t('Хэн'), width: 140 },
+  { label: t('Хэсэг'), width: 120 },
+  { label: t('Мессеж') },
+  { label: t('Дэлгэрэнгүй') },
 ]
 
 export default function SuperLogs() {
@@ -38,7 +39,7 @@ export default function SuperLogs() {
   const [clearError, setClearError] = useState('')
 
   async function clear() {
-    if (!window.confirm('Бүх логийг устгах уу? Буцаах боломжгүй.')) return
+    if (!window.confirm(t('Бүх логийг устгах уу? Буцаах боломжгүй.'))) return
     setClearError('')
     try {
       await api.delete('/super/logs')
@@ -50,26 +51,26 @@ export default function SuperLogs() {
 
   return (
     <div className="super">
-      <PageHeader sub="Серверийн бүртгэл: нэвтрэлт, алдаа, эрхгүй хандалт…" title="Лог">
-        <Button onClick={reload}>Шинэчлэх</Button>
-        <Button variant="danger" onClick={clear}>Цэвэрлэх</Button>
+      <PageHeader sub={t('Серверийн бүртгэл: нэвтрэлт, алдаа, эрхгүй хандалт…')} title={t('Лог')}>
+        <Button onClick={reload}>{t('Шинэчлэх')}</Button>
+        <Button variant="danger" onClick={clear}>{t('Цэвэрлэх')}</Button>
       </PageHeader>
       {(error || clearError) && <p role="alert">{error || clearError}</p>}
 
       <div className="super-filters">
-        <Segmented label="Түвшин" variant="pills" options={levels} value={level} onChange={setLevel} />
+        <Segmented label={t('Түвшин')} variant="pills" options={levels} value={level} onChange={setLevel} />
         <Field className="super-log-module">
-          <select aria-label="Хэсэг" value={module} onChange={(e) => setModule(e.target.value)}>
-            <option value="">Бүх хэсэг</option>
+          <select aria-label={t('Хэсэг')} value={module} onChange={(e) => setModule(e.target.value)}>
+            <option value="">{t('Бүх хэсэг')}</option>
             {data.modules.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </Field>
-        <SearchInput value={q} onChange={setQ} placeholder="Мессеж, IP, id-аар хайх" />
+        <SearchInput value={q} onChange={setQ} placeholder={t('Мессеж, IP, id-аар хайх')} />
       </div>
 
-      <Card title={loading ? 'Лог' : `${data.rows.length} мөр`}>
-        {loading && <p className="super-empty" role="status">Уншиж байна…</p>}
-        {!loading && data.rows.length === 0 && <p className="super-empty">Лог байхгүй.</p>}
+      <Card title={loading ? t('Лог') : t('{0} мөр', data.rows.length)}>
+        {loading && <p className="super-empty" role="status">{t('Уншиж байна…')}</p>}
+        {!loading && data.rows.length === 0 && <p className="super-empty">{t('Лог байхгүй.')}</p>}
         {data.rows.length > 0 && (
           <Table columns={columns} minWidth={1000}>
             {data.rows.map((r) => (

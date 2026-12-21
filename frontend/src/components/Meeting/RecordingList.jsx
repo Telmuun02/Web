@@ -11,6 +11,7 @@ import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded'
 import Card from '../UI/Card'
 import useApi from '../../hooks/useApi'
 import { clock, relativeDay } from '../../utils/format'
+import { t } from '../../i18n'
 import './Meeting.css'
 
 export default function RecordingList({ side = 'admin', except }) {
@@ -19,9 +20,9 @@ export default function RecordingList({ side = 'admin', except }) {
   const list = (data?.recordings ?? []).filter((r) => r.id !== except)
 
   return (
-    <Card title={except ? 'Бусад бичлэг' : 'Хурлын бичлэгүүд'}>
+    <Card title={except ? t('Бусад бичлэг') : t('Хурлын бичлэгүүд')}>
       {error && <p role="alert">{error}</p>}
-      {data && list.length === 0 && <p className="dim">Бичлэг алга</p>}
+      {data && list.length === 0 && <p className="dim">{t('Бичлэг алга')}</p>}
       <ul className="rec-list">
         {list.map((r) => (
           <li key={r.id}>

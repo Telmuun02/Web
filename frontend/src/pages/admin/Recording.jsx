@@ -4,6 +4,7 @@ import RecordingList from '../../components/Meeting/RecordingList'
 import PageHeader from '../../components/UI/PageHeader'
 import { duration } from '../../utils/format'
 import useApi from '../../hooks/useApi'
+import { t } from '../../i18n'
 import './styles/Meeting.css'
 
 export default function Recording({ side = 'admin' }) {
@@ -26,8 +27,8 @@ export default function Recording({ side = 'admin' }) {
 
   return (
     <div className="meeting">
-      <PageHeader sub={rec ? `${rec.created_at.slice(0, 16).replace('T', ' ')} · ${duration(rec.duration)}` : 'Хурлын бичлэг'} title={rec?.title ?? 'Бичлэг'}>
-        <Link to={side === 'admin' ? '/admin/meeting' : '/meeting'}>Буцах</Link>
+      <PageHeader sub={rec ? `${rec.created_at.slice(0, 16).replace('T', ' ')} · ${duration(rec.duration)}` : t('Хурлын бичлэг')} title={rec?.title ?? t('Бичлэг')}>
+        <Link to={side === 'admin' ? '/admin/meeting' : '/meeting'}>{t('Буцах')}</Link>
       </PageHeader>
       {error && <p role="alert">{error}</p>}
       {rec && (

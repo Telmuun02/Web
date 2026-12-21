@@ -61,7 +61,7 @@ function toRow(r) {
 export default function Requests() {
   const [tab, setTab] = useTabParam('open')
   const [page, setPage] = useState(0)
-  const [size, setSize] = useState(30)
+  const [size, setSize] = useState(10)
   const [selId, setSelId] = useState(null)
   const [draft, setDraft] = useState({})
   const [toast, setToast] = useState('')

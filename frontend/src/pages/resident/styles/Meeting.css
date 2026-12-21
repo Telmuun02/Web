@@ -59,7 +59,7 @@
 }
 
 .mt-date-day {
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 28px;
   font-weight: 800;
   line-height: 1;

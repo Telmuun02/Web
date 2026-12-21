@@ -1,5 +1,5 @@
 /**
- * Локал сангийн үндсэн 16 хүснэгтийг DELETE + INSERT бүхий .data/seed.sql болгон гаргана. Production руу хуулдаг тул болгоомжтой.
+ * Локал сангийн үндсэн 17 хүснэгтийг DELETE + INSERT бүхий .data/seed.sql болгон гаргана. Production руу хуулдаг тул болгоомжтой.
  */
 
 var fs = require('fs');
@@ -8,7 +8,7 @@ var { open } = require('./clients/local');
 
 var OUT = path.join(__dirname, '..', '.data', 'seed.sql');
 var TABLES = [
-  'buildings', 'admins', 'entrances', 'units', 'users', 'invoices', 'invoice_lines', 'payments',
+  'buildings', 'admins', 'entrances', 'units', 'users', 'invoices', 'invoice_lines', 'payments', 'fees',
   'requests', 'polls', 'poll_options', 'poll_votes', 'announcements', 'meetings', 'meeting_agenda', 'expenses',
 ];
 var LATER = { entrances: ['leader_id'], admins: ['super_id'], announcements: ['meeting_id'] };

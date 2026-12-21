@@ -14,6 +14,7 @@ var chatController = require('../controllers/admin/chatController');
 var voiceController = require('../controllers/user/voiceController');
 var recordingsController = require('../controllers/admin/recordingsController');
 var bankController = require('../controllers/admin/bankController');
+var feesController = require('../controllers/admin/feesController');
 
 var router = require('../lib/router')();
 
@@ -63,6 +64,9 @@ router.get('/staff', staffController.index);
 
 router.get('/bank', bankController.show);
 router.put('/bank', bankController.update);
+
+router.get('/fees', feesController.index);
+router.put('/fees', feesController.update);
 
 router.get('/live/:page', liveController.show);
 

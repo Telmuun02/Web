@@ -7,6 +7,7 @@ module.exports = {
   Users: require('./users'),
   Invoices: require('./invoices'),
   Payments: require('./payments'),
+  Fees: require('./fees'),
   Requests: require('./requests'),
   Polls: require('./polls'),
   Announcements: require('./announcements'),

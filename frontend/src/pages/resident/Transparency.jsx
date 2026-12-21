@@ -61,7 +61,7 @@ export default function Transparency() {
           note={balance < 0 ? 'Нөөц сангаас зарцуулсан' : 'Нөөц санд нэмэгдсэн'}
           tone={balance < 0 ? 'bad' : undefined}
         />
-        <StatCard label="Нөөц сан" value={`${million(reserve)} сая₮`} note="Өнөөдрийн байдлаар" tone="dark" />
+        <StatCard label="Нөөц сан" value={`${million(reserve)} сая₮`} note="Өнөөдрийн байдлаар" />
       </div>
 
       <div className="transparency-columns">

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Badge from '../../components/UI/Badge'
+import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
 import Button from '../../components/UI/Button'
-import Card from '../../components/UI/Card'
+import Dialog from '../../components/UI/Dialog'
 import Field from '../../components/UI/Field'
 import PageHeader from '../../components/UI/PageHeader'
 import Segmented from '../../components/UI/Segmented'
@@ -25,7 +25,6 @@ function toPost(a) {
     ...a,
     author: a.created_by_name || 'СӨХ',
     audience: audienceLabel(a.audience),
-    channel: a.sms ? 'Апп · SMS' : 'Апп',
     meetingId: a.meeting_id ?? null,
   }
 }
@@ -41,19 +40,14 @@ function pollResult(p) {
   return p.turnout_percent >= p.threshold_percent && p.yes_votes * 2 > p.votes ? 'passed' : 'failed'
 }
 
-const smsLimit = 160
-
-function smsText(title, body) {
-  const text = `СӨХ: ${title}. ${body}`
-  return text.length > smsLimit ? `${text.slice(0, smsLimit - 3)}...` : text
-}
-
 const toDbTime = (value) => `${value.replace('T', ' ')}:00`
 
 export default function Announcements() {
-  const [form, setForm] = useState({ title: '', body: '', audience: 'all', sms: true, important: false, meeting: false, startsAt: '', endsAt: '' })
+  const [form, setForm] = useState({ title: '', body: '', audience: 'all', meeting: false, startsAt: '', endsAt: '' })
   const [toast, setToast] = useState('')
-  const { title, body, audience, sms, important, meeting, startsAt, endsAt } = form
+  const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+  const { title, body, audience, meeting, startsAt, endsAt } = form
 
   const { data: list, reload } = useApi('/admin/announcements', null, { fallback: [], live: ['announcements'] })
   const { data: units } = useApi('/admin/units', null, { fallback: [], live: ['units', 'users'] })
@@ -67,26 +61,32 @@ export default function Announcements() {
   const unitCount = (value) => (value === 'all' ? units.length : units.filter((u) => String(u.entrance) === value).length)
   const audiences = ['all', ...[...new Set(units.map((u) => u.entrance))].sort((a, b) => a - b).map(String)]
   const audienceOptions = audiences.map((value) => ({ value, label: audienceLabel(value), note: `${unitCount(value)} тоот` }))
-  const target = { label: audienceLabel(audience), units: unitCount(audience) }
+  const targetUnits = unitCount(audience)
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
 
-  const previewTitle = title.trim() || 'Гарчиг энд харагдана'
-  const previewBody = body.trim() || 'Агуулга энд харагдана'
   const badTime = meeting && (!startsAt || !endsAt || endsAt <= startsAt)
   const cantPublish = !title.trim() || !body.trim() || badTime
 
+  function openForm() {
+    setToast('')
+    setError('')
+    setOpen(true)
+  }
+
   async function publish() {
+    setError('')
     try {
       await api.post('/admin/announcements', {
-        title, body, audience, sms, important,
+        title, body, audience,
         meeting: meeting ? { starts_at: toDbTime(startsAt), ends_at: toDbTime(endsAt) } : null,
       })
       reload()
       setForm((f) => ({ ...f, title: '', body: '', meeting: false, startsAt: '', endsAt: '' }))
-      setToast(`${target.units} тоотод зарлал илгээгдлээ`)
+      setToast(`${targetUnits} тоотод зарлал илгээгдлээ`)
+      setOpen(false)
     } catch (err) {
-      setToast(err.message)
+      setError(err.message)
     }
   }
 
@@ -94,12 +94,17 @@ export default function Announcements() {
     <div className="announcements">
       <LiveBar page="announcements" />
 
-      <PageHeader sub="Оршин суугчдад апп ба SMS-ээр хүрнэ" title="Зарлал" />
+      <PageHeader sub="Оршин суугчдад аппаар хүрнэ" title="Зарлал" />
 
       <Toast>{toast}</Toast>
 
-      <div className="ann-columns">
-        <Card title="Шинэ зарлал" className="ann-compose">
+      <button type="button" className="ann-open" onClick={openForm}>
+        <span className="ann-open-icon"><CampaignOutlined /></span>
+        <span className="ann-open-text">Шинэ зарлал оруулах…</span>
+      </button>
+
+      {open && (
+        <Dialog title="Шинэ зарлал" onClose={() => setOpen(false)}>
           <Field label="Гарчиг">
             <input
               value={title}
@@ -129,8 +134,6 @@ export default function Announcements() {
           </fieldset>
 
           <div className="ann-switches">
-            <Switch label="SMS-ээр давхар илгээх" hint="Апп суулгаагүй тоотод ч хүрнэ" checked={sms} onChange={(v) => set('sms', v)} />
-            <Switch label="Чухал зарлал" hint="Мэдэгдлээ унтраасан хүнд ч очно" checked={important} onChange={(v) => set('important', v)} />
             <Switch label="Хурал зарлах" hint="Зарлалаас онлайн хурал руу орно" checked={meeting} onChange={(v) => set('meeting', v)} />
           </div>
 
@@ -145,33 +148,14 @@ export default function Announcements() {
             </div>
           )}
 
+          {error && <span className="ann-error" role="alert">{error}</span>}
+
           <div className="ann-footer">
-            <span className="ann-cost">{sms ? `Апп · ${target.units} SMS` : 'Зөвхөн апп-аар'}</span>
+            <span className="ann-cost">{targetUnits} тоотод хүрнэ</span>
             <Button variant="primary" onClick={publish} disabled={cantPublish}>Нийтлэх</Button>
           </div>
-        </Card>
-
-        <aside className="ann-preview" aria-label="Урьдчилан харах">
-          <span className="ann-preview-label">Оршин суугчийн утсан дээр</span>
-          <div className="ann-phone">
-            <div className="ann-notice">
-              <span className="ann-notice-meta">
-                {important && <Badge tone="red" small>Чухал</Badge>}
-                СӨХ · одоо · {target.label}
-              </span>
-              <span className="ann-notice-title">{previewTitle}</span>
-              <span className="ann-notice-body">{previewBody}</span>
-              {meeting && <span className="ann-notice-meeting">Хуралд орох</span>}
-            </div>
-            {sms && (
-              <div className="ann-sms">
-                <span className="ann-sms-label">SMS · {smsLimit} тэмдэгт хүртэл</span>
-                {smsText(previewTitle, previewBody)}
-              </div>
-            )}
-          </div>
-        </aside>
-      </div>
+        </Dialog>
+      )}
 
       <section className="ann-feed" aria-labelledby="ann-feed-title">
         <h2 id="ann-feed-title">Нийтэлсэн зарлал ба санал хураалт</h2>
@@ -179,11 +163,11 @@ export default function Announcements() {
         {feed.map(({ kind, key, item: p }) => kind === 'poll' ? (
           <FeedPost
             key={key}
-            post={{ id: p.id, title: p.title, body: p.description, created_at: p.starts_at }}
+            post={{ id: p.id, title: p.title, body: p.description, created_at: p.starts_at, comment_count: p.comment_count }}
             author="СӨХ"
             meta="Бүх айл"
             tag={pollTag[p.status]?.(p)}
-            comments={false}
+            type="polls"
             action={<Link to="/admin/polls" className="ann-meeting-link">Дэлгэрэнгүй</Link>}
           >
             {p.status !== 'upcoming' && (
@@ -201,7 +185,7 @@ export default function Announcements() {
             key={key}
             post={p}
             author={p.author}
-            meta={`${p.audience} · ${p.channel}`}
+            meta={p.audience}
             action={p.meetingId && <Link to="/admin/meeting" className="ann-meeting-link">Хурал руу</Link>}
             onSave={async (changes) => { await api.patch(`/admin/announcements/${p.id}`, changes); reload() }}
           />

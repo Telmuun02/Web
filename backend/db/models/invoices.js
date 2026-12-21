@@ -235,15 +235,13 @@ async function ensureMonth() {
   var prev = time.monthStart(1);
   var [created] = await db.batch([
     db.raw(
-      "INSERT OR IGNORE INTO invoices (unit_id, period, amount, due_date) SELECT unit_id, ?, amount, date(due_date, '+1 month') FROM invoices WHERE period = ?",
+      "INSERT OR IGNORE INTO invoices (unit_id, period, amount, due_date) SELECT unit_id, ?, (SELECT SUM(amount) FROM fees), date(due_date, '+1 month') FROM invoices WHERE period = ?",
       [period, prev]
     ),
     db.raw(
-      'INSERT INTO invoice_lines (invoice_id, position, name, amount) SELECT n.id, l.position, l.name, l.amount FROM invoice_lines l' +
-        ' JOIN invoices o ON o.id = l.invoice_id AND o.period = ?' +
-        ' JOIN invoices n ON n.unit_id = o.unit_id AND n.period = ?' +
-        ' WHERE NOT EXISTS (SELECT 1 FROM invoice_lines x WHERE x.invoice_id = n.id)',
-      [prev, period]
+      'INSERT INTO invoice_lines (invoice_id, position, name, amount) SELECT n.id, f.position, f.name, f.amount FROM invoices n CROSS JOIN fees f' +
+        ' WHERE n.period = ? AND NOT EXISTS (SELECT 1 FROM invoice_lines x WHERE x.invoice_id = n.id)',
+      [period]
     ),
   ]);
   return created.changes;

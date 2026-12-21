@@ -47,7 +47,7 @@ export default function ResidentHeader({ user }) {
           </NotificationBell>
 
           <NavLink to="/profile" className="res-profile">
-            <span className="res-avatar" aria-hidden="true">{user.name?.[0]?.toUpperCase()}</span>
+            <span className="res-avatar" aria-hidden="true">{user.name?.match(/^\d+-\d+/)?.[0] ?? user.name?.[0]?.toUpperCase()}</span>
             <span className="res-profile-name">{user.name}</span>
           </NavLink>
         </div>

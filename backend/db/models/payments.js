@@ -1,9 +1,9 @@
 /**
- * Төлбөр (payments): бүртгэх (нэхэмжлэлийн төлөв, од нэмэх), цуцлах, өдрийн дүн, түүх.
+ * Төлбөр (payments): бүртгэх (нэхэмжлэлийн төлөв, од нэмэх), цуцлах, өдөр, сарын дүн, түүх.
  */
 
 var db = require('..');
-var { now, today } = require('../sql');
+var { now, today, monthStart } = require('../sql');
 var createModel = require('./base');
 var Units = require('./units');
 
@@ -70,14 +70,22 @@ async function cancel(id) {
   return payment;
 }
 
-async function todayTotal() {
+async function totalSince(from) {
   var q = db('payments as p')
     .join('invoices as i', 'i.id', 'p.invoice_id')
-    .where('p.paid_at', '>=', today())
+    .where('p.paid_at', '>=', from)
     .select(db.raw('COALESCE(SUM(p.amount), 0) AS amount, COUNT(*) AS count'))
     .first();
   var row = await q;
   return { amount: Number(row.amount), count: Number(row.count) };
+}
+
+async function todayTotal() {
+  return totalSince(today());
+}
+
+async function monthTotal() {
+  return totalSince(monthStart());
 }
 
 async function recent(limit) {
@@ -113,4 +121,4 @@ async function recordedBy(adminId, limit) {
   return { today: Number(todayRow.n), recent: recent };
 }
 
-module.exports = { ...base, forInvoice, record, cancel, todayTotal, recent, forUnit, recordedBy };
+module.exports = { ...base, forInvoice, record, cancel, todayTotal, monthTotal, recent, forUnit, recordedBy };

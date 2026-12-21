@@ -1,15 +1,19 @@
 import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import AccountBalanceOutlined from '@mui/icons-material/AccountBalanceOutlined'
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import Avatar from '../../components/UI/Avatar'
 import Badge from '../../components/UI/Badge'
 import Button from '../../components/UI/Button'
 import Card from '../../components/UI/Card'
+import Dialog from '../../components/UI/Dialog'
 import Field from '../../components/UI/Field'
 import ListItem from '../../components/UI/ListItem'
 import PageHeader from '../../components/UI/PageHeader'
 import LiveBar from '../../components/admin/LiveBar'
 import useApi from '../../hooks/useApi'
 import api from '../../api/client'
+import { money } from '../../utils/format'
 import './styles/Settings.css'
 
 const positionInfo = {
@@ -19,9 +23,91 @@ const positionInfo = {
   staff: { role: 'Ажилтан', label: 'Хүсэлт', tone: 'gray' },
 }
 
+const feeTemplate = [
+  { name: 'СӨХ-ийн хураамж', amount: 40000 },
+  { name: 'Лифт', amount: 12000 },
+  { name: 'Хамгаалалт, камер', amount: 18000 },
+  { name: 'Цэвэрлэгээ', amount: 10000 },
+  { name: 'Хог хаягдал', amount: 10000 },
+]
+
+const sum = (rows) => money(rows.reduce((total, f) => total + Number(f.amount), 0))
+
+function Fees({ canEdit }) {
+  const { data: fees, reload } = useApi('/admin/fees', null, { fallback: [], cached: false })
+  const [form, setForm] = useState(null)
+  const [error, setError] = useState('')
+
+  const setRow = (i, key, value) => setForm(form.map((f, j) => (j === i ? { ...f, [key]: value } : f)))
+
+  function close() {
+    setForm(null)
+    setError('')
+  }
+
+  async function save(e) {
+    e.preventDefault()
+    try {
+      await api.put('/admin/fees', { fees: form.map((f) => ({ name: f.name, amount: Number(f.amount) })) })
+      close()
+      reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <div>
+      <ListItem
+        icon={<span className="settings-icon"><ReceiptLongOutlined sx={{ fontSize: 20 }} /></span>}
+        title="Сарын төлбөр"
+        hint="Нэг айлын төлөх дүн · өөрчлөлт дараагийн сараас үйлчилнэ"
+      >
+        {canEdit && <Button size="small" onClick={() => setForm(fees)}>Засах</Button>}
+      </ListItem>
+
+      <div className="settings-fees">
+        {fees.map((f, i) => <div key={i} className="settings-fee"><span>{f.name}</span><b>{money(f.amount)}</b></div>)}
+        <div className="settings-fee total"><span>Нийт</span><b>{sum(fees)}</b></div>
+      </div>
+
+      {form && (
+        <Dialog title="Сарын төлбөрийн задаргаа" sub="Өөрчлөлт дараагийн сараас үйлчилнэ" onClose={close}>
+          <div className="settings-template">
+            <div className="settings-template-head">
+              <b>Жишээ загвар</b>
+              <Button size="small" onClick={() => setForm(feeTemplate)}>Загвараар бөглөх</Button>
+            </div>
+            {feeTemplate.map((f) => <div key={f.name} className="settings-fee"><span>{f.name}</span><span>{money(f.amount)}</span></div>)}
+            <div className="settings-fee total"><span>Нийт</span><b>{sum(feeTemplate)}</b></div>
+          </div>
+
+          <form className="settings-bank" onSubmit={save}>
+            {form.map((f, i) => (
+              <div key={i} className="settings-fee-row">
+                <input required maxLength={60} aria-label={`${i + 1}-р мөрийн нэр`} placeholder="Жишээ: Лифт" value={f.name} onChange={(e) => setRow(i, 'name', e.target.value)} />
+                <input required type="number" min="1" step="1" aria-label={`${i + 1}-р мөрийн дүн`} placeholder="₮" value={f.amount} onChange={(e) => setRow(i, 'amount', e.target.value)} />
+                <Button size="small" disabled={form.length === 1} aria-label={`${f.name || `${i + 1}-р мөр`} хасах`} onClick={() => setForm(form.filter((_, j) => j !== i))}>Хасах</Button>
+              </div>
+            ))}
+            <div className="settings-fee total"><span>Нийт</span><b>{sum(form)}</b></div>
+            {error && <p role="alert" className="settings-hint">{error}</p>}
+            <div className="settings-bank-actions">
+              {form.length < 20 && <Button size="small" className="settings-fee-add" onClick={() => setForm([...form, { name: '', amount: '' }])}>+ Мөр нэмэх</Button>}
+              <Button size="small" onClick={close}>Болих</Button>
+              <Button type="submit" size="small" variant="primary">Хадгалах</Button>
+            </div>
+          </form>
+        </Dialog>
+      )}
+    </div>
+  )
+}
+
 export default function Settings() {
+  const { user } = useOutletContext()
   const { data: staff, error: staffError } = useApi('/admin/staff', null, { fallback: [], live: ['admins'] })
-  const { data: bank, reload: reloadBank } = useApi('/admin/bank', null, { fallback: null })
+  const { data: bank, reload: reloadBank } = useApi('/admin/bank', null, { fallback: null, cached: false })
   const [bankForm, setBankForm] = useState(null)
   const [bankError, setBankError] = useState('')
 
@@ -48,38 +134,41 @@ export default function Settings() {
       <PageHeader sub="Зөвхөн СӨХ-ийн дарга ба нягтлан өөрчилнө" title="Тохиргоо" />
 
       <div className="settings-columns">
-        <Card title="Төлбөр хүлээн авах данс" className="settings-col">
+        <Card title="Төлбөр">
           <div>
             <ListItem
               icon={<span className="settings-icon"><AccountBalanceOutlined sx={{ fontSize: 20 }} /></span>}
               title="Банкны данс"
               hint={bank?.bank_account ? `${bank.bank_name} · ${bank.bank_account} · ${bank.bank_receiver ?? 'Хүлээн авагч оруулаагүй'}` : 'Данс оруулаагүй'}
             >
-              {!bankForm && <Button size="small" onClick={() => setBankForm({ bank_name: '', bank_account: '', bank_receiver: '', ...bank })}>Засах</Button>}
+              <Button size="small" onClick={() => setBankForm({ bank_name: '', bank_account: '', bank_receiver: '', ...bank })}>Засах</Button>
             </ListItem>
             {bankForm && (
-              <div className="settings-bank">
-                <Field label="Банк">
-                  <input value={bankForm.bank_name ?? ''} onChange={(e) => setBank('bank_name', e.target.value)} placeholder="Хаан банк" />
-                </Field>
-                <Field label="Дансны дугаар">
-                  <input inputMode="numeric" value={bankForm.bank_account ?? ''} onChange={(e) => setBank('bank_account', e.target.value)} />
-                </Field>
-                <Field label="Хүлээн авагчийн нэр">
-                  <input value={bankForm.bank_receiver ?? ''} onChange={(e) => setBank('bank_receiver', e.target.value)} placeholder="Нарны хотхон СӨХ" />
-                </Field>
-                {bankError && <p role="alert" className="settings-hint">{bankError}</p>}
-                <div className="settings-bank-actions">
-                  <Button size="small" onClick={closeBank}>Болих</Button>
-                  <Button size="small" variant="primary" onClick={saveBank}>Хадгалах</Button>
+              <Dialog title="Банкны данс засах" onClose={closeBank}>
+                <div className="settings-bank">
+                  <Field label="Банк">
+                    <input value={bankForm.bank_name ?? ''} onChange={(e) => setBank('bank_name', e.target.value)} placeholder="Хаан банк" />
+                  </Field>
+                  <Field label="Дансны дугаар">
+                    <input inputMode="numeric" value={bankForm.bank_account ?? ''} onChange={(e) => setBank('bank_account', e.target.value)} />
+                  </Field>
+                  <Field label="Хүлээн авагчийн нэр">
+                    <input value={bankForm.bank_receiver ?? ''} onChange={(e) => setBank('bank_receiver', e.target.value)} placeholder="Нарны хотхон СӨХ" />
+                  </Field>
+                  {bankError && <p role="alert" className="settings-hint">{bankError}</p>}
+                  <div className="settings-bank-actions">
+                    <Button size="small" onClick={closeBank}>Болих</Button>
+                    <Button size="small" variant="primary" onClick={saveBank}>Хадгалах</Button>
+                  </div>
                 </div>
-              </div>
+              </Dialog>
             )}
           </div>
+          <Fees canEdit={['chairman', 'accountant'].includes(user.position)} />
         </Card>
 
-        <Card title="Ажилтан ба эрх" className="settings-col">
-          <div>
+        <Card title="Ажилтан" className="settings-staff">
+          <div className="settings-staff-list">
             {staffError && <p role="alert">{staffError}</p>}
             {staff.map((s) => {
               const info = positionInfo[s.position] ?? positionInfo.staff

@@ -9,6 +9,7 @@ import Card from '../../components/UI/Card'
 import Field from '../../components/UI/Field'
 import ListItem from '../../components/UI/ListItem'
 import PageHeader from '../../components/UI/PageHeader'
+import Pager from '../../components/UI/Pager'
 import SearchInput from '../../components/UI/SearchInput'
 import StatCard from '../../components/UI/StatCard'
 import Table from '../../components/UI/Table'
@@ -50,6 +51,8 @@ async function run(setState, action) {
 export default function Units() {
   const [tab, setTab] = useTabParam('all')
   const [query, setQuery] = useState('')
+  const [pageNo, setPageNo] = useState(0)
+  const [size, setSize] = useState(10)
   const [selId, setSelId] = useState(null)
   const [linkState, setLinkState] = useState({})
   const [phoneState, setPhoneState] = useState({})
@@ -64,7 +67,9 @@ export default function Units() {
   const rows = units.filter((u) =>
     (tab === 'all' || String(u.entrance) === tab) &&
     (!q || `${u.code} ${u.name ?? ''}`.toLowerCase().includes(q)))
-  const sel = rows.find((u) => u.id === selId) ?? rows[0]
+  const page = Math.min(pageNo, Math.max(0, Math.ceil(rows.length / size) - 1))
+  const shown = rows.slice(page * size, (page + 1) * size)
+  const sel = shown.find((u) => u.id === selId) ?? shown[0]
 
   const { data: detail, reload: reloadDetail } = useApi(sel ? `/admin/units/${sel.id}` : null, null, { fallback: null, live: ['units', 'users', 'invoices', 'payments'] })
   const people = detail && detail.id === sel?.id ? detail.residents : []
@@ -175,8 +180,8 @@ export default function Units() {
       )}
 
       {pending.length > 0 && (
-        <Card as="section" className="units-pending" aria-labelledby="pending-title">
-          <h2 id="pending-title">Холбогдоогүй бүртгэл · {pending.length}</h2>
+        <Card as="details" className="units-pending">
+          <summary>Холбогдоогүй бүртгэл · {pending.length}</summary>
           <span className="units-muted">Утсаараа бүртгүүлсэн хүмүүс. Тоотыг нь шалгаад холбоно уу, танихгүй бол устгана.</span>
           {pending.map((reg) => (
             <form key={reg.id} className="units-pending-row" onSubmit={(e) => linkRegistration(e, reg)}>
@@ -203,12 +208,12 @@ export default function Units() {
 
       <div className="units-toolbar">
         <div className="units-filter">
-          <Tabs label="Орцоор шүүх" items={tabs} value={tab} onChange={setTab} />
+          <Tabs label="Орцоор шүүх" items={tabs} value={tab} onChange={(t) => { setTab(t); setPageNo(0) }} />
           <Button variant="dark" onClick={toggleUnitForm} aria-expanded={Boolean(unitForm)}>
             <AddOutlined sx={{ fontSize: 18 }} /> Тоот нэмэх
           </Button>
         </div>
-        <SearchInput value={query} onChange={setQuery} placeholder="Тоот эсвэл нэрээр хайх" />
+        <SearchInput value={query} onChange={(v) => { setQuery(v); setPageNo(0) }} placeholder="Тоот эсвэл нэрээр хайх" />
       </div>
 
       {unitForm && (
@@ -239,13 +244,14 @@ export default function Units() {
 
       <div className="units-columns">
         <Card className="units-list" aria-label="Тоотын жагсаалт">
+          <Pager page={page} size={size} total={rows.length} onPage={setPageNo} onSize={setSize} />
           <Table columns={columns} minWidth={620}>
-            {rows.map((u) => {
+            {shown.map((u) => {
               const selected = u.id === sel?.id
               return (
-                <tr key={u.id} className={selected ? 'units-row selected' : 'units-row'}>
+                <tr key={u.id} className={selected ? 'units-row selected' : 'units-row'} onClick={() => setSelId(u.id)}>
                   <td>
-                    <button type="button" className="units-code" aria-pressed={selected} onClick={() => setSelId(u.id)}>
+                    <button type="button" className="units-code" aria-pressed={selected}>
                       {u.code}
                     </button>
                   </td>

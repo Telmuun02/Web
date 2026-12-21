@@ -90,3 +90,7 @@
   justify-content: space-between;
   font-size: 14px;
 }
+
+.res-transparency .ui-progress {
+  background: var(--gray);
+}

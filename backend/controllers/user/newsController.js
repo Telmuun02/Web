@@ -24,6 +24,7 @@ async function index(req, res) {
         id: p.id,
         title: p.title,
         ends_at: p.ends_at,
+        comment_count: p.comment_count,
         yes_percent: p.votes ? Math.round((p.yes_votes / p.votes) * 100) : 0,
         turnout_percent: p.turnout_percent,
         passed: p.turnout_percent >= p.threshold_percent && p.yes_votes * 2 > p.votes,

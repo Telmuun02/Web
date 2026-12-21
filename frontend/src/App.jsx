@@ -3,8 +3,12 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import api from './api/client'
 import { homePath } from './utils/home'
 import RequireRole from './components/RequireRole'
+import { clearCache } from './hooks/useApi'
 
-const Layout = lazy(() => import('./components/admin/Layout'))
+const loadLayout = () => import('./components/admin/Layout')
+const loadResidentLayout = () => import('./components/resident/ResidentLayout')
+
+const Layout = lazy(loadLayout)
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
 const Invoices = lazy(() => import('./pages/admin/Invoices'))
 const Profile = lazy(() => import('./pages/admin/Profile'))
@@ -24,7 +28,7 @@ const SuperAudit = lazy(() => import('./pages/super/Audit'))
 const SuperLogs = lazy(() => import('./pages/super/Logs'))
 const SuperProfile = lazy(() => import('./pages/super/Profile'))
 
-const ResidentLayout = lazy(() => import('./components/resident/ResidentLayout'))
+const ResidentLayout = lazy(loadResidentLayout)
 const Home = lazy(() => import('./pages/resident/Home'))
 const ResidentPay = lazy(() => import('./pages/resident/Pay'))
 const ResidentRequests = lazy(() => import('./pages/resident/Requests'))
@@ -41,6 +45,10 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Landing = lazy(() => import('./pages/Landing'))
 
+const path = window.location.pathname
+if (/^\/(admin|super)(\/|$)/.test(path)) loadLayout()
+else if (!/^\/(login|register|forgot-password)/.test(path)) loadResidentLayout()
+
 function App() {
   const [user, setUser] = useState(null)
   const [checking, setChecking] = useState(true)
@@ -52,15 +60,20 @@ function App() {
       .finally(() => setChecking(false))
   }, [])
 
+  function login(me) {
+    clearCache()
+    setUser(me)
+  }
+
   if (checking) return null
 
   if (!user) {
     return (
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login onLogin={setUser} />} />
-        <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={setUser} />} />
-        <Route path="/register" element={<ForgotPassword mode="register" onLogin={setUser} />} />
+        <Route path="/login" element={<Login onLogin={login} />} />
+        <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={login} />} />
+        <Route path="/register" element={<ForgotPassword mode="register" onLogin={login} />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     )
@@ -70,13 +83,14 @@ function App() {
     try {
       await api.post('/auth/logout')
     } finally {
+      clearCache()
       setUser(null)
     }
   }
 
   return (
     <Routes>
-      <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={setUser} />} />
+      <Route path="/forgot-password" element={<ForgotPassword mode="reset" onLogin={login} />} />
       <Route path="/login" element={<Navigate to={homePath(user)} replace />} />
 
       <Route path="admin" element={<RequireRole user={user} role="admin" level="admin" />}>

@@ -1,5 +1,5 @@
 /**
- * Зарлалын сэтгэгдлүүд.
+ * Зарлал, санал хураалтын сэтгэгдлүүд.
  * Ашигладаг газрууд:
  * components/Feed/FeedPost
  */
@@ -11,9 +11,8 @@ import useApi from '../../hooks/useApi'
 import { relativeDay } from '../../utils/format'
 import './Comments.css'
 
-export default function Comments({ announcementId, onCount }) {
-  const url = `/announcements/${announcementId}/comments`
-  const { data: comments, loading, reload } = useApi(url, null, { fallback: [], live: ['announcement_comments'] })
+export default function Comments({ url, onCount }) {
+  const { data: comments, loading, reload } = useApi(url, null, { fallback: [], live: ['announcement_comments', 'poll_comments'] })
   const [error, setError] = useState('')
 
   useEffect(() => {

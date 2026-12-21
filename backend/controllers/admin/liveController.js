@@ -64,12 +64,10 @@ async function polls() {
 
   var [stats, recent] = await Promise.all([Polls.voteStats(poll.id), Polls.recentVotes(poll.id, 5)]);
   var percent = units.total ? Math.round((stats.votes / units.total) * 100) : 0;
-  var need = Math.max(Math.ceil((units.total * poll.threshold_percent) / 100) - stats.votes, 0);
 
   return {
     stats: [
       { label: 'Шууд ирц', value: stats.votes + '/' + units.total + ' · ' + percent + '%', tone: 'yellow' },
-      { label: 'Босго хүртэл', value: need ? need + ' тоот' : 'Хүрсэн', tone: need ? undefined : 'green' },
       { label: 'Сүүлийн 1 цагт', value: '+' + stats.lastHour + ' санал', tone: 'green' },
     ],
     events: recent.map(function (v) {

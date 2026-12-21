@@ -71,7 +71,10 @@ function useTableChange(tables, onChange, { background } = {}) {
   }, [key, background])
 }
 
-export default function useApi(url, params, { fallback, delay = 0, live, background } = {}) {
+const cache = new Map()
+export const clearCache = () => cache.clear()
+
+export default function useApi(url, params, { fallback, delay = 0, live, background, cached = true } = {}) {
   const key = JSON.stringify([url, params])
   const [state, setState] = useState({ data: fallback, key: null, error: '' })
   const [version, setVersion] = useState(0)
@@ -85,11 +88,12 @@ export default function useApi(url, params, { fallback, delay = 0, live, backgro
       try {
         const data = await api.get(url, { params })
         if (!alive) return
+        if (cached) cache.set(key, data)
         if (fromLive.current) armFlash()
         fromLive.current = false
         setState({ data, key, error: '' })
       } catch (err) {
-        if (alive) setState((s) => ({ ...s, key, error: err.message }))
+        if (alive) setState((s) => ({ data: cache.get(key) ?? s.data, key, error: err.message }))
       }
     }
 
@@ -108,5 +112,11 @@ export default function useApi(url, params, { fallback, delay = 0, live, backgro
     reload()
   }, { background })
 
-  return { data: state.data, error: state.error, loading: Boolean(url) && state.key !== key, reload }
+  const ready = state.key === key
+  return {
+    data: ready ? state.data : cache.get(key) ?? state.data,
+    error: state.error,
+    loading: Boolean(url) && !ready && !cache.has(key),
+    reload,
+  }
 }

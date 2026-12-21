@@ -53,6 +53,7 @@ function paidShare(unitIndex, monthsAgo) {
 async function seed(knex) {
   await knex('meetings').del();
   await knex('invoice_lines').del();
+  await knex('fees').del();
   await knex('poll_votes').del();
   await knex('announcements').del();
   await knex('payments').del();
@@ -81,6 +82,8 @@ async function seed(knex) {
   await knex('entrances').insert(entrances);
   var entranceIds = {};
   (await knex('entrances').where({ building_id: buildingId })).forEach(function (row) { entranceIds[row.number] = row.id; });
+
+  await knex('fees').insert(LINES[85000].map(function (line, position) { return { position: position, ...line }; }));
 
   var units = [];
   for (var e = 1; e <= ENTRANCES; e++) {

@@ -1,6 +1,9 @@
 :root {
   color-scheme: light;
 
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'IBM Plex Sans', system-ui, sans-serif;
+
   --navy: #2a2466;
   --yellow: #ffc24b;
   --mine: #3ddc97;
@@ -22,6 +25,7 @@
 
   --page-bg: #e6f0fb;
   --surface: #fff;
+  --gray: #f4f5f7;
   --text: #1c1b29;
   --text-soft: #3b3a4e;
   --muted-text: #5a5969;
@@ -67,6 +71,7 @@
 
   --page-bg: #0a081c;
   --surface: #231d4f;
+  --gray: #35343f;
   --text: #f1effa;
   --text-soft: #d6d2ea;
   --muted-text: #b3add0;

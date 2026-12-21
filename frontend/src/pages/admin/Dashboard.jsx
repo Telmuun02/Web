@@ -14,7 +14,7 @@ import useNow from '../../hooks/useNow'
 import { categoryNames, million, money } from '../../utils/format'
 import './styles/Dashboard.css'
 
-const LIVE_TABLES = ['payments', 'invoices', 'requests', 'polls', 'poll_votes', 'admins', 'alerts']
+const LIVE_TABLES = ['payments', 'invoices', 'requests', 'admins', 'alerts']
 
 const alertIcons = { lift: ElevatorOutlined, cam: VideocamOffOutlined, heat: ThermostatOutlined }
 
@@ -50,16 +50,13 @@ export default function Dashboard() {
   if (error && !data) return <div className="dashboard"><p role="alert">{error}</p></div>
   if (!data) return <div className="dashboard"><p>Ачааллаж байна…</p></div>
 
-  const { today, month, openRequests, building, payments, requests, poll, debtors, alerts } = data
+  const { monthIncome, month, openRequests, building, payments, requests, debtors, alerts } = data
 
   const paidPercent = month.units ? Math.round((month.paidUnits / month.units) * 100) : 0
   const totalUnits = building.reduce((sum, e) => sum + e.units.length, 0)
   const unpaidUnits = building.reduce((sum, e) => sum + e.units.filter((u) => !u.paid).length, 0)
   const unseen = requests.filter((r) => !r.seen).length
 
-  const votePercent = poll?.units ? Math.round((poll.voted / poll.units) * 100) : 0
-  const voteNeed = poll ? Math.max(0, Math.ceil((poll.units * poll.threshold) / 100) - poll.voted) : 0
-  const daysLeft = poll ? Math.max(0, Math.ceil((new Date(poll.endsAt) - now) / 86400000)) : 0
   const clock = new Date(now).toLocaleTimeString('en-GB')
 
   async function acknowledge(request) {
@@ -105,7 +102,7 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      <section className="dash-hero" aria-label="Энэ сарын төлөлт ба өнөөдрийн орлого">
+      <section className="dash-hero" aria-label="Энэ сарын төлөлт ба орлого">
         {[4, 18, 31, 63, 72, 93].map((left, i) => (
           <span key={left} className="dash-star" aria-hidden="true" style={{ left: `${left}%`, top: `${[14, 82, 10, 8, 88, 22][i]}%`, animationDelay: `${i * 0.4}s` }} />
         ))}
@@ -115,7 +112,7 @@ export default function Dashboard() {
           <span className="dash-hero-big"><LiveNumber value={paidPercent} /><small>%</small></span>
           <span className="dash-hero-bar"><span style={{ width: `${paidPercent}%` }} /></span>
           <span className="dash-hero-note">
-            <strong><LiveNumber value={month.paidUnits} /></strong> / {month.units} айл гэрлээ асаасан · {million(month.collected)} / {million(month.billed)} сая₮
+            <strong><LiveNumber value={month.paidUnits} /></strong> / {month.units} айл төлбөрөө төлсөн · {million(month.collected)} / {million(month.billed)} сая₮
           </span>
         </Link>
 
@@ -139,11 +136,11 @@ export default function Dashboard() {
           <span className="dash-building-note">Шар цонх — энэ сарын төлбөрөө төлсөн айл</span>
         </div>
 
-        <Link to="/admin/invoices" className="dash-hero-today">
-          <span className="dash-hero-label">Өнөөдөр орсон</span>
-          <span className="dash-hero-money"><LiveNumber value={today.amount} format={money} /></span>
+        <Link to="/admin/invoices" className="dash-hero-income">
+          <span className="dash-hero-label">Энэ сард орсон</span>
+          <span className="dash-hero-money"><LiveNumber value={monthIncome.amount} format={money} /><small> / {money(month.billed)}</small></span>
           <span className="dash-hero-note">
-            {today.count} төлбөр{payments[0] && <span data-no-flash> · сүүлийнх {timeAgo(payments[0].paidAt, now)}</span>}
+            {monthIncome.count} төлбөр{payments[0] && <span data-no-flash> · сүүлийнх {timeAgo(payments[0].paidAt, now)}</span>}
           </span>
         </Link>
       </section>
@@ -181,7 +178,7 @@ export default function Dashboard() {
 
       <div className="dash-grid">
 
-        <section className="dash-card" aria-labelledby="req-title">
+        <section className="dash-card dash-scroll" aria-labelledby="req-title">
           <div className="dash-card-head">
             <div>
               <h2 id="req-title">Хүсэлт · <span className={unseen ? 'bad' : 'good'}>{unseen ? `${unseen} хариугүй` : 'бүгд хүлээж авсан'}</span></h2>
@@ -211,7 +208,7 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section className="dash-card" aria-labelledby="feed-title">
+        <section className="dash-card dash-scroll" aria-labelledby="feed-title">
           <div className="dash-card-head">
             <h2 id="feed-title"><i className="dash-dot" aria-hidden="true" />Сүүлийн төлбөр</h2>
             <Link to="/admin/invoices">Бүгд →</Link>
@@ -250,28 +247,6 @@ export default function Dashboard() {
           ))}
           {!debtors.length && <p className="dash-empty">Өртэй тоот алга</p>}
         </section>
-
-        {poll ? (
-          <Link to="/admin/polls" className={votePercent >= poll.threshold ? 'dash-poll reached' : 'dash-poll'}>
-            <span className="dash-poll-tag"><i aria-hidden="true" />Санал хураалт · шууд ирц</span>
-            <span className="dash-poll-title">{poll.title}</span>
-            <span className="dash-poll-big">{poll.voted}<small> / {poll.units} тоот санал өгсөн</small></span>
-            <span className="dash-poll-bar" role="img" aria-label={`Ирц ${votePercent}%, босго ${poll.threshold}%`}>
-              <span style={{ width: `${Math.min(votePercent, 100)}%` }} />
-              <i aria-hidden="true" style={{ left: `${poll.threshold}%` }} />
-            </span>
-            <span className="dash-poll-need">
-              {voteNeed === 0 ? 'Босго хүрсэн — санал хураалт хүчинтэй боллоо' : `Босго хүртэл ${voteNeed} тоот дутуу`}
-            </span>
-            <span className="dash-poll-foot">Дуусах хүртэл {daysLeft} өдөр · Ирцийн босго {poll.threshold}%</span>
-          </Link>
-        ) : (
-          <Link to="/admin/polls" className="dash-poll">
-            <span className="dash-poll-tag">Санал хураалт</span>
-            <span className="dash-poll-title">Одоогоор идэвхтэй санал хураалт алга</span>
-            <span className="dash-poll-foot">Шинэ санал хураалт үүсгэх →</span>
-          </Link>
-        )}
       </div>
     </div>
   )

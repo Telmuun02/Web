@@ -82,7 +82,7 @@
 }
 
 .polls-turnout-value {
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 700;
 }
@@ -90,10 +90,6 @@
 .polls-need {
   font-size: 13px;
   color: var(--muted-text);
-}
-
-.polls-need strong {
-  color: var(--on-red);
 }
 
 .polls-result {

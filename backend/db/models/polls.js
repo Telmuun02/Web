@@ -7,6 +7,7 @@ var { now } = require('../sql');
 var createModel = require('./base');
 
 var base = createModel('polls');
+var commentCount = db.raw('(SELECT COUNT(*) FROM poll_comments c WHERE c.poll_id = p.id) AS comment_count');
 
 async function active() {
   return db('polls')
@@ -18,7 +19,7 @@ async function active() {
 async function results(id) {
   var ids = [].concat(id);
   var [polls, options, unitsIn] = await Promise.all([
-    db('polls').whereIn('id', ids),
+    db('polls as p').select('p.*', commentCount).whereIn('p.id', ids),
     db('poll_options as o')
       .leftJoin('poll_votes as v', 'v.option_id', 'o.id')
       .select('o.id', 'o.poll_id', 'o.label')
@@ -113,7 +114,7 @@ async function list(entranceId) {
   var query = db('polls as p')
     .leftJoin('entrances as e', 'e.id', 'p.entrance_id')
     .leftJoin(votes, 'v.poll_id', 'p.id')
-    .select('p.*', 'e.number as entrance_number', db.raw('COALESCE(v.votes, 0) AS votes'), yesVotes)
+    .select('p.*', 'e.number as entrance_number', db.raw('COALESCE(v.votes, 0) AS votes'), yesVotes, commentCount)
     .orderBy('p.starts_at', 'desc');
   if (entranceId) query.where(function () { this.whereNull('p.entrance_id').orWhere('p.entrance_id', entranceId); });
 

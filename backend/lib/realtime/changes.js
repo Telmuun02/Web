@@ -1,6 +1,6 @@
 var db = require('../../db');
 
-var PUBLIC_TABLES = ['announcements', 'announcement_comments', 'polls', 'poll_votes', 'meetings', 'chat_messages', 'expenses', 'published_reports', 'recordings'];
+var PUBLIC_TABLES = ['announcements', 'announcement_comments', 'polls', 'poll_votes', 'poll_comments', 'meetings', 'chat_messages', 'expenses', 'published_reports', 'recordings'];
 var UNIT_TABLES = ['invoices', 'payments', 'requests', 'users', 'units'];
 
 async function latestId() {

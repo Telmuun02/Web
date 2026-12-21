@@ -28,10 +28,10 @@ function PollCard({ poll, onVoted }) {
 
   return (
     <FeedPost
-      post={{ id: poll.id, title: poll.title, body: poll.description, created_at: poll.starts_at }}
+      post={{ id: poll.id, title: poll.title, body: poll.description, created_at: poll.starts_at, comment_count: poll.comment_count }}
       meta="Бүх айл"
       tag={`Санал хураалт · ${monthDay(poll.ends_at)} хүртэл`}
-      comments={false}
+      type="polls"
     >
 
       {voted ? (
@@ -71,7 +71,7 @@ function PollCard({ poll, onVoted }) {
 
       <Toast>{state.message}</Toast>
       <span className="nw-poll-info small">
-        {poll.voted_units}/{poll.total_units} айл санал өгсөн · босго {poll.threshold_percent}%
+        {poll.voted_units}/{poll.total_units} айл санал өгсөн{poll.threshold_percent > 0 && ` · босго ${poll.threshold_percent}%`}
       </span>
     </FeedPost>
   )
@@ -108,10 +108,10 @@ export default function News() {
               return (
                 <FeedPost
                   key={key}
-                  post={{ id: p.id, title: p.title, created_at: p.ends_at }}
+                  post={{ id: p.id, title: p.title, created_at: p.ends_at, comment_count: p.comment_count }}
                   meta="Бүх айл"
                   tag="Санал хураалт · дууссан"
-                  comments={false}
+                  type="polls"
                 >
                   <PollSummary yes={p.yes_percent} turnout={p.turnout_percent} result={p.passed ? 'passed' : 'failed'} />
                 </FeedPost>

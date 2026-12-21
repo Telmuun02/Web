@@ -18,7 +18,7 @@ export default function PollSummary({ yes, turnout, threshold, note, result = nu
       </div>
       <ProgressBar value={yes} color="var(--accent)" track="var(--line-soft)" />
       <div className="poll-sum-row">
-        <span>Ирц {turnout}%{threshold != null && ` · босго ${threshold}%`}{note && ` · ${note}`}</span>
+        <span>Ирц {turnout}%{threshold > 0 && ` · босго ${threshold}%`}{note && ` · ${note}`}</span>
         {result && <Badge tone={result === 'passed' ? 'green' : 'red'} small>{result === 'passed' ? 'Батлагдсан' : 'Татгалзсан'}</Badge>}
       </div>
     </div>

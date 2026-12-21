@@ -6,7 +6,6 @@
 
 import { NavLink, useLocation } from 'react-router-dom'
 import Brand from '../App/Brand'
-import NotificationBell from '../Notifications/NotificationBell'
 import ThemeToggle from '../../theme/ThemeToggle'
 import './Navbar.css'
 
@@ -19,7 +18,6 @@ import DashboardOutlined from '@mui/icons-material/DashboardOutlined'
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined'
 import HowToVoteOutlined from '@mui/icons-material/HowToVoteOutlined'
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined'
-import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined'
 import PeopleOutlined from '@mui/icons-material/PeopleOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
@@ -48,15 +46,13 @@ const superItems = [
 
 const iconSx = { fontSize: 18 }
 
-const notifyLive = ['requests', 'payments', 'users', 'announcement_comments']
-
 export default function Navbar({ user, onLogout }) {
   const onSuper = useLocation().pathname.startsWith('/super')
   const items = onSuper ? superItems : menuItems
 
   return (
     <nav className="sidebar" aria-label="Үндсэн цэс">
-      <Brand />
+      <Brand showSub={false} />
 
       <NavLink to={onSuper ? '/super/profile' : '/admin/profile'} className="sidebar-profile" title={user.name}>
         <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
@@ -65,13 +61,6 @@ export default function Navbar({ user, onLogout }) {
           <span className="sidebar-profile-role">{onSuper ? 'Супер админ' : 'Админ'}</span>
         </span>
       </NavLink>
-
-      {!onSuper && (
-        <NotificationBell url="/admin/notifications" live={notifyLive} className="sidebar-link sidebar-bell" countClassName="sidebar-badge" side>
-          <NotificationsNoneOutlined sx={iconSx} />
-          <span className="sidebar-label">Мэдэгдэл</span>
-        </NotificationBell>
-      )}
 
       {items.map((item) => (
         <NavLink key={item.path} to={item.path} end={item.path === '/admin' || item.path === '/super'} className="sidebar-link" title={item.label}>

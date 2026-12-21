@@ -56,7 +56,7 @@ export default function PollCard({ poll, onVoted }) {
         </View>
       )}
       {message ? <Notice tone="red">{message}</Notice> : null}
-      <Text size={13} color={c.link}>{poll.voted_units}/{poll.total_units} айл санал өгсөн · босго {poll.threshold_percent}%</Text>
+      <Text size={13} color={c.link}>{poll.voted_units}/{poll.total_units} айл санал өгсөн{poll.threshold_percent > 0 ? ` · босго ${poll.threshold_percent}%` : ''}</Text>
     </Card>
   )
 }

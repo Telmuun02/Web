@@ -9,12 +9,12 @@
   gap: 12px;
   background: var(--page-bg);
   color: var(--text);
-  font-family: 'Onest', system-ui, sans-serif;
+  font-family: var(--font-body);
   text-align: center;
 }
 
 .notfound-code {
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(72px, 18vw, 120px);
   font-weight: 700;
   line-height: 1;
@@ -23,7 +23,7 @@
 
 .notfound h1 {
   margin: 0;
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 28px;
   font-weight: 600;
   letter-spacing: normal;

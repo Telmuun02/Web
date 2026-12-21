@@ -3,7 +3,6 @@
  * Ашигладаг газрууд:
  * components/Feed/FeedPost
  * components/Feed/PollSummary
- * pages/admin/Announcements
  * pages/admin/Invoices
  * pages/admin/Polls
  * pages/admin/Reports

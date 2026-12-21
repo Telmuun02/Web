@@ -63,6 +63,14 @@
   flex: 2 1 300px;
 }
 
+tr.units-row {
+  cursor: pointer;
+}
+
+tr.units-row:hover {
+  background: var(--gray);
+}
+
 tr.units-row td {
   padding-top: 6px;
   padding-bottom: 6px;
@@ -128,7 +136,7 @@ tr.units-row.selected {
 
 .units-detail-head h2 {
   margin: 0;
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 600;
   letter-spacing: normal;
@@ -238,13 +246,20 @@ tr.units-row.selected {
   padding-left: 18px;
 }
 
-.units-pending {
-  border: 2px solid var(--yellow);
+.ui-card.units-pending {
+  display: block;
+  padding: 12px 20px;
 }
 
-.units-pending h2 {
-  margin: 0;
-  font-size: 17px;
+.units-pending summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-text);
+  cursor: pointer;
+}
+
+.units-pending[open] summary {
+  margin-bottom: 8px;
 }
 
 .units-pending-row {

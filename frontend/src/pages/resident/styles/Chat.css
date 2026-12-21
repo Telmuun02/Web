@@ -28,7 +28,7 @@
 
 .res-chat-rooms h1 {
   margin-bottom: 10px;
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 700;
 }

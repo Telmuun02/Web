@@ -1,12 +1,17 @@
 /**
- * Зарлалын сэтгэгдэл (announcement_comments): жагсаах, бичих.
+ * Зарлал, санал хураалтын сэтгэгдэл (announcement_comments, poll_comments): жагсаах, бичих.
  */
 
 var db = require('..');
 var { positionNames } = require('../../lib/labels');
 
-function withAuthor() {
-  return db('announcement_comments as c')
+var targets = {
+  announcement: { table: 'announcement_comments', column: 'announcement_id' },
+  poll: { table: 'poll_comments', column: 'poll_id' },
+};
+
+function withAuthor(table) {
+  return db(table + ' as c')
     .leftJoin('users as s', function () {
       this.on('s.id', 'c.author_id').andOn('c.author_type', db.raw("'user'"));
     })
@@ -32,15 +37,17 @@ function toComment(row) {
   };
 }
 
-async function list(announcementId) {
-  var rows = await withAuthor().where('c.announcement_id', announcementId).orderBy('c.id');
+async function list(kind, targetId) {
+  var { table, column } = targets[kind];
+  var rows = await withAuthor(table).where('c.' + column, targetId).orderBy('c.id');
   return rows.map(toComment);
 }
 
-async function create(announcementId, authorType, authorId, body) {
-  var [id] = await db('announcement_comments')
-    .insert({ announcement_id: announcementId, author_type: authorType, author_id: authorId, body: body });
-  return toComment(await withAuthor().where('c.id', id).first());
+async function create(kind, targetId, authorType, authorId, body) {
+  var { table, column } = targets[kind];
+  var [id] = await db(table)
+    .insert({ [column]: targetId, author_type: authorType, author_id: authorId, body: body });
+  return toComment(await withAuthor(table).where('c.id', id).first());
 }
 
 module.exports = { list, create };

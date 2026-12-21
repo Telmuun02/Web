@@ -1,0 +1,25 @@
+.ui-dialog {
+  width: min(600px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.ui-dialog::backdrop {
+  background: rgba(18, 21, 28, 0.45);
+}
+
+.ui-dialog-close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--page-bg);
+  color: var(--text);
+  cursor: pointer;
+}

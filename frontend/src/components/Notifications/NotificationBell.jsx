@@ -1,7 +1,7 @@
 /**
  * Мэдэгдлийн хонх.
  * Ашигладаг газрууд:
- * components/admin/Navbar
+ * components/admin/Layout
  * components/resident/ResidentHeader
  */
 
@@ -25,6 +25,7 @@ const texts = {
   payment: (n) => `${n.title} тоот ${money(n.detail)} төллөө`,
   signup: (n) => `Шинэ бүртгэл ${n.title} — тоотод холбоно уу`,
   comment: (n) => `«${n.title}» зарлалд сэтгэгдэл: ${n.detail}`,
+  poll_comment: (n) => `«${n.title}» санал хураалтад сэтгэгдэл: ${n.detail}`,
 }
 
 function ago(at) {
@@ -35,7 +36,7 @@ function ago(at) {
   return monthDay(at)
 }
 
-export default function NotificationBell({ url, live, className, countClassName, side = false, children }) {
+export default function NotificationBell({ url, live, className, countClassName, up = false, children }) {
   const [limit, setLimit] = useState(20)
   const [open, setOpen] = useState(false)
   const [since, setSince] = useState(null)
@@ -89,7 +90,7 @@ export default function NotificationBell({ url, live, className, countClassName,
       </button>
 
       {open && (
-        <div className={`notif-panel${side ? ' side' : ''}`} role="dialog" aria-label="Мэдэгдэл">
+        <div className={`notif-panel${up ? ' up' : ''}`} role="dialog" aria-label="Мэдэгдэл">
           <h2 className="notif-title">Мэдэгдэл</h2>
           <ul className="notif-list" onScroll={loadMore}>
             {data?.items.map((n) => (

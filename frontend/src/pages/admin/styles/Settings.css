@@ -7,14 +7,31 @@
 }
 
 .settings-columns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
-.settings-col {
-  flex: 1 1 440px;
+.settings-staff {
+  contain: size;
+}
+
+.settings-staff-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 960px) {
+  .settings-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-staff {
+    contain: none;
+    max-height: 440px;
+  }
 }
 
 .settings-hint {
@@ -37,11 +54,87 @@
 .settings-bank {
   display: grid;
   gap: 12px;
-  padding: 14px 0 4px;
 }
 
 .settings-bank-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.settings-fees {
+  padding: 4px 0 0 52px;
+}
+
+.settings-fee {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-fee.total {
+  border-top: 2px solid var(--field-border);
+  font-weight: 700;
+}
+
+.settings-template {
+  padding: 14px 16px 6px;
+  border: 1px dashed var(--field-border);
+  border-radius: 14px;
+  background: var(--gray);
+}
+
+.settings-template-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  font-size: 14px;
+}
+
+.settings-fee-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-fee-row input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.settings-fee-add {
+  margin-right: auto;
+}
+
+@media (min-width: 961px) {
+  .content:has(+ .bell-float):has(.settings) {
+    padding-bottom: 32px;
+  }
+
+  .settings {
+    min-height: calc(100vh - 64px);
+  }
+
+  .settings-columns {
+    flex: 1;
+  }
+
+  .settings-staff-list {
+    padding-bottom: 130px;
+  }
 }

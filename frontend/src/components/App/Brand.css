@@ -32,7 +32,7 @@
 }
 
 .brand-name {
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 15px;
   font-weight: 600;
 }

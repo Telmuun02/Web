@@ -4,7 +4,7 @@
   flex-direction: column;
   background: var(--page-bg);
   color: var(--text);
-  font-family: 'Onest', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 .landing-hero {
@@ -35,7 +35,7 @@
 
 .landing-intro h1 {
   margin: 0;
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(30px, 5vw, 46px);
   font-weight: 600;
   line-height: 1.15;
@@ -120,7 +120,7 @@
 
 .landing-start h2 {
   margin: 0;
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 24px;
   font-weight: 600;
   letter-spacing: normal;

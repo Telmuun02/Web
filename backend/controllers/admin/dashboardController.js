@@ -69,9 +69,10 @@ async function poll() {
 }
 
 async function show(req, res) {
-  var [today, monthStats, openRequests, buildingList, paymentList, requestList, pollStats, debtors, alerts] =
+  var [today, monthIncome, monthStats, openRequests, buildingList, paymentList, requestList, pollStats, debtors, alerts] =
     await Promise.all([
       Payments.todayTotal(),
+      Payments.monthTotal(),
       month(),
       Requests.openCount(),
       building(),
@@ -84,6 +85,7 @@ async function show(req, res) {
 
   res.json({
     today: today,
+    monthIncome: monthIncome,
     month: monthStats,
     openRequests: openRequests,
     building: buildingList,

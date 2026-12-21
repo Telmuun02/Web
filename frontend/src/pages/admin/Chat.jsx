@@ -30,7 +30,7 @@ export default function Chat() {
   const chat = useChatRoom(room)
 
   const [q, setQ] = useState('')
-  const { data: found } = useApi(q.trim() ? '/admin/units' : null, { q: q.trim() }, { fallback: [], delay: 300 })
+  const { data: found } = useApi(q.trim() ? '/admin/units' : null, { q: q.trim() }, { fallback: [], delay: 300, cached: false })
 
   const threads = data?.threads ?? []
   const groups = data?.groups ?? []

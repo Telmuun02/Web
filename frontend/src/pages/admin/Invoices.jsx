@@ -72,7 +72,7 @@ export default function Invoices() {
   const [tab, setTab] = useTabParam('all')
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
-  const [size, setSize] = useState(30)
+  const [size, setSize] = useState(10)
   const [selected, setSelected] = useState(null)
   const [toast, setToast] = useState('')
 
@@ -82,13 +82,13 @@ export default function Invoices() {
   const { data: list, loading, error, reload } = useApi(
     tab === 'debtors' ? null : '/admin/invoices',
     { status, q, limit: size, offset: page * size },
-    { fallback: { rows: [] }, delay: 300, live: ['invoices', 'payments'] },
+    { fallback: { rows: [] }, delay: 300, live: ['invoices', 'payments'], cached: !q },
   )
   const rows = loading ? [] : list.rows.map(toRow)
 
-  const { data: counts, reload: reloadCounts } = useApi('/admin/invoices/counts', { q }, { fallback: {}, delay: 300, live: ['invoices', 'payments'] })
+  const { data: counts, reload: reloadCounts } = useApi('/admin/invoices/counts', { q }, { fallback: {}, delay: 300, live: ['invoices', 'payments'], cached: !q })
 
-  const { data: debtors } = useApi('/admin/dashboard/debtors', { limit: 1000, q }, { fallback: [], delay: 300, live: ['invoices', 'payments'] })
+  const { data: debtors } = useApi('/admin/dashboard/debtors', { limit: 1000, q }, { fallback: [], delay: 300, live: ['invoices', 'payments'], cached: !q })
 
   const now = new Date()
   const tabCounts = { ...counts, debtors: debtors.length }

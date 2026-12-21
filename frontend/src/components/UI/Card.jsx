@@ -2,7 +2,7 @@
  * Хүрээтэй хайрцаг.
  * Ашигладаг газрууд:
  * components/Meeting/RecordingList
- * pages/admin/Announcements
+ * components/UI/Dialog
  * pages/admin/Invoices
  * pages/admin/Polls
  * pages/admin/Profile

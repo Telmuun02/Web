@@ -29,7 +29,9 @@ function adminFeed() {
       " UNION ALL SELECT 'u' || id, 'signup', substr(phone, 1, 4) || '-••' || substr(phone, -2), NULL, created_at, '/admin/units'" +
       "   FROM users WHERE unit_id IS NULL AND password_hash IS NOT NULL" +
       " UNION ALL SELECT 'c' || c.id, 'comment', a.title, c.body, c.created_at, '/admin/announcements'" +
-      "   FROM announcement_comments c JOIN announcements a ON a.id = c.announcement_id WHERE c.author_type = 'user'",
+      "   FROM announcement_comments c JOIN announcements a ON a.id = c.announcement_id WHERE c.author_type = 'user'" +
+      " UNION ALL SELECT 'pc' || c.id, 'poll_comment', p.title, c.body, c.created_at, '/admin/announcements'" +
+      "   FROM poll_comments c JOIN polls p ON p.id = c.poll_id WHERE c.author_type = 'user'",
     bindings: [],
   };
 }

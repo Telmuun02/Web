@@ -38,7 +38,7 @@ function printReceipt(payment, unit, user) {
 export default function Pay() {
   const { user } = useOutletContext()
 
-  const { data: loaded, error } = useApi('/resident/pay', null, { fallback: null })
+  const { data: loaded, error } = useApi('/resident/pay', null, { fallback: null, cached: false })
   const [fresh, setFresh] = useState(null)
   const [state, setState] = useState({ sending: false, message: '' })
   const data = fresh ?? loaded

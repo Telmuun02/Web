@@ -3,7 +3,7 @@
   display: flex;
   background: var(--page-bg);
   color: var(--text);
-  font-family: 'Onest', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 .auth-hero {
@@ -26,7 +26,7 @@
 
 .auth-hero h1 {
   margin: 0;
-  font-family: 'Unbounded', sans-serif;
+  font-family: var(--font-display);
   font-size: 34px;
   font-weight: 600;
   line-height: 1.2;

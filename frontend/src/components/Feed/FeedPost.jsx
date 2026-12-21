@@ -14,7 +14,7 @@ import Comments from '../Comments/Comments'
 import { relativeDay } from '../../utils/format'
 import './FeedPost.css'
 
-export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, children, comments = true, onSave }) {
+export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, children, type = 'announcements', onSave }) {
   const [open, setOpen] = useState(false)
   const [edit, setEdit] = useState(null)
   const [count, setCount] = useState(post.comment_count ?? 0)
@@ -70,16 +70,14 @@ export default function FeedPost({ post, author = 'СӨХ', meta, tag, action, c
       {children}
       {action}
 
-      {comments && (
-        <div className="feed-actions">
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-            <ChatBubbleOutlineRounded sx={{ fontSize: 18 }} />
-            Сэтгэгдэл{count > 0 && ` (${count})`}
-          </button>
-        </div>
-      )}
+      <div className="feed-actions">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <ChatBubbleOutlineRounded sx={{ fontSize: 18 }} />
+          Сэтгэгдэл{count > 0 && ` (${count})`}
+        </button>
+      </div>
 
-      {comments && open && <Comments announcementId={post.id} onCount={setCount} />}
+      {open && <Comments url={`/${type}/${post.id}/comments`} onCount={setCount} />}
     </article>
   )
 }

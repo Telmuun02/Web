@@ -31,8 +31,10 @@ router.get('/messages/:room', auth, messagesController.show);
 router.post('/messages/:room', auth, messagesController.send);
 router.post('/messages/:room/read', auth, messagesController.read);
 
-router.get('/announcements/:id(\\d+)/comments', auth, commentsController.index);
-router.post('/announcements/:id(\\d+)/comments', auth, commentsController.store);
+router.get('/announcements/:id(\\d+)/comments', auth, commentsController.announcements.index);
+router.post('/announcements/:id(\\d+)/comments', auth, commentsController.announcements.store);
+router.get('/polls/:id(\\d+)/comments', auth, commentsController.polls.index);
+router.post('/polls/:id(\\d+)/comments', auth, commentsController.polls.store);
 
 router.post('/push', auth, pushController.save);
 router.delete('/push', auth, pushController.remove);

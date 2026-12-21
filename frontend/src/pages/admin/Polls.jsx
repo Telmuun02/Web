@@ -23,39 +23,43 @@ const columns = [
   { label: 'Шийдвэр' },
 ]
 
-const emptyForm = { question: '', endDate: '', audience: 'all', quorum: '50', options: ['Тийм', 'Үгүй'] }
+const emptyForm = { question: '', endDate: '', audience: 'all', options: ['Тийм', 'Үгүй'] }
 
 function percent(part, total) {
   return total ? Math.round((part / total) * 100) : 0
 }
 
-function dateLabel(value, withTime) {
+function dateLabel(value) {
   const d = new Date(value)
-  const pad = (n) => String(n).padStart(2, '0')
-  const date = `${d.getMonth() + 1}/${pad(d.getDate())}`
-  return withTime ? `${date} ${pad(d.getHours())}:${pad(d.getMinutes())}` : date
+  return `${d.getMonth() + 1}/${String(d.getDate()).padStart(2, '0')}`
+}
+
+function deadline(value) {
+  const d = new Date(value)
+  const day = d.getDate()
+  const suffix = [1, 4, 9].includes(day % 10) ? 'ний' : 'ны'
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return `${d.getMonth() + 1}-р сарын ${day}-${suffix} ${time} цаг хүртэл`
 }
 
 function decision(p) {
-  if (p.turnout < p.threshold) return { label: 'Босго хүрээгүй', tone: 'gray' }
+  if (p.turnout < p.threshold) return { label: 'Ирц хүрээгүй', tone: 'gray' }
   return p.yes > 50 ? { label: 'Батлагдсан', tone: 'green' } : { label: 'Татгалзсан', tone: 'red' }
 }
 
 function ActivePoll({ item }) {
   const { data: poll } = useApi(`/admin/polls/${item.id}`, null, { fallback: null, live: ['polls', 'poll_votes'] })
   if (!poll) return null
-  const threshold = poll.threshold_percent
   const voted = poll.voted_units
   const units = poll.total_units
   const turnout = percent(voted, units)
-  const need = Math.ceil((units * threshold) / 100) - voted
   const titleId = `poll-title-${poll.id}`
 
   return (
     <Card aria-labelledby={titleId}>
       <div className="polls-head">
         <div className="polls-title">
-          <Badge tone="orange">Идэвхтэй · {dateLabel(poll.ends_at, true)} цагт хаагдана</Badge>
+          <Badge tone="orange">Идэвхтэй · {deadline(poll.ends_at)}</Badge>
           <h2 id={titleId}>{poll.title}{item.entrance_number && ` · ${item.entrance_number}-р орц`}</h2>
           {poll.description && <span className="polls-info">{poll.description}</span>}
         </div>
@@ -67,10 +71,9 @@ function ActivePoll({ item }) {
             <span className="polls-subtitle">Ирц</span>
             <span className="polls-turnout-value">{turnout}%</span>
           </div>
-          <ProgressBar value={turnout} size={16} marker={threshold} label={`Ирц ${turnout}%, босго ${threshold}%`} />
+          <ProgressBar value={turnout} size={16} label={`Ирц ${turnout}%`} />
           <span className="polls-need">
-            {units} тоотоос {voted} нь өгсөн ·{' '}
-            {need > 0 ? <>босго хүртэл <strong>{need} тоот</strong> дутуу</> : 'босго хангагдсан'}
+            {units} тоотоос {voted} нь өгсөн
           </span>
         </div>
 
@@ -103,7 +106,6 @@ export default function Polls() {
   const { data: unitList } = useApi('/admin/units', null, { fallback: [], live: ['units'] })
   const entranceNumbers = [...new Set(unitList.map((u) => u.entrance))].sort((a, b) => a - b)
   const activeItems = list.filter((p) => p.status === 'active')
-  const threshold = activeItems[0]?.threshold_percent ?? 50
 
   const past = list
     .filter((p) => p.status === 'ended')
@@ -141,7 +143,7 @@ export default function Polls() {
       await api.post('/admin/polls', {
         title: form.question,
         ends_at: new Date(`${form.endDate}T23:59:00`).toISOString(),
-        threshold_percent: Number(form.quorum),
+        threshold_percent: 0,
         audience: form.audience,
         options: answers,
       })
@@ -157,7 +159,7 @@ export default function Polls() {
     <div className="polls">
       <LiveBar page="polls" />
 
-      <PageHeader sub={`Шийдвэр хүчинтэй болох босго: ирц ${threshold}%, олонхи «Тийм»`} title="Санал хураалт">
+      <PageHeader title="Санал хураалт">
         <Button variant="primary" onClick={() => setShowNew(!showNew)} aria-expanded={showNew}>
           <AddOutlined sx={{ fontSize: 18 }} /> Шинэ санал хураалт
         </Button>
@@ -180,13 +182,6 @@ export default function Polls() {
               <select value={form.audience} onChange={(e) => change('audience', e.target.value)}>
                 <option value="all">Бүх орц</option>
                 {entranceNumbers.map((n) => <option key={n} value={n}>{n}-р орц</option>)}
-              </select>
-            </Field>
-            <Field label="Ирцийн босго">
-              <select value={form.quorum} onChange={(e) => change('quorum', e.target.value)}>
-                <option value="50">50%</option>
-                <option value="67">2/3</option>
-                <option value="0">Босгогүй</option>
               </select>
             </Field>
             <div className="polls-options">

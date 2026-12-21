@@ -19,6 +19,7 @@ const texts = {
   payment: (n) => `${n.title} тоот ${money(n.detail)} төллөө`,
   signup: (n) => `Шинэ бүртгэл ${n.title} — тоотод холбоно уу`,
   comment: (n) => `«${n.title}» зарлалд сэтгэгдэл: ${n.detail}`,
+  poll_comment: (n) => `«${n.title}» санал хураалтад сэтгэгдэл: ${n.detail}`,
 }
 
 export default function NotificationBell({ url, live, light }) {

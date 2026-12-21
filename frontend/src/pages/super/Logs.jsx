@@ -34,7 +34,7 @@ export default function SuperLogs() {
   const [level, setLevel] = useState('')
   const [module, setModule] = useState('')
   const [q, setQ] = useState('')
-  const { data, loading, error, reload } = useApi('/super/logs', { level, module, q }, { fallback: { rows: [], modules: [] }, delay: 300 })
+  const { data, loading, error, reload } = useApi('/super/logs', { level, module, q }, { fallback: { rows: [], modules: [] }, delay: 300, cached: !q })
   const [clearError, setClearError] = useState('')
 
   async function clear() {

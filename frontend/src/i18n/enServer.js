@@ -120,6 +120,7 @@ export default {
   'Эрх хүрэхгүй байна': 'You do not have permission',
   'Яриа танигдсангүй. Дахин тод хэлнэ үү': 'Speech was not recognised. Please speak clearly again',
   'Үлдэгдлээс их дүн бүртгэх боломжгүй': 'The amount cannot be more than the balance due',
+  'QPay түр ажиллахгүй байна. Дараа дахин оролдоно уу': 'QPay is temporarily unavailable. Please try again later',
   'Өрөөнд зай алга': 'There is no space in the room',
 
   'Өнөөдөр орсон': 'Received today',

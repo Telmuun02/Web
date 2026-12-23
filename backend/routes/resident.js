@@ -23,6 +23,8 @@ router.get('/transparency', transparencyController.show);
 
 router.get('/pay', payController.show);
 router.post('/pay', payController.pay);
+router.post('/pay/qpay', payController.qpayCreate);
+router.post('/pay/qpay/check', payController.qpayCheck);
 
 router.get('/requests', requestsController.index);
 router.post('/requests', requestsController.store);

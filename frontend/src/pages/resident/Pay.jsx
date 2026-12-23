@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import LightbulbOutlined from '@mui/icons-material/LightbulbOutlined'
 import StarRounded from '@mui/icons-material/StarRounded'
@@ -42,7 +42,23 @@ export default function Pay() {
   const { data: loaded, error } = useApi('/resident/pay', null, { fallback: null, cached: false })
   const [fresh, setFresh] = useState(null)
   const [state, setState] = useState({ sending: false, message: '' })
+  const [qr, setQr] = useState(null)
   const data = fresh ?? loaded
+
+  useEffect(() => {
+    if (!qr) return
+    const timer = setInterval(async () => {
+      try {
+        const res = await api.post('/resident/pay/qpay/check')
+        if (res.paid === false) return
+        setFresh(res)
+        setQr(null)
+      } catch (err) {
+        setState({ sending: false, message: err.message })
+      }
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [qr])
 
   if (error) return <div className="res-pay"><p role="alert">{error}</p></div>
   if (!data) return <div className="res-pay"><p>{t('Ачааллаж байна…')}</p></div>
@@ -53,10 +69,21 @@ export default function Pay() {
   const litPercent = light.units ? Math.round((light.paid / light.units) * 100) : 0
   const month = invoice ? monthOf(invoice.period) : new Date().getMonth() + 1
 
+  async function openQpay() {
+    setState({ sending: true, message: '' })
+    try {
+      setQr(await api.post('/resident/pay/qpay'))
+      setState({ sending: false, message: '' })
+    } catch (err) {
+      setState({ sending: false, message: err.message })
+    }
+  }
+
   async function payDemo() {
     setState({ sending: true, message: '' })
     try {
       setFresh(await api.post('/resident/pay'))
+      setQr(null)
       setState({ sending: false, message: '' })
     } catch (err) {
       setState({ sending: false, message: err.message })
@@ -133,10 +160,44 @@ export default function Pay() {
                 <Button as={Link} to="/" variant="primary">{t('Нүүр рүү буцах')}</Button>
               </div>
             </div>
+          ) : invoice && qr ? (
+            <div className="pay-qr">
+              <h2 id="pay-title">{t('QPay-ээр төлөх · {0}', money(qr.amount))}</h2>
+              <img className="pay-qr-code" src={`data:image/png;base64,${qr.qr_image}`} alt={t('QPay QR код')} />
+              <span className="pay-qr-hint" role="status">{t('Банкны аппаараа QR-ийг уншуулна уу. Төлбөр ормогц гэрэл тань асна.')}</span>
+
+              <div className="pay-qr-apps">
+                {qr.urls.map((u) => (
+                  <a key={u.name} href={u.link} className="pay-qr-app">
+                    <img src={u.logo} alt="" />
+                    <span>{u.description}</span>
+                  </a>
+                ))}
+              </div>
+
+              <Toast>{state.message}</Toast>
+
+              <button type="button" className="pay-demo" onClick={payDemo} disabled={state.sending}>
+                {state.sending ? t('Бүртгэж байна…') : t('Төлсөн гэж дуурайх (демо) · {0}', money(left))}
+              </button>
+              <Button onClick={() => setQr(null)}>{t('Буцах')}</Button>
+            </div>
           ) : invoice ? (
             <>
-              <h2 id="pay-title">{t('Дансаар шилжүүлэх')}</h2>
+              <div className="pay-off">
+                <span className="pay-off-icon" aria-hidden="true">
+                  <LightbulbOutlined sx={{ fontSize: 48 }} />
+                </span>
+                <h2 id="pay-title">{t('Таны гэрэл унтраалттай байна')}</h2>
+                <span className="pay-off-text">{t('Төлбөрөө төлж гэрлээ асаагаарай')}</span>
+                <Button variant="primary" className="pay-off-btn" onClick={openQpay} disabled={state.sending}>
+                  {state.sending ? t('Түр хүлээнэ үү…') : t('Төлбөр төлөх · {0}', money(left))}
+                </Button>
+              </div>
 
+              <Toast>{state.message}</Toast>
+
+              <h3 className="pay-bank-title">{t('Дансаар шилжүүлэх')}</h3>
               {bank ? (
                 <div className="pay-banks">
                   <dl className="pay-account">
@@ -160,12 +221,6 @@ export default function Pay() {
               ) : (
                 <p>{t('Данс тохируулаагүй байна. СӨХ-д хандана уу.')}</p>
               )}
-
-              <Toast>{state.message}</Toast>
-
-              <button type="button" className="pay-demo" onClick={payDemo} disabled={state.sending}>
-                {state.sending ? t('Бүртгэж байна…') : t('Төлсөн гэж дуурайх (демо) · {0}', money(left))}
-              </button>
             </>
           ) : (
             <h2 id="pay-title">{t('Төлөх нэхэмжлэл алга')}</h2>

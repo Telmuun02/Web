@@ -27,13 +27,6 @@
   gap: 14px;
 }
 
-.nw-side {
-  flex: 2 1 360px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
 .nw-poll-info {
   font-size: 14px;
@@ -107,32 +100,6 @@
   animation: nw-grow 0.6s ease-out both;
 }
 
-.nw-meeting {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border-radius: 20px;
-  background: var(--tint-orange);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.nw-meeting-tag {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--on-orange);
-}
-
-.nw-meeting-title {
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.nw-meeting-go {
-  font-size: 14px;
-  color: var(--on-orange);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .nw-result .ui-progress-fill {

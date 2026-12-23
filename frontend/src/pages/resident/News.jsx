@@ -85,7 +85,7 @@ export default function News() {
   if (error) return <div className="res-news"><p role="alert">{error}</p></div>
   if (!data) return <div className="res-news"><p>{t('Ачааллаж байна…')}</p></div>
 
-  const { posts, past_polls: pastPolls, meeting_votes: meetingVotes } = data
+  const { posts, past_polls: pastPolls } = data
   const activePolls = data.active_polls.map((p) => votedPolls[p.id] ?? p)
   const feed = [
     ...posts.map((p) => ({ kind: 'post', key: `a${p.id}`, date: p.created_at, item: p })),
@@ -129,17 +129,6 @@ export default function News() {
           })}
         </section>
 
-        {meetingVotes.length > 0 && (
-          <aside className="nw-side">
-            {meetingVotes.map((v) => (
-              <Link key={v.title} to="/meeting" className="nw-meeting">
-                <span className="nw-meeting-tag">{t('Хурал дээр хураана · {0}', monthDay(v.starts_at))}</span>
-                <span className="nw-meeting-title">{v.title}</span>
-                <span className="nw-meeting-go">{t('Хуралд нэгдэж санал өгнө үү →')}</span>
-              </Link>
-            ))}
-          </aside>
-        )}
       </div>
     </div>
   )

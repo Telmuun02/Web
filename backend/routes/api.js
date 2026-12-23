@@ -12,6 +12,7 @@ var simRoutes = require('./sim');
 var simKey = require('../middleware/simKey');
 var sfuController = require('../controllers/sfuController');
 var pushController = require('../controllers/pushController');
+var payController = require('../controllers/user/payController');
 
 var router = require('../lib/router')();
 
@@ -35,6 +36,8 @@ router.get('/announcements/:id(\\d+)/comments', auth, commentsController.announc
 router.post('/announcements/:id(\\d+)/comments', auth, commentsController.announcements.store);
 router.get('/polls/:id(\\d+)/comments', auth, commentsController.polls.index);
 router.post('/polls/:id(\\d+)/comments', auth, commentsController.polls.store);
+
+router.all('/qpay/callback', payController.qpayCallback);
 
 router.post('/push', auth, pushController.save);
 router.delete('/push', auth, pushController.remove);
